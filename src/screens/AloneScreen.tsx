@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { explain } from '../game/judge'
 import { loadDraft, storeDraft } from '../game/draft'
-import { REVIEWING } from '../game/mode'
+import { MISSES, REVIEWING } from '../game/mode'
 import { record } from '../game/notes'
 import type { Puzzle } from '../game/puzzles'
 import { voice } from '../game/script'
@@ -36,11 +36,13 @@ export function AloneScreen({ brief, checked, busy, linked, onLink, onRun, onRes
   const [writing, setWriting] = useState(() => loadDraft(brief.task) !== '')
   const [gaps, setGaps] = useState(() => readGaps(brief, loadDraft(`${brief.task} gaps`)))
   const [hints, setHints] = useState(0)
+  const [runs, setRuns] = useState(0)
   const [prompt, setPrompt] = useState('')
   const [helped, setHelped] = useState(() => loadDraft(`${brief.task} helped`) === 'yes')
   const [panel, setPanel] = useState<Beneath>('tiles')
   const [aid, setAid] = useState<Aid | null>(null)
   const solved = checked?.verdict === 'correct'
+  const explained = !REVIEWING || runs >= MISSES
   const stuck = checked && (checked.verdict === 'error' || checked.verdict === 'slow') ? explain(checked) : ''
 
   const edit = (next: string) => {
@@ -58,6 +60,7 @@ export function AloneScreen({ brief, checked, busy, linked, onLink, onRun, onRes
     if (busy || solved) return
     const query = writing ? sql : compose(brief, gaps)
     if (!query) return setPrompt(writing ? 'Write a query first.' : 'Fill every gap first.')
+    setRuns(runs + 1)
     onRun(brief.puzzle, query)
     setPanel('list')
   }
@@ -93,7 +96,7 @@ export function AloneScreen({ brief, checked, busy, linked, onLink, onRun, onRes
       {writing ? (
         <Editor value={sql} onChange={edit} names={brief.names} showTiles={panel === 'tiles'} onFocus={() => panel === 'list' && setPanel('tiles')} onRun={run} />
       ) : (
-        <GapQuery shape={brief} gaps={gaps} locked={solved} onChange={fill} />
+        <GapQuery shape={brief} gaps={gaps} locked={solved} explained={explained} onChange={fill} />
       )}
       {(panel === 'list' || stuck) &&
         (stuck ? (
@@ -118,9 +121,11 @@ export function AloneScreen({ brief, checked, busy, linked, onLink, onRun, onRes
           {aid === 'tables' ? 'Hide both tables' : 'See both tables'}
         </button>
         {writing ? (
-          <button className="text" onClick={() => setAid(aid === 'words' ? null : 'words')}>
-            What the words mean
-          </button>
+          explained && (
+            <button className="text" onClick={() => setAid(aid === 'words' ? null : 'words')}>
+              What the words mean
+            </button>
+          )
         ) : (
           <>
             {!REVIEWING && !solved && hints < voice.soloHints.length && (

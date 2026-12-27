@@ -1,7 +1,7 @@
 import { CAST, type PersonId, type Resident } from './cast'
 import { placeById, type PlaceId } from './layout'
 import { problemOf, type Problem } from './problems'
-import { due, type CampusSave } from './progress'
+import { CHAPTERS, due, type CampusSave } from './progress'
 import type { Target } from './world'
 
 /** An address to go to, or the overview of the reports. */
@@ -50,7 +50,8 @@ export function talkTo(id: Target['id'], save: CampusSave): Talk {
     return save.repaired.includes('archive') ? { ...base, lines: [...lines, 'Come and teach one yourself.'], actions: [{ label: 'Go into the Sorting Lab', does: '?lab' }] } : { ...base, lines: [...lines, 'See Mina at The Archive first. Then come and try it.'] }
   }
   if (id === 'halden') {
-    const mended = save.repaired.length
+    // Follows the board, so the two always agree, even if someone opened a mission by its address.
+    const mended = CHAPTERS.findLastIndex(({ place }) => save.repaired.includes(place)) + 1
     return {
       ...base,
       lines: [

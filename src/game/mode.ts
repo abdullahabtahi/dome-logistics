@@ -4,6 +4,8 @@ const asked = new URLSearchParams(globalThis.location?.search ?? '')
 export const PLAIN = asked.has('plain')
 /** ?review: one new problem, days later. */
 export const REVIEWING = asked.has('review')
+/** A week later the point is to manage without help. It arrives after this many misses, so nobody stays stuck. */
+export const MISSES = 2
 /** The campus is the front door. A mission has its own address, so a tester can be sent straight to it. */
 export const PAGE = asked.has('about') ? 'about' : asked.has('notes') ? 'notes' : asked.has('intake') ? 'intake' : asked.has('archive') ? 'archive' : asked.has('lab') ? 'lab' : PLAIN || REVIEWING || asked.has('play') ? 'mission' : 'campus'
 /** Coming back from a mission, you're already on your feet. */

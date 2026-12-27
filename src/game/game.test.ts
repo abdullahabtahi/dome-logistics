@@ -31,6 +31,7 @@ describe('judging any query a player might type', () => {
     ['stray', `SELECT order_id, carrier_name ${FROM} FULL JOIN ${ON}`],
     ['everything', 'SELECT order_id, carrier_name FROM orders, carriers'],
     ['wrong match', `SELECT order_id, carrier_name ${FROM} LEFT JOIN carriers c ON c.carrier_id = o.order_id`],
+    ['missing', `SELECT order_id, carrier_name ${FROM} LEFT JOIN ${ON} WHERE order_id = 104`],
     ['only today', `SELECT order_id, carrier_name ${FROM} JOIN ${ON} UNION SELECT 104, NULL`],
     ['extra', `SELECT order_id, carrier_name ${FROM} LEFT JOIN ${ON} UNION ALL SELECT 101, 'Northway'`],
     ['no partner', `SELECT order_id ${FROM}`],
@@ -147,6 +148,9 @@ describe('playtest notes', () => {
     expect(writeUp(played, false)).toBe(
       ['Dome Logistics playtest notes', 'Version: story', 'Started: 1970-01-01 00:00 UTC', 'Time playing: 1:45', 'Finished The fourth parcel: yes', '', 'Send (0:30)', '  Ran: SELECT a FROM b → missing', 'Fix (1:15)', '  Hint: 1', 'Done (0:00)'].join('\n'),
     )
+  })
+  test('round a time up to the next whole minute', () => {
+    expect(writeUp([at(0, 'open', 'Send'), { at: 59_600, kind: 'enter', detail: 'Fix' }], false)).toContain('Time playing: 1:00')
   })
   test('report each mission on its own', () => {
     const intake: Note[] = [{ at: 0, kind: 'enter', detail: 'Send' }, { at: 1000, kind: 'enter', detail: 'Intake Alone' }, { at: 2000, kind: 'enter', detail: 'Intake Done' }]

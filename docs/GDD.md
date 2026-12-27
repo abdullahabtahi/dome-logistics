@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.16 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](mission-1-build-plan.md)
+**Version:** 0.17 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -103,6 +103,7 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | D-036 | 2026-12-27 | Aim for one strong mission in each of the nine buildings | all 41 mapped missions | Covers every main topic of SC4x. Build each around the week it is studied | milestones |
 | D-037 | 2026-12-28 | Sorting Lab covers overfitting and test data, using one number and one line | clustering, thresholds and algorithm names | One idea a beginner can see in the room | [Sorting Lab](features/sorting-lab/design.md) |
 | D-038 | 2026-12-28 | The board rises honestly after Sorting Lab | falling after every mission | A prediction is only useful if somebody acts on it, and a board that only falls gets predictable | [story](story.md) |
+| D-039 | 2026-12-28 | Every week-later problem starts without help, and offers it after two misses | no help at all; help from the start | It measures what stuck, and still nobody stays stuck | [mission flow](features/mission-flow/design.md) |
 
 Evidence for these choices is in the [literature review](../educational-games-literature-review.md).
 
@@ -119,6 +120,7 @@ Accounts, leaderboards, multiplayer, AI characters, steering a character, a 3D w
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.17 (2026-12-28):** fixes from an [outside review](reviews/antigravity-qa.md): fair tests need both kinds, Escape works everywhere, week-later problems hold help back; D-039 logged.
 **0.16 (2026-12-28):** Sorting Lab built; the board rises for the first time; D-037 and D-038 logged.
 **0.15 (2026-12-27):** The Archive built; both earlier solo steps made easier; Reset and hints on every solo step; D-034 to D-036 logged.
 **0.14 (2026-12-27):** the remaining review issues fixed; ideas come back after a week; extra information opens beside the task; D-032 and D-033 logged.

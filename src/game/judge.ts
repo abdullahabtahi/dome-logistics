@@ -79,7 +79,8 @@ export async function assess(run: RunQuery, puzzle: Puzzle, sql: string): Promis
   if (main < 0) return { ...base, goals: UNMET, verdict: 'no main' }
   if (partner < 0) {
     const allEmpty = table.columns.some((_, i) => table.rows.every((row) => row[i] === null))
-    return { ...base, verdict: allEmpty ? 'wrong match' : 'no partner' }
+    // A short list of empty partners was filtered. Only a full one points at the match itself.
+    return { ...base, verdict: !allEmpty ? 'no partner' : goals[0] ? 'wrong match' : 'missing' }
   }
   if (goals.every(Boolean)) {
     const again = await run(puzzle.hidden, sql)

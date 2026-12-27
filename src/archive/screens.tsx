@@ -57,11 +57,15 @@ export function LookScreen({ picked, counted, onPick, onCounted, onSay, onNext }
   )
 }
 
-type TidyProps = { tidying: Tidying; renames: Renames; solved: boolean; next: string; onRename: (from: string, to: string) => void; onCheck: () => void; onSay: Say; onNext: () => void }
+type TidyProps = { tidying: Tidying; renames: Renames; solved: boolean; helped: boolean; next: string; onRename: (from: string, to: string) => void; onCheck: () => void; onSay: Say; onNext: () => void }
 
-export function TidyScreen({ tidying, renames, solved, next, onRename, onCheck, onSay, onNext }: TidyProps) {
+export function TidyScreen({ tidying, renames, solved, helped, next, onRename, onCheck, onSay, onNext }: TidyProps) {
   const spellings = odd(tidying)
   const left = spellings.find((name) => !renames[name])
+  const showOne = () => {
+    const wrong = tidying.files.find(({ written, means }) => (renames[written] ?? written) !== means)
+    if (wrong) onRename(wrong.written, wrong.means)
+  }
   return (
     <>
       <Task>Give each odd name its real one.</Task>
@@ -80,10 +84,7 @@ export function TidyScreen({ tidying, renames, solved, next, onRename, onCheck, 
       </div>
       {!solved && (
         <div className="aids">
-          <Help hints={HINTS.Tidy} onSay={onSay} onShow={() => {
-            const wrong = tidying.files.find(({ written, means }) => (renames[written] ?? written) !== means)
-            if (wrong) onRename(wrong.written, wrong.means)
-          }} />
+          {helped && <Help hints={HINTS.Tidy} onSay={onSay} onShow={showOne} />}
           <span role="status">{left ? `Still to do: ${left}` : ''}</span>
         </div>
       )}

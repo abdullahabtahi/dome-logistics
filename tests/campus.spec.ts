@@ -160,3 +160,11 @@ for (const [address, title] of [['/', 'Dome Logistics'], ['/?play', 'The fourth 
     await expect(page).toHaveTitle(title)
   })
 }
+
+test('the speaker turns sound off and on, and remembers', async ({ page }) => {
+  await page.goto('/?lab')
+  await click(page, 'Mute')
+  await page.goto('/?campus')
+  await click(page, 'Turn sound on')
+  await expect(page.getByRole('button', { name: 'Mute' })).toBeVisible()
+})

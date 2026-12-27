@@ -15,7 +15,7 @@ The second full mission, and the first without SQL. The player sorts a messy she
 8. **Plain words first.** The first sort says "carrier number". `carrier_id` arrives on the next screen.
 9. **Nobody stays stuck.** Changing your mind is always one click. In the first sort, a hint is followed by "Show me". On the solo sheet, Juno gives two hints for whichever part is in the way, and then "Show me one move" appears. It also appears after two misses.
 10. Phone numbers and addresses show no names until somebody answers, so the bakery is a surprise.
-11. The solo sheet has three kinds of thing in it, not two. Juno has already sorted the products, so the player only does the customer. It uses the database names. The week-later problem has no hints.
+11. The solo sheet has three kinds of thing in it, not two. Juno has already sorted the products, so the player only does the customer. It uses the database names. The week-later problem offers help after two misses.
 
 ## What each mistake does
 

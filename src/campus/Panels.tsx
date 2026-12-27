@@ -9,7 +9,7 @@ function Panel({ title, onClose, children }: { title: string; onClose: () => voi
   const box = useRef<HTMLElement>(null)
   useEffect(() => box.current?.focus(), [])
   return (
-    <section ref={box} className="panel" role="dialog" aria-label={title} tabIndex={-1} onKeyDown={(event) => event.key === 'Escape' && onClose()}>
+    <section ref={box} className="panel" role="dialog" aria-label={title} tabIndex={-1}>
       <header>
         <h2>{title}</h2>
         <button className="text" onClick={onClose}>

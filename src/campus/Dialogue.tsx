@@ -34,7 +34,6 @@ export function Dialogue({ talk, onSolve, onAct, onClose }: Props) {
   }
   // Number keys choose, so a conversation never needs the mouse.
   const keys = (event: React.KeyboardEvent) => {
-    if (event.key === 'Escape') return onClose()
     const choice = !picked && problem?.choices[Number(event.key) - 1]
     if (choice) pick(choice)
   }

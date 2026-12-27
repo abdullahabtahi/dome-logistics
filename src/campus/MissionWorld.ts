@@ -89,7 +89,7 @@ export class MissionWorld {
   }
 
   setDelivered(value: number) {
-    if (this.calm || value > this.board.value) this.board.jump(value)
+    if (this.calm) this.board.jump(value)
     else this.board.value = value
   }
 

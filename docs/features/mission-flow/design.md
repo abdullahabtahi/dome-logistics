@@ -44,7 +44,7 @@ Every mission assumes **no experience at all**, and moves through the same six s
 4. **Support fades inside every mission:** tap a block → fill a gap → type it → solve a new case alone.
 5. **The idea is named only after a first try.**
 6. **Wrong answers cost nothing.** No lives, energy, keys or timers.
-7. **On the solo step, help waits to be asked for.** It starts with a question and ends with being shown a move. Only the week-later problem has no hints, because it checks what stuck.
+7. **On the solo step, help waits to be asked for.** It starts with a question and ends with being shown a move. The week-later problems check what stuck, so help only appears there after two misses. Then nobody stays stuck.
 8. **Play comes first.** No account, survey, notification request or level test before the first mission.
 9. **Skipping ahead:** after mission 1, players who know a topic can take the building check straight away.
 

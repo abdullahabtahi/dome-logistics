@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { finishChapter, finishReview } from '../campus/progress'
 import type { Linking } from '../campus/Place'
-import { REVIEWING } from '../game/mode'
+import { MISSES, REVIEWING } from '../game/mode'
 import { loadDraft, storeDraft } from '../game/draft'
 import { record } from '../game/notes'
 import { play } from '../game/sound'
@@ -219,7 +219,6 @@ function RingScreen({ outcome, linked, onLink, onRun, onNext }: Linking & { outc
 }
 
 /** How many misses before the game offers to make one move. Nobody should be stuck for good. */
-const MISSES = 2
 type SortProps = { puzzle: Puzzle; design: Design; outcome: Outcome | null; next: string; onArrange: (design: Design) => void; onRun: () => void; onSay: (line: Line) => void; onNext: () => void }
 
 function SortScreen({ puzzle, design, outcome, next, onArrange, onRun, onSay, onNext }: SortProps) {

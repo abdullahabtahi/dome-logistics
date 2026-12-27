@@ -58,7 +58,7 @@ export function GuessScreen({ guesses, done, onGuess, onCheck, onSay, onNext }: 
       </div>
       {done && (
         <p className="idea">
-          <b>That’s all machine learning is.</b> Look at old answers, find the pattern, then guess the next one.
+          <b>That’s how a machine learns from examples.</b> It looks at old answers, finds the pattern, then guesses the next one.
         </p>
       )}
       {!done && (
@@ -186,7 +186,7 @@ export function AloneScreen({ lesson, kept, result, next, helped, onKeep, onTry,
   return (
     <>
       <Task>{task}</Task>
-      <p className="note">{`${shows} Click one to keep it back for the test. The rest teach the machine.`}</p>
+      <p className="note">{`${shows} Click some to keep back for the test. The rest teach the machine.`}</p>
       <div className="drawers" role="group" aria-label={`Every ${what}`}>
         {cases.map(({ id, amount, yes: was }) => (
           <button
@@ -207,7 +207,7 @@ export function AloneScreen({ lesson, kept, result, next, helped, onKeep, onTry,
       <p role="status">{`Learns from ${cases.length - kept.length}. Kept back: ${kept.length}.`}</p>
       {solved && (
         <p className="idea">
-          <b>A score only counts on examples the machine hasn’t seen.</b> That’s true even when it’s lower.
+          <b>A score only counts on examples the machine hasn’t seen.</b> Real tests hide far more than a few.
         </p>
       )}
       {!solved && helped && (

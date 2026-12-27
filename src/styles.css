@@ -51,6 +51,12 @@ h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
 /* The way through a mission is a delivery run along a road. */
 .title { grid-area: 1 / 1; display: flex; align-items: baseline; align-self: center; justify-self: start; gap: 18px; padding: 8px 16px 9px; border-radius: 3px; background: var(--sheet); }
 .title a, .title .text { color: var(--river); font-size: 0.9375rem; font-weight: 700; }
+/* The speaker always closes its bar, set apart by a thin rule. */
+.sound { flex: none; display: grid; place-items: center; position: relative; width: 32px; height: 32px; margin-left: 19px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--river); cursor: pointer; }
+.sound::before { content: ''; position: absolute; left: -9px; top: 5px; bottom: 5px; width: 1px; background: #c3d3d7; }
+.sound:hover { background: var(--water-light); }
+.sound svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.title .sound { align-self: center; margin: -6px -6px -6px 9px; }
 .title a, .title .text, .toolbar a, .toolbar .text, .title-card a { padding-block: 3px; }
 .route { overflow: hidden; grid-area: 1 / 2; align-self: end; position: relative; padding: 7px 0 0; border-radius: 3px 3px 0 0; background: linear-gradient(var(--sheet) 27px, #cfe2ba 27px); }
 .route ol { display: grid; grid-template-columns: repeat(var(--stops), 1fr); }
@@ -102,6 +108,7 @@ h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
 
 /* Something to look at while you work. It sits beside the desk and leaves the task where it was. */
 .beside { position: absolute; right: 0; top: 0; z-index: 2; display: grid; gap: 10px; width: max-content; min-width: 300px; max-width: min(100%, 560px); max-height: calc(100% - 110px); overflow: auto; padding: 14px 18px 18px; border: 2px solid var(--river); border-radius: 6px; background: var(--sheet); animation: settle 0.25s var(--ease); }
+@media (min-width: 1280px) { .yard:has(.goals) .beside { max-width: min(100% - 212px, 560px); } }
 .beside header { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
 .beside h2 { font-size: 1.125rem; }
 .beside .sheet-table { overflow: visible; min-height: 0; }
@@ -269,6 +276,13 @@ a { color: var(--river); font-weight: 700; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* On a small or shallow window the river is too narrow for the words, so they get a card of their own. */
+@media (max-width: 1199px), (max-height: 599px) {
+  .title-card { left: 20px; bottom: 20px; padding: 18px 22px; border-radius: 6px; background: var(--river-dark); }
+}
+@media (max-width: 1279px) {
+  .yard:has(.goals) .beside { top: 104px; max-height: calc(100% - 214px); }
+}
 @media (max-width: 899px) {
   .reading { margin: 0; min-height: 100dvh; align-content: start; padding: 24px 20px; }
 }
@@ -310,7 +324,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1.5px s
 .tally dd { font-size: 1.25rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .hint, .toolbar, .caption, .dialogue { position: absolute; left: 50%; translate: -50% 0; }
 .hint { bottom: 92px; width: max-content; max-width: calc(100% - 40px); padding: 9px 16px; border-radius: 3px; background: var(--river-dark); color: #fff; }
-.toolbar { bottom: 20px; display: flex; align-items: center; gap: 8px; padding: 8px 18px 8px 8px; border-radius: 6px; background: var(--sheet); }
+.toolbar { bottom: 20px; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 6px; background: var(--sheet); }
 .toolbar .tile { font-weight: 700; white-space: nowrap; }
 .toolbar .tile[aria-pressed='true'], .toolbar .tile[aria-expanded='true'] { --face: var(--water-light); --edge: var(--river); }
 .toolbar .tile:active { margin-top: 0; translate: 0 2px; border-bottom-width: 6px; }
@@ -418,7 +432,7 @@ td.wrong { background: var(--alert-tint); color: var(--alert-ink); font-weight: 
   .around::after { background: none; }
   .place-frame { inset: 4px 8px auto; height: calc(var(--view) - 16px); }
   .speech, .goals { position: static; width: auto; max-width: none; }
-  .beside { position: fixed; inset: auto 8px 8px; width: auto; max-width: none; max-height: 60dvh; z-index: 5; }
+  .beside, .yard:has(.goals) .beside { position: fixed; inset: auto 8px 8px; width: auto; max-width: none; max-height: 60dvh; z-index: 5; }
   .speech { order: 1; }
   .goals { order: 2; }
   .tag { padding: 1px 5px 2px; font-size: 0.75rem; }
@@ -431,7 +445,7 @@ td.wrong { background: var(--alert-tint); color: var(--alert-ink); font-weight: 
   .tally { right: 10px; top: 10px; gap: 14px; padding: 7px 12px 8px; }
   .tally dt { font-size: 0.75rem; }
   .tally dd { font-size: 1rem; }
-  .toolbar { bottom: 10px; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: calc(100% - 20px); padding: 6px 12px 6px 6px; }
+  .toolbar { bottom: 10px; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: calc(100% - 20px); padding: 6px; }
   .toolbar .tile { padding: 5px 9px 4px; font-size: 0.9375rem; }
   .hint { bottom: 76px; padding: 7px 12px; font-size: 0.9375rem; }
   .caption { bottom: 10px; flex-wrap: wrap; gap: 8px 20px; width: calc(100% - 20px); padding: 10px 14px; }

@@ -28,7 +28,7 @@ test('plays the whole mission, wrong answers included, and changes the campus', 
   await says(page, 'went about as far')
   await guess(page, 74, 'Late')
   await click(page, 'Check your guesses')
-  await expect(page.getByText('That’s all machine learning is.')).toBeVisible()
+  await expect(page.getByText('That’s how a machine learns from examples.')).toBeVisible()
   await click(page, 'Teach the machine')
 
   await click(page, 'Try this line')
@@ -67,6 +67,8 @@ test('plays the whole mission, wrong answers included, and changes the campus', 
   await click(page, 'Teach it, then test it')
   await says(page, 'hardly saw one kind')
   await click(page, /^5 h/)
+  await click(page, 'Teach it, then test it')
+  await says(page, 'You only tested one kind')
   await click(page, /^12 h/)
   await click(page, 'Teach it, then test it')
   await says(page, '3 of 3')

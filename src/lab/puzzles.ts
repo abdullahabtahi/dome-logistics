@@ -53,8 +53,10 @@ export function trial({ cases }: Lesson, kept: readonly string[]) {
   const tested = hidden.length ? hidden : taught
   const line = learn(taught)
   const wrong = tested.filter(({ amount, yes }) => amount > line !== yes).map(({ id }) => id)
-  const both = [true, false].every((kind) => taught.filter(({ yes }) => yes === kind).length >= ENOUGH)
-  const verdict = !hidden.length ? ('same' as const) : !both ? ('thin' as const) : hidden.length < ENOUGH ? ('few' as const) : ('correct' as const)
-  return { line, wrong, right: tested.length - wrong.length, of: tested.length, verdict, goals: [both, hidden.length >= ENOUGH] as const }
+  const has = (some: readonly Case[], least: number) => [true, false].every((kind) => some.filter(({ yes }) => yes === kind).length >= least)
+  const both = has(taught, ENOUGH)
+  const fair = has(hidden, 1)
+  const verdict = !hidden.length ? ('same' as const) : !both ? ('thin' as const) : hidden.length < ENOUGH ? ('few' as const) : !fair ? ('one kind' as const) : ('correct' as const)
+  return { line, wrong, right: tested.length - wrong.length, of: tested.length, verdict, goals: [both, fair] as const }
 }
 export type Trial = ReturnType<typeof trial>

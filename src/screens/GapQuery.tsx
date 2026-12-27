@@ -20,10 +20,10 @@ export function readGaps({ tables }: Shape, stored: string): Gaps {
 
 const KEEPS: Record<Join, string> = { 'INNER JOIN': 'Keeps only matches', 'RIGHT JOIN': 'Keeps all of the second', 'LEFT JOIN': 'Keeps all of the first' }
 
-type Props = { shape: Shape; gaps: Gaps; locked: boolean; onChange: (gaps: Gaps) => void }
+type Props = { shape: Shape; gaps: Gaps; locked: boolean; /** Say what each join keeps. */ explained: boolean; onChange: (gaps: Gaps) => void }
 
 /** The whole query, with the three decisions left open. Everything else is only spelling. */
-export function GapQuery({ shape, gaps, locked, onChange }: Props) {
+export function GapQuery({ shape, gaps, locked, explained, onChange }: Props) {
   const slot = (value: string | null, empty: string) => <span className={value ? 'slot full' : 'slot'}>{value ?? empty}</span>
   // Choosing one table settles the other, so there is never a wrong pair to undo.
   const start = (first: string) => onChange({ ...gaps, first, second: shape.tables.find((name) => name !== first)! })
@@ -54,7 +54,7 @@ export function GapQuery({ shape, gaps, locked, onChange }: Props) {
           {JOINS.map((join) => (
             <button key={join} className="tile" aria-label={join} aria-pressed={gaps.join === join} onClick={() => onChange({ ...gaps, join })}>
               {join}
-              <small>{KEEPS[join]}</small>
+              {explained && <small>{KEEPS[join]}</small>}
             </button>
           ))}
         </div>

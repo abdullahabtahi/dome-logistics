@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import type { Linking } from '../campus/Place'
 import { finishChapter, finishReview } from '../campus/progress'
-import { REVIEWING } from '../game/mode'
+import { MISSES, REVIEWING } from '../game/mode'
 import { record } from '../game/notes'
 import { play } from '../game/sound'
 import { WhyScreen } from '../screens/WhyScreen'
@@ -30,6 +30,7 @@ export function Archive() {
   const [counted, setCounted] = useState(false)
   const [renames, setRenames] = useState<Renames>({})
   const [checked, setChecked] = useState(false)
+  const [misses, setMisses] = useState(0)
   const [search, setSearch] = useState<{ opened: readonly number[]; town: string; done: boolean }>({ opened: [], town: 'Hillam', done: false })
   const [day, setDay] = useState<Day | null>(null)
   /** Goes up on every reset, so the step is built again from nothing. */
@@ -44,6 +45,7 @@ export function Archive() {
     setCounted(false)
     setRenames({})
     setChecked(false)
+    setMisses(0)
     setSearch({ opened: [], town: 'Hillam', done: false })
     setDay(null)
   }
@@ -83,6 +85,7 @@ export function Archive() {
       tidying={tidying}
       renames={renames}
       solved={verdict === 'correct'}
+      helped={!REVIEWING || misses >= MISSES}
       next={next}
       onRename={(from, to) => {
         play('put')
@@ -92,6 +95,7 @@ export function Archive() {
       onCheck={() => {
         const result = judgeTidy(tidying, renames)
         setChecked(true)
+        if (result !== 'correct') setMisses(misses + 1)
         play(result === 'correct' ? 'right' : 'wrong')
         record('run', `${odd(tidying).map((name) => `${name} as ${renames[name] ?? name}`).join(', ')} → ${result}`)
         say(TIDIED[result])

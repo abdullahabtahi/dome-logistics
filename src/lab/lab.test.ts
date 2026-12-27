@@ -36,6 +36,11 @@ describe.each([['crates', CRATES], ['batteries', BATTERIES]] as const)('every wa
     expect(right.length).toBeGreaterThan(50)
     right.forEach((kept) => expect(trial(lesson, kept).of).toBe(kept.length))
   })
+  it('never calls a test fair when it only holds one kind', () => {
+    const oneKind = splits.filter((kept) => new Set(lesson.cases.filter(({ id }) => kept.includes(id)).map(({ yes }) => yes)).size < 2)
+    oneKind.forEach((kept) => expect(trial(lesson, kept).verdict).not.toBe('correct'))
+    expect(trial(lesson, lesson.cases.slice(0, 2).map(({ id }) => id)).verdict).toBe('one kind')
+  })
   it('gets a perfect score from its own lessons', () => expect(trial(lesson, [])).toMatchObject({ verdict: 'same', right: 8, of: 8 }))
   it('is right after being shown how', () => expect(trial(lesson, [lesson.cases[1]!.id, lesson.cases.at(-2)!.id]).verdict).toBe('correct'))
   it('always has something to say', () => splits.forEach((kept) => expect(TRIED[trial(lesson, kept).verdict](trial(lesson, kept), lesson).says).not.toMatch(/undefined|NaN|Infinity/)))

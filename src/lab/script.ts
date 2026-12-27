@@ -39,6 +39,7 @@ export const TRIED: Record<Trial['verdict'], (trial: Trial, lesson: Lesson) => L
   same: ({ right, of }, { what }) => teo(`${right} of ${of}! But it already knew the answer for every ${what}. That’s how I fooled myself.`),
   thin: (_, { yes, no }) => teo(`It hardly saw one kind. It needs to learn from some that were ${no} and some that were ${yes}.`),
   few: (_, { what }) => teo(`One ${what} isn’t much of a test. It could just be lucky.`),
+  'one kind': (_, { yes, no }) => teo(`You only tested one kind. A machine that always gives that answer would look perfect. Test it on ${no} and ${yes}.`),
   correct: ({ right, of }) => teo(`${right} of ${of}, and it had never seen them. That’s a score I can believe.`),
 }
 
@@ -46,7 +47,7 @@ export const TRIED: Record<Trial['verdict'], (trial: Trial, lesson: Lesson) => L
 export const HINTS = {
   Guess: [teo('Find the late ones. Did they go a long way, or a short way?')],
   Teach: [teo('Most late parcels went a long way. Where does “a long way” begin?'), teo('Nothing was late at 48 km. By 65 km, it was. Put the line between them.')],
-  Alone: [teo('Why was my first 100% no use? Think about which parcels I tested it on.'), teo('Hide a few until the end. Leave some of each kind to learn from.')],
+  Alone: [teo('Why was my first 100% no use? Think about which parcels I tested it on.'), teo('Hide some of each kind until the end. Leave some of each kind to learn from.')],
 } as const
 
 export const REASONS: readonly Reason[] = [

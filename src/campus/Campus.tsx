@@ -131,7 +131,8 @@ export function Campus() {
         event.preventDefault()
         talk(near)
       }
-      if (event.key === 'Escape' && view === 'overview' && !news) walk()
+      // Heard everywhere, because the keyboard can leave an open panel for the buttons around it.
+      if (event.key === 'Escape' && !news && (talking || panel || view === 'overview')) walk()
     }
     addEventListener('keydown', keys)
     return () => removeEventListener('keydown', keys)
@@ -245,8 +246,8 @@ export function Campus() {
               <button className="tile" onClick={() => setView('overview')}>
                 Whole campus
               </button>
-              <SoundToggle />
               <a href="?">Title page</a>
+              <SoundToggle />
             </nav>
           )}
           {panel === 'places' && <Places save={save} onGo={visit} onClose={walk} />}

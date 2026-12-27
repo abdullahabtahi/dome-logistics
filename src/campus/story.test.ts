@@ -148,6 +148,9 @@ describe('conversations', () => {
     expect(talkTo('imre', NEW_CAMPUS).problem?.topic).toBe('ERP')
     expect(talkTo('imre', after).problem).toBeUndefined()
   })
+  it('has Halden read the same number as the board, whatever order the missions were done in', () => {
+    expect(talkTo('halden', { ...NEW_CAMPUS, repaired: ['lab'] }).lines[0]).toContain('Fifty per cent! It went up')
+  })
   it('keep Juno waiting until Query Yard is done', () => {
     expect(isOpen('intake', NEW_CAMPUS)).toBe(false)
     expect(talkTo('juno', NEW_CAMPUS).actions).toBeUndefined()

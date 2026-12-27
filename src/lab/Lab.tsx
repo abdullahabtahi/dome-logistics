@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import type { Linking } from '../campus/Place'
 import { CHAPTERS, finishChapter, finishReview } from '../campus/progress'
-import { REVIEWING } from '../game/mode'
+import { MISSES, REVIEWING } from '../game/mode'
 import { record } from '../game/notes'
 import { play } from '../game/sound'
 import { WhyScreen } from '../screens/WhyScreen'
@@ -31,6 +31,7 @@ export function Lab() {
   const [attempt, setAttempt] = useState(0)
   const [lines, setLines] = useState<readonly Line[]>(REVIEWING ? REVIEW : ENTERING[screen])
   const [linked, setLinked] = useState<Cell>(null)
+  const [misses, setMisses] = useState(0)
   const { guesses, line, machine, kept, tried } = work
 
   useEffect(() => record('open', REVIEWING ? 'Lab review' : `Lab ${labSave.load().screen}`), [])
@@ -46,6 +47,7 @@ export function Lab() {
   }
   const resetStep = () => {
     record('reset')
+    setMisses(0)
     if (REVIEWING) {
       setWork(FRESH)
       setLines(REVIEW)
@@ -57,6 +59,7 @@ export function Lab() {
   const change = (part: Partial<Work>) => setWork({ ...work, tried: false, ...part })
   const attemptWith = (right: boolean, detail: string, reply: Line) => {
     setWork({ ...work, tried: true })
+    if (!right) setMisses(misses + 1)
     play(right ? 'right' : 'wrong')
     record('run', detail)
     say(reply)
@@ -85,7 +88,7 @@ export function Lab() {
       kept={kept}
       result={result}
       next={next}
-      helped={!REVIEWING}
+      helped={!REVIEWING || misses >= MISSES}
       onKeep={(ids) => change({ kept: ids })}
       onTry={() => {
         const now = trial(lesson, kept)
@@ -144,7 +147,7 @@ export function Lab() {
               play('pick')
               setWork({ ...work, machine: id })
             }}
-            onTry={() => attemptWith(true, `trusted ${machine}`, TESTED.done(missesOf(MACHINES.teo.guess, NEW).length))}
+            onTry={() => attemptWith(machine === 'yours', `trusted ${machine}`, TESTED.done(missesOf(MACHINES.teo.guess, NEW).length))}
             onSay={say}
             onNext={() => goTo('Name')}
           />
