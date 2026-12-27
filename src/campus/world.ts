@@ -6,14 +6,14 @@ import { PLACES, type PlaceId, REPORTS, type Spot, START } from './layout'
 import { Reports, type ReportState } from './reports'
 import { buildScenery } from './scenery'
 import { Scoreboard } from './scoreboard'
-import { makeLight, makePaper, makeRenderer, SUN, TOWARDS_CAMERA, YAW } from './stage'
+import { makeLight, makePaper, makeRenderer, Pace, SUN, TOWARDS_CAMERA, YAW } from './stage'
 import { Traffic } from './traffic'
 import { findPath, step } from './walking'
 
 export type View = 'title' | 'walk' | 'overview'
 /** Something you can walk up to: a person, or the notice outside a course. */
 export type Target = { id: PersonId | PlaceId; spot: Spot; height: number }
-export type Progress = { delivered: number; reports: Partial<Record<PlaceId, ReportState>>; goal: PersonId | null }
+export type Progress = { delivered: number; reports: Partial<Record<PlaceId, ReportState>>; goal: PersonId | null; waiting: readonly PersonId[] }
 
 type Events = {
   /** Someone or something came within reach, or nothing is. */
@@ -59,10 +59,14 @@ export class World {
   private flag: THREE.Mesh
   private pin: THREE.Mesh
   private goal: PersonId | null = null
+  /** A small marker over everyone else who has something to say. */
+  private markers = new THREE.Group()
+  private pace: Pace
   private resize: ResizeObserver
 
   constructor(private canvas: HTMLCanvasElement, start: Spot | null, private events: Events, private calm: boolean) {
     this.renderer = makeRenderer(canvas)
+    this.pace = new Pace(this.renderer, this.scene, () => this.fit())
     this.scene.background = new THREE.Color('#C9DEE2')
     this.scene.fog = new THREE.Fog('#C9DEE2', 232, 330)
 
@@ -74,8 +78,8 @@ export class World {
     this.reports.group.visible = false
     // The yard has a smaller copy, which is the one you see during the mission.
     const copy = this.board.mesh.clone()
-    copy.position.set(56, 9.4, 13.5)
-    copy.scale.setScalar(0.6)
+    copy.position.set(56, 8, 16.9)
+    copy.scale.setScalar(0.62)
     this.scene.add(this.board.mesh, copy, this.traffic.group, this.reports.group)
 
     const { sun, sky } = makeLight(4096)
@@ -109,7 +113,15 @@ export class World {
     this.flag.visible = false
     this.pin = new THREE.Mesh(new THREE.OctahedronGeometry(0.55).scale(1, 1.5, 1), new THREE.MeshStandardMaterial({ color: '#E0531B', emissive: '#C2410C', emissiveIntensity: 0.45, flatShading: true }))
     this.pin.visible = false
-    this.scene.add(this.flag, this.pin)
+    const amber = new THREE.MeshStandardMaterial({ color: '#F2B25C', emissive: '#B87410', emissiveIntensity: 0.35, flatShading: true })
+    CAST.forEach(({ id, spot }) => {
+      const marker = new THREE.Mesh(new THREE.OctahedronGeometry(0.3).scale(1, 1.4, 1), amber)
+      marker.name = id
+      marker.visible = false
+      marker.position.set(spot[0], 3.5, spot[1])
+      this.markers.add(marker)
+    })
+    this.scene.add(this.flag, this.pin, this.markers)
 
     this.resize = new ResizeObserver(() => this.fit())
     this.resize.observe(canvas.parentElement!)
@@ -137,11 +149,12 @@ export class World {
     if (view !== 'walk') this.stop()
   }
 
-  setProgress({ delivered, reports, goal }: Progress, jump: boolean) {
+  setProgress({ delivered, reports, goal, waiting }: Progress, jump: boolean) {
     if (jump) this.board.jump(delivered)
     else this.board.value = delivered
     REPORTS.forEach((id) => this.reports.set(id, reports[id] ?? 'broken'))
     this.goal = goal
+    this.markers.children.forEach((marker) => (marker.visible = waiting.includes(marker.name as PersonId)))
   }
 
   showReports(on: boolean) {
@@ -268,14 +281,17 @@ export class World {
 
   private frame = () => {
     this.timer.update()
+    this.pace.tick(this.timer.getDelta())
     const dt = Math.min(Math.max(this.timer.getDelta(), 0), 0.1)
-    const time = this.timer.getElapsed()
+    // With reduced motion on, the only thing that moves is what you move.
+    const time = this.calm ? 0 : this.timer.getElapsed()
     this.movePlayer(dt, time)
     this.residents.forEach((figure) => figure.update(0, dt, time))
-    this.stroll(dt, time)
-    this.traffic.update(this.calm ? dt * 0.4 : dt, [this.player.group.position, ...this.strollers.map(({ figure }) => figure.group.position)])
-    if (!this.calm) this.moveRiver(time, dt)
-    this.reports.update(dt)
+    if (this.calm) this.strollers.forEach(({ figure }) => figure.update(0, dt, time))
+    else this.stroll(dt, time)
+    this.traffic.update(this.calm ? 0 : dt, [this.player.group.position, ...this.strollers.map(({ figure }) => figure.group.position)])
+    this.moveRiver(time, this.calm ? 0 : dt)
+    if (!this.calm) this.reports.update(dt)
     this.board.update(dt)
     this.markGoal(time)
     this.findNear()
@@ -352,6 +368,7 @@ export class World {
   private markGoal(time: number) {
     const target = this.view === 'title' ? undefined : TARGETS.find(({ id }) => id === this.goal)
     this.pin.visible = Boolean(target)
+    this.markers.visible = this.view !== 'title'
     if (!target) return
     this.pin.position.set(target.spot[0], 4.4 + (this.calm ? 0 : Math.sin(time * 3) * 0.25), target.spot[1])
     this.pin.rotation.y = this.calm ? 0 : time * 1.6

@@ -45,7 +45,7 @@ The first version had the player open it and find a logbook from a missing analy
 |---|---|---|---|
 | 1 | Query Yard | **Ines:** "Three trucks left. I count four parcels." | It skipped orders with no carrier |
 | 2 | Intake Hall | **Juno:** "I rang the number on file. Wrong person. Again." | The same fact was stored in several places |
-| 3 | The Archive | **Juno:** "This city has three names, and I've apologised to all of them." | Messy records were counted as different places |
+| 3 | The Archive | **Mina:** "The board says two orders. I'm sure there were more." | Misspelled towns were never counted |
 | 4 | Sorting Lab | **Halden:** "The new machine is 100% accurate!" | It was tested on parcels it had already seen |
 | 5 | Ledger House | **Halden:** "Sales has 40 in stock. The warehouse has none." | Each department counted its own way |
 | 6 | Dispatch Tower | **Odell:** "The truck is booked. I sent the request." | A request was counted as an acceptance |
@@ -102,6 +102,17 @@ They come from whoever works there: Ines in the yard, Juno in the hall.
 | **Days later** | Dock bookings, with drivers and doors mixed in |
 
 Hints come from Juno.
+
+## The Archive script: "One town, three names" (A1, A2, A5)
+
+| Beat | What happens |
+|---|---|
+| **Look** | **Mina:** "The board says two orders went to Port Elm. Can you count them for me?" The player finds four |
+| **Tidy** | "Pt Elm" and "P. Elm" get their real name, and the piles merge. The board drops to 33% |
+| **Name, Why** | Data cleaning and pick lists. Halden will ask how two orders were missed |
+| **Find** | Eight drawers for one town, then three for another, once Mina has a list |
+| **Alone** | Three people ask three questions. Which lists are worth keeping? |
+| **Days later** | Product names, typed in a hurry |
 
 ## How we'll know it works
 In M1 playtests, compare the story version with one that has the same puzzle and plain instructions.

@@ -43,6 +43,7 @@ test('the plain version can be finished, and keeps its own progress', async ({ p
   await click(page, 'drivers')
   await click(page, 'Call the roll')
   await click(page, 'Next')
+  await click(page, 'Write it yourself')
   await page.getByLabel('Your query').fill(SOLUTION)
   await click(page, 'Run your query')
   await expect(page.locator('.speech')).toHaveText('Correct. Every goal is met.')

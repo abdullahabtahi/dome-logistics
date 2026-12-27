@@ -18,17 +18,6 @@ export type Problem = {
 
 export const PROBLEMS: readonly Problem[] = [
   {
-    place: 'archive', who: 'mina', topic: 'Databases', source: '283',
-    says: 'Somebody wants every order for one city. That means opening every drawer in the building.',
-    asks: 'How do we make that search quick?',
-    choices: [
-      { does: 'Make an index of cities, like in a book', right: true, happens: 'Straight to the right drawer. New files take a touch longer, because the index needs updating too.' },
-      { does: 'Make an index of every single thing in every file', happens: 'Searches are fine. But now each new file has to go in every index, and the queue is out of the door.' },
-      { does: 'Buy bigger cabinets', happens: 'I still open every drawer. They’re just further apart.' },
-    ],
-    idea: 'An index speeds up finding and slows down adding, so index what you search by.',
-  },
-  {
     place: 'lab', who: 'teo', topic: 'Machine learning', source: '289 and 292',
     says: 'My sorter is 100% accurate! I tested it on all the parcels it learned from.',
     asks: 'What should Teo do before switching it on?',
@@ -77,8 +66,8 @@ export const PROBLEMS: readonly Problem[] = [
     says: 'Fresh reading, one minute old! It says everything on the barge is fine.',
     asks: 'What else do you want to know about that reading?',
     choices: [
-      { does: 'Nothing. One minute old is as good as it gets', happens: 'Half the containers weren’t in it. We found out at the dock.' },
       { does: 'Is it accurate, and is anything missing?', right: true, happens: 'Half the containers aren’t in it. Good thing you asked.' },
+      { does: 'Nothing. One minute old is as good as it gets', happens: 'Half the containers weren’t in it. We found out at the dock.' },
       { does: 'Can we have one every second?', happens: 'Now I have sixty a minute, and every one is missing the same half.' },
     ],
     idea: 'Good information is timely, accurate and complete. One out of three isn’t enough.',

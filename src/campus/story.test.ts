@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CAST } from './cast'
-import { placeById, PLACES, REPORTS, START } from './layout'
+import { inside, placeById, PLACES, REPORTS, START } from './layout'
 import { PROBLEMS } from './problems'
-import { CHAPTERS, finishChapter, isOpen, loadCampus, NEW_CAMPUS, readCampus, showing, updateCampus } from './progress'
+import { treeSpots } from './ground'
+import { untangle } from './signs'
+import { TOWARDS_CAMERA } from './stage'
+import { CHAPTERS, due, finishChapter, finishReview, isOpen, loadCampus, NEW_CAMPUS, readCampus, showing, updateCampus } from './progress'
 import { talkTo } from './talk'
 import { canStand, findPath } from './walking'
 
@@ -18,6 +21,16 @@ describe('the people', () => {
     expect(Math.hypot(end[0] - spot[0], end[1] - spot[1])).toBeLessThan(3.4)
     const { door } = placeById(place)
     expect(Math.hypot(door[0] - spot[0], door[1] - spot[1])).toBeLessThan(6)
+  })
+  it.each(CAST)('nothing hides $name from the camera', ({ spot }) => {
+    const { x, y, z } = TOWARDS_CAMERA
+    for (let far = 0.5; far < 40; far += 0.5) {
+      const at = [spot[0] + x * far, spot[1] + z * far] as const
+      const height = 1.4 + y * far
+      const wall = PLACES.find(({ area, top }) => inside(area, at) && height < top * 0.6)
+      expect(wall?.name).toBeUndefined()
+      expect(treeSpots().some((tree) => height < 4 * tree.size && Math.hypot(tree.spot[0] - at[0], tree.spot[1] - at[1]) < 1.1)).toBe(false)
+    }
   })
   it('gives every SC4x building someone to talk to', () => {
     PLACES.filter(({ kind }) => kind === 'building').forEach(({ id }) => expect(CAST.some(({ place }) => place === id), id).toBe(true))
@@ -56,7 +69,8 @@ describe('progress on campus', () => {
     expect(showing(first)).toMatchObject({ delivered: 75, goal: 'juno', reports: { yard: 'repaired', intake: 'broken', lab: 'understood' } })
     const later = { ...first, repaired: ['yard' as const, 'intake' as const] }
     expect(showing(later)).toMatchObject({ delivered: 50, goal: 'mina' })
-    expect(showing({ ...later, solved: PROBLEMS.map(({ place }) => place) }).goal).toBeNull()
+    expect(showing({ ...later, repaired: ['yard', 'intake', 'archive'] })).toMatchObject({ delivered: 33, goal: 'imre' })
+    expect(showing({ ...later, repaired: CHAPTERS.map(({ place }) => place), solved: PROBLEMS.map(({ place }) => place) }).goal).toBeNull()
   })
   it('working out a problem never repairs a report', () => {
     expect(Object.values(showing({ ...NEW_CAMPUS, solved: PROBLEMS.map(({ place }) => place) }).reports)).not.toContain('repaired')
@@ -84,6 +98,44 @@ describe('progress on campus', () => {
   })
 })
 
+describe('a week later', () => {
+  const day = 24 * 60 * 60 * 1000
+  const save = { ...NEW_CAMPUS, repaired: ['yard' as const, 'intake' as const], finished: { yard: 0, intake: 5 * day } }
+  it('brings an idea back seven days after its chapter, before anything else', () => {
+    expect(due(save, 6.9 * day)).toEqual([])
+    expect(due(save, 7 * day).map(({ who }) => who)).toEqual(['ines'])
+    expect(showing(save, 7 * day).goal).toBe('ines')
+    expect(due(save, 13 * day).map(({ who }) => who)).toEqual(['ines', 'juno'])
+  })
+  it('stops asking once the new problem is solved', () => {
+    finishChapter('yard')
+    finishReview('yard')
+    expect(due(loadCampus(), Date.now() + 30 * day)).toEqual([])
+  })
+  it('counts from now for chapters finished before dates were kept', () => {
+    const old = readCampus('{"version":1,"spot":null,"solved":[],"repaired":["yard"],"news":null}', 100 * day)
+    expect(due(old, 101 * day)).toEqual([])
+    expect(due(old, 107 * day)).toHaveLength(1)
+  })
+  it('changes what the person says', () => {
+    const past = { ...save, finished: { yard: Date.now() - 8 * day } }
+    expect(talkTo('ines', past).actions?.map(({ does }) => does)).toEqual(['?review'])
+  })
+})
+
+describe('the markers and signs', () => {
+  it('mark everyone with something to say, and nobody else', () => {
+    expect(showing(NEW_CAMPUS).waiting).toEqual(PROBLEMS.map(({ who }) => who))
+    expect(showing({ ...NEW_CAMPUS, solved: ['lab'] }).waiting).not.toContain('teo')
+    expect(showing({ ...NEW_CAMPUS, solved: ['lab'] }).waiting).not.toContain('juno')
+  })
+  it('lift a name off any name below it', () => {
+    const placed = untangle([{ x: 0, y: 100, width: 80 }, { x: 30, y: 95, width: 80 }, { x: 60, y: 90, width: 80 }, { x: 400, y: 100, width: 80 }])
+    placed.forEach((one, i) => placed.slice(i + 1).forEach((other) => expect(Math.abs(one.x - other.x) >= 80 || Math.abs(one.y - other.y) >= 27).toBe(true)))
+    expect(placed.find(({ x }) => x === 400)!.y).toBe(100)
+  })
+})
+
 describe('conversations', () => {
   const after = { ...NEW_CAMPUS, repaired: ['yard' as const], solved: ['lab' as const] }
   it('offer the mission, and later one new problem', () => {
@@ -100,6 +152,11 @@ describe('conversations', () => {
     expect(talkTo('juno', NEW_CAMPUS).actions).toBeUndefined()
     expect(talkTo('juno', after).actions?.map(({ does }) => does)).toEqual(['?intake'])
     expect(talkTo('juno', { ...after, repaired: ['yard', 'intake'] }).actions?.map(({ does }) => does)).toEqual(['?intake&review', '?intake'])
+  })
+  it('keep Mina waiting until Intake Hall is done', () => {
+    expect(talkTo('mina', after).actions).toBeUndefined()
+    expect(talkTo('mina', { ...after, repaired: ['yard', 'intake'] }).actions?.map(({ does }) => does)).toEqual(['?archive'])
+    expect(talkTo('mina', { ...after, repaired: ['yard', 'intake', 'archive'] }).actions?.map(({ does }) => does)).toEqual(['?archive&review', '?archive'])
   })
   it('say what a closed course covers', () => expect(talkTo('sc1', NEW_CAMPUS).lines[0]).toContain('Forecasting'))
 })

@@ -13,9 +13,9 @@ The second full mission, and the first without SQL. The player sorts a messy she
 6. **Show real cards, not column names.** The player sees orders 101 and 102 and Northway's card, with their values. A value that gets written over stays visible, crossed out.
 7. **One decision at a time.** First, which facts belong to Northway. Only then, how an order finds that card. Juno makes the first move.
 8. **Plain words first.** The first sort says "carrier number". `carrier_id` arrives on the next screen.
-9. **Nobody stays stuck.** Changing your mind is always one click. In the first sort, a hint is followed by "Show me". On the solo sheet, "Show me one move" appears after two misses.
+9. **Nobody stays stuck.** Changing your mind is always one click. In the first sort, a hint is followed by "Show me". On the solo sheet, Juno gives two hints for whichever part is in the way, and then "Show me one move" appears. It also appears after two misses.
 10. Phone numbers and addresses show no names until somebody answers, so the bakery is a surprise.
-11. The solo sheet has three kinds of thing in it, not two, and uses the database names.
+11. The solo sheet has three kinds of thing in it, not two. Juno has already sorted the products, so the player only does the customer. It uses the database names. The week-later problem has no hints.
 
 ## What each mistake does
 
@@ -44,6 +44,8 @@ Delete rules (I4), CRISP-DM (I1), crow's foot diagrams and normal forms by name.
 
 ## What playing it has shown
 - **2026-12-27, the first person to try it got stuck on the first sort.** They had written the order's number on the carrier's card. Juno said "Their card has room for one", but nothing on screen showed that, and taking the number off needed a hidden step. Rules 6 to 9 come from this.
+
+- **The same day, the same player didn't know how to start the solo sheet.** Help appeared only after two wrong tries, so someone who couldn't begin got none. Hints are now there from the start.
 
 ## History
 - 2026-12-27: first sort rebuilt with real cards and two steps, after that session.

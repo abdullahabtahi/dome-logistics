@@ -54,18 +54,22 @@ test('a wrong choice has its own consequence, and the right one is written down'
   await page.keyboard.press('2')
   await expect(page.getByText('Judge a model on data it hasn’t seen')).toBeVisible()
   await click(page, 'Carry on')
-  await expect(page.locator('.tally')).toContainText('1 of 7')
+  await click(page, 'Places')
+  await expect(page.getByText('You’ve helped 1 of 9 people')).toBeVisible()
+  await click(page, 'Close')
   await click(page, 'Ideas')
   await expect(page.locator('.ideas dt')).toHaveText(['Machine learning'])
   await page.reload()
   await ready(page)
-  await expect(page.locator('.tally')).toContainText('1 of 7')
+  await click(page, 'Ideas')
+  await expect(page.locator('.ideas dt')).toHaveText(['Machine learning'])
   await expect(page.locator('.tally')).toContainText('100%')
 })
 
 test('finishing the mission changes the campus while you watch, once', async ({ page }) => {
   await page.addInitScript(() => localStorage.getItem('dome-logistics:fourth-parcel') ?? localStorage.setItem('dome-logistics:fourth-parcel', JSON.stringify({ version: 1, screen: 'Alone', words: '', helped: false })))
   await page.goto('/?play')
+  await click(page, 'Write it yourself')
   await page.getByLabel('Your query').fill('SELECT carrier_name, order_id FROM carriers LEFT JOIN orders USING (carrier_id)')
   await click(page, 'Run your query')
   await click(page, 'Finish')
@@ -105,5 +109,54 @@ for (const [name, width, height] of [['a laptop zoomed to 200%', 683, 384], ['a 
     await expect(page.getByText('Judge a model on data it hasn’t seen')).toBeVisible()
     await click(page, 'Carry on')
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  })
+}
+
+test('a week after a mission, its person asks for you again', async ({ page }) => {
+  await withSave(page, { repaired: ['yard'], finished: { yard: Date.now() - 8 * 24 * 60 * 60 * 1000 } })
+  await page.goto('/?campus')
+  await ready(page)
+  await expect(page.getByText('A week has passed. Do you still remember?')).toBeVisible()
+  await click(page, 'Places')
+  await click(page, /Query Yard/)
+  await click(page, 'Try it')
+  await click(page, 'Write it yourself')
+  await page.getByLabel('Your query').fill('SELECT door_name, load_id FROM doors LEFT JOIN bookings USING (door_id)')
+  await click(page, 'Run your query')
+  await click(page, 'Back to campus')
+  await ready(page)
+  await expect(page.getByText('Find Juno at Intake Hall')).toBeVisible()
+})
+
+test('chapters finished in an unusual order still agree with the board', async ({ page }) => {
+  await withSave(page, { repaired: ['intake', 'yard'], news: 'yard' })
+  await page.goto('/?campus')
+  await expect(page.locator('.tally')).toContainText('2 of 9')
+  const board = /\d+%/.exec(await page.locator('.tally').innerText())![0]
+  await expect(page.locator('.caption')).toContainText(`The board now says ${board}`)
+})
+
+test('with reduced motion on, the campus holds still', async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: 'reduce' })).newPage()
+  await page.goto('/')
+  await ready(page)
+  const first = await page.locator('.stage canvas').screenshot()
+  await page.waitForTimeout(1200)
+  expect((await page.locator('.stage canvas').screenshot()).equals(first)).toBe(true)
+})
+
+test('if part of the game fails to load, there is a way on', async ({ page }) => {
+  await page.route('**/App-*.js', (route) => route.abort())
+  await page.goto('/?play')
+  await expect(page.getByRole('heading', { name: 'Something broke' })).toBeVisible()
+  await page.unroute('**/App-*.js')
+  await click(page, 'Try again')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Who carries order 101?')
+})
+
+for (const [address, title] of [['/', 'Dome Logistics'], ['/?play', 'The fourth parcel · Dome Logistics'], ['/?intake', 'The wrong number · Dome Logistics'], ['/?archive', 'One town, three names · Dome Logistics'], ['/?review', 'One new problem · Dome Logistics'], ['/?about', 'About · Dome Logistics']] as const) {
+  test(`${address} has its own title`, async ({ page }) => {
+    await page.goto(address)
+    await expect(page).toHaveTitle(title)
   })
 }

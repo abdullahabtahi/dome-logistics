@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { CAST } from './cast'
-import { PLACES, type Place } from './layout'
+import { placeById, PLACES, REPORTS, type Place } from './layout'
 import { PROBLEMS } from './problems'
-import { CHAPTERS, isOpen, type CampusSave } from './progress'
+import { CHAPTERS, due, isOpen, type CampusSave } from './progress'
 import type { Target } from './world'
 
 function Panel({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -27,7 +27,7 @@ function status({ id, kind }: Place, save: CampusSave) {
   if (kind === 'course') return 'Opens later'
   if (id === 'hall') return 'Open'
   if (save.repaired.includes(id)) return 'Report repaired'
-  if (CHAPTERS.some(({ place }) => place === id)) return isOpen(id, save) ? 'Mission ready' : 'After Query Yard'
+  if (CHAPTERS.some(({ place }) => place === id)) return isOpen(id, save) ? 'Mission ready' : `After ${placeById(CHAPTERS[CHAPTERS.findIndex(({ place }) => place === id) - 1]!.place).name}`
   return save.solved.includes(id) ? 'Worked out' : 'Someone needs help'
 }
 
@@ -39,6 +39,7 @@ export function Places({ save, onGo, onClose }: { save: CampusSave; onGo: (id: T
   ] as const
   return (
     <Panel title="Places" onClose={onClose}>
+      <p className="note">{`You’ve helped ${new Set([...save.repaired, ...save.solved]).size} of ${REPORTS.length} people in the SC4x quarter.`}</p>
       {groups.map(([name, places]) => (
         <div key={name}>
           <h3>{name}</h3>
@@ -63,6 +64,7 @@ export function Places({ save, onGo, onClose }: { save: CampusSave; onGo: (id: T
 export function Ideas({ save, onClose }: { save: CampusSave; onClose: () => void }) {
   const chapters = CHAPTERS.filter(({ place }) => save.repaired.includes(place))
   const problems = PROBLEMS.filter(({ place }) => save.solved.includes(place))
+  const dueNow = new Set(due(save).map(({ place }) => place))
   const none = !chapters.length && !problems.length
   return (
     <Panel title="Ideas to revise" onClose={onClose}>
@@ -74,7 +76,7 @@ export function Ideas({ save, onClose }: { save: CampusSave; onClose: () => void
             <dd>{one.idea}</dd>
             <dd className="source">
               {one.source.includes('and') ? 'Pages' : 'Page'} {one.source}
-              {'review' in one && <a href={one.review}>Try a new problem</a>}
+              {'review' in one && <a href={one.review}>{dueNow.has(one.place) ? 'It’s been a week. Try a new problem' : 'Try a new problem'}</a>}
             </dd>
           </div>
         ))}

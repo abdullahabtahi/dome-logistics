@@ -39,11 +39,11 @@ Q6 goes slightly beyond the PDF, which explains joins but not this trap.
 
 | ID | Idea | Easy mistake | What visibly goes wrong | Source | Checked |
 |---|---|---|---|---|---|
-| A1 | An index speeds up finding | Searching by city with no index | The archivist checks every shelf (`SCAN`), then walks straight there (`SEARCH`) | p. 283 | Ran |
-| A2 | Every index slows down writing | Indexing every column | New files queue while every catalogue is updated | p. 283 | PDF |
+| A1 | An index speeds up finding | Searching by city with no index | The archivist checks every shelf (`SCAN`), then walks straight there (`SEARCH`). **Built.** | p. 283 | Ran |
+| A2 | Every index slows down writing | Indexing every column | New files queue while every catalogue is updated. **Built.** | p. 283 | Ran |
 | A3 | OLTP runs the day, OLAP studies it | Running a yearly report on the live checkout database | Checkout queues grow while the report runs | p. 283–284 | PDF |
 | A4 | Match the NoSQL type to the data | Forcing a web of connections into key-value boxes | Each question about connections means opening every box | p. 283, 285 | PDF |
-| A5 | Clean data before loading it | Loading "NYC", "New York" and "N.Y." as they are | One city becomes three piles | p. 284, 286 | PDF |
+| A5 | Clean data before loading it | Loading "NYC", "New York" and "N.Y." as they are | One city becomes three piles. **Built.** | p. 284, 286 | Ran |
 
 ## 4. Sorting Lab: machine learning
 

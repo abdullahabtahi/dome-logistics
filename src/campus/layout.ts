@@ -39,7 +39,7 @@ export const PLACES: readonly Place[] = [
   { id: 'ledger', kind: 'building', name: 'Ledger House', about: 'Shared records across a company', area: lot(1, -13, 10, 10), door: [56, -4], top: 16 },
   { id: 'works', kind: 'building', name: 'The Works', about: 'Automation', area: lot(2, -13, 14), door: [74, -4], top: 15 },
   { id: 'signal', kind: 'building', name: 'Signal Point', about: 'Seeing where things are', area: lot(0, 16, 10, 9), door: [38, 24.5], top: 21 },
-  { id: 'yard', kind: 'building', name: 'Query Yard', about: 'Asking data questions with SQL', area: lot(1, 13.5, 15, 8), door: [56, 26.5], top: 15.5 },
+  { id: 'yard', kind: 'building', name: 'Query Yard', about: 'Asking data questions with SQL', area: lot(1, 13.5, 15, 8), door: [56, 26.5], top: 8.6 },
   { id: 'dispatch', kind: 'building', name: 'Dispatch Tower', about: 'Planning and running transport', area: lot(2, 16, 9, 9), door: [74, 24.5], top: 20 },
 ]
 

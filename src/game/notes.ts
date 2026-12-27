@@ -1,6 +1,6 @@
 import { PLAIN, storageKey } from './mode'
 
-export type Kind = 'open' | 'enter' | 'run' | 'hint' | 'help' | 'reason'
+export type Kind = 'open' | 'enter' | 'run' | 'hint' | 'help' | 'reset' | 'reason'
 export type Note = { at: number; kind: Kind; detail: string }
 
 const KEY = storageKey('notes')
@@ -46,12 +46,13 @@ export function clearNotes() {
 
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 1000) % 60).padStart(2, '0')}`
 
-const DID: Record<Exclude<Kind, 'open' | 'enter'>, string> = { run: 'Ran', hint: 'Hint', help: 'Asked for help', reason: 'Reason' }
+const DID: Record<Exclude<Kind, 'open' | 'enter'>, string> = { run: 'Ran', hint: 'Hint', help: 'Asked for help', reset: 'Reset the step', reason: 'Reason' }
 
 /** Which mission a screen belongs to. Query Yard's screens have no prefix, because it came first. */
 const MISSIONS = [
-  { name: 'The fourth parcel', done: 'Done', has: (screen: string) => !screen.startsWith('Intake') && screen !== 'Review' && screen !== 'Unknown' },
+  { name: 'The fourth parcel', done: 'Done', has: (screen: string) => !screen.startsWith('Intake') && !screen.startsWith('Archive') && screen !== 'Review' && screen !== 'Unknown' },
   { name: 'The wrong number', done: 'Intake Done', has: (screen: string) => screen.startsWith('Intake') && screen !== 'Intake review' },
+  { name: 'One town, three names', done: 'Archive Done', has: (screen: string) => screen.startsWith('Archive') && screen !== 'Archive review' },
 ]
 /** One line for each mission that was opened, so finishing one never looks like finishing the other. */
 const finished = (screens: readonly string[]) => MISSIONS.filter(({ has }) => screens.some(has)).map(({ name, done }) => `Finished ${name}: ${screens.includes(done) ? 'yes' : 'no'}`)

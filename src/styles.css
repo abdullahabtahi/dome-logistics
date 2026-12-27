@@ -27,8 +27,9 @@ body, h1, h2, p, ol, ul, dl, dd, pre, fieldset { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
 body { display: grid; min-height: 100dvh; }
 ::selection { background: var(--river); color: #fff; }
-:focus-visible { outline: 3px solid var(--river); outline-offset: 3px; }
-h2:focus { outline: none; }
+/* Two rings, one light and one dark, so focus shows on paper, grass and river alike. */
+:focus-visible { outline: 3px solid var(--river-dark); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+:is(h2, .dialogue, .panel, .beside, .stage):focus { outline: none; box-shadow: none; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #root { align-self: center; }
@@ -50,12 +51,12 @@ h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
 /* The way through a mission is a delivery run along a road. */
 .title { grid-area: 1 / 1; display: flex; align-items: baseline; align-self: center; justify-self: start; gap: 18px; padding: 8px 16px 9px; border-radius: 3px; background: var(--sheet); }
 .title a, .title .text { color: var(--river); font-size: 0.9375rem; font-weight: 700; }
-.title .text { padding: 0; }
+.title a, .title .text, .toolbar a, .toolbar .text, .title-card a { padding-block: 3px; }
 .route { overflow: hidden; grid-area: 1 / 2; align-self: end; position: relative; padding: 7px 0 0; border-radius: 3px 3px 0 0; background: linear-gradient(var(--sheet) 27px, #cfe2ba 27px); }
 .route ol { display: grid; grid-template-columns: repeat(var(--stops), 1fr); }
 .route li { display: grid; justify-items: center; font-size: 0.875rem; line-height: 1.15; color: var(--ink-soft); }
 .route li.done { color: var(--river); }
-.route button { padding: 0 3px; border: 0; border-radius: 3px; background: none; color: inherit; font: inherit; text-decoration: underline 1.5px var(--water-deep); text-underline-offset: 3px; cursor: pointer; }
+.route button { padding: 0 3px; border: 0; border-radius: 3px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .route button:hover { background: var(--linked); }
 .route li[aria-current] { color: var(--ink); font-weight: 700; }
 .route li svg { width: 24px; height: 22px; margin-top: 5px; }
@@ -99,8 +100,47 @@ h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
 .speech .unvoiced { grid-template-columns: 1fr; padding: 12px 14px; }
 .portrait { align-self: start; width: 44px; height: 48px; border-radius: 2px; background: var(--water-light); }
 
+/* Something to look at while you work. It sits beside the desk and leaves the task where it was. */
+.beside { position: absolute; right: 0; top: 0; z-index: 2; display: grid; gap: 10px; width: max-content; min-width: 300px; max-width: min(100%, 560px); max-height: calc(100% - 110px); overflow: auto; padding: 14px 18px 18px; border: 2px solid var(--river); border-radius: 6px; background: var(--sheet); animation: settle 0.25s var(--ease); }
+.beside header { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.beside h2 { font-size: 1.125rem; }
+.beside .sheet-table { overflow: visible; min-height: 0; }
+.beside td { white-space: nowrap; }
+
 /* The desk: one sheet of paper. Only things you can press have thickness. */
-.desk { grid-area: 2 / 2; z-index: 1; display: flex; flex-direction: column; align-self: start; gap: 12px; min-height: min(100%, 564px); max-height: 100%; overflow-y: auto; padding: 16px 24px 20px; border-radius: 0 0 3px 3px; background: var(--sheet); scrollbar-color: var(--water-deep) transparent; scrollbar-width: thin; }
+.desk { position: relative; grid-area: 2 / 2; z-index: 1; display: flex; flex-direction: column; align-self: start; gap: 12px; min-height: min(100%, 564px); max-height: 100%; overflow-y: auto; padding: 16px 24px 20px; border-radius: 0 0 3px 3px; background: var(--sheet); scrollbar-color: var(--water-deep) transparent; scrollbar-width: thin; }
+.gap { display: grid; gap: 6px; border: 0; }
+.gap legend { padding: 0 0 4px; font-weight: 700; }
+.gap .blocks { min-height: 0; }
+.gap:disabled .tile { cursor: default; }
+.gap .blocks.two .tile { padding: 5px 4px 4px; }
+/* The fullest screens sit a little closer, so help is never pushed out of sight. */
+.desk:has(.gap) { gap: 6px; }
+.desk:has(.gap) .query { line-height: 1.45; }
+.desk:has(.gap) .gap { gap: 2px; }
+.desk:has(.gap) .list { flex: none; min-height: 0; }
+.desk:has(.gap) :is(td, th) { padding-block: 1px; }
+.desk:has(.cards[data-count='3']) { gap: 7px; }
+.cards[data-count='3'] h3 { line-height: 1; }
+/* The Archive: files, piles and drawers */
+.files { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.files .tile, .drawers .tile { display: grid; justify-items: center; gap: 1px; padding: 9px 4px 8px; font-weight: 700; line-height: 1.25; }
+.files small, .drawers small { font-size: 0.75rem; font-weight: 400; opacity: 0.8; }
+.files .tile[aria-pressed='true'], .renames .tile[aria-pressed='true'], .drawers .tile[aria-pressed='true'] { --face: var(--water-light); --edge: var(--river); }
+.files .tile:disabled, .renames .tile:disabled { cursor: default; }
+.renames { display: grid; gap: 8px; }
+.renames > div { display: grid; grid-template-columns: 84px 1fr 1fr; align-items: center; gap: 8px; }
+.drawers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.drawers .tile[data-found] { --face: var(--linked); --edge: #b87410; }
+.index { width: auto; }
+.index th { width: 110px; font: 600 0.9375rem/1.3 var(--sans); color: var(--ink); }
+.asks { display: grid; gap: 6px; margin-top: 4px; }
+.meanings.stacked { grid-template-columns: 1fr; gap: 10px; }
+
+/* Small and quiet, in the corner of the thing it resets. */
+.reset { position: absolute; right: 16px; top: 12px; min-height: 24px; padding: 0 8px; border: 0; border-radius: 4px; background: none; color: var(--ink-soft); font: 500 0.75rem var(--sans); cursor: pointer; }
+.reset:hover { background: var(--water-light); color: var(--ink); }
+.reset ~ h2 { padding-right: 44px; }
 h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
 .note { color: var(--ink-soft); }
 h2 + .note { margin-top: -8px; }
@@ -126,8 +166,9 @@ h2 + .note { margin-top: -8px; }
 .tile:hover { --edge: var(--river); }
 .tile:active { margin-top: 4px; border-bottom-width: 2px; }
 .primary { --face: var(--river); --edge: var(--river-dark); flex: none; margin-top: auto; min-height: 54px; color: #fff; font-size: 1.125rem; font-weight: 700; border-color: var(--edge); }
-/* If a screen runs long, its main button stays in reach. */
-.desk > .primary { position: sticky; bottom: 0; z-index: 1; }
+/* If a screen runs long, only its middle scrolls. Help and the main button stay in reach. */
+.desk > .primary { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 20px 0 var(--sheet); }
+.desk > .aids { position: sticky; bottom: 60px; z-index: 1; background: var(--sheet); box-shadow: 0 12px 0 var(--sheet); }
 .primary:hover { --face: #1a4d5d; --edge: #0b2c36; }
 .primary:active { margin-top: auto; min-height: 50px; }
 .end + .primary { margin-top: 0; }
@@ -146,7 +187,7 @@ h2 + .note { margin-top: -8px; }
 
 .text { padding: 2px 0; border: 0; background: none; color: var(--river); font: 700 1rem var(--sans); text-decoration: underline 2px var(--water-deep); text-underline-offset: 4px; cursor: pointer; }
 .text:hover { text-decoration-color: currentColor; }
-.aids { display: flex; flex-wrap: wrap; gap: 0 22px; min-height: 30px; }
+.aids { display: flex; flex-wrap: wrap; gap: 0 16px; min-height: 30px; }
 .aids [role='status'] { margin-left: auto; font-weight: 700; color: var(--alert-ink); }
 
 /* Tables look the same wherever they appear, because they are all query results. */
@@ -325,17 +366,21 @@ div.fact { padding-block: 5px; border: 2px solid transparent; border-radius: 6px
 .spare .fact small { font-size: 0.875rem; color: var(--ink); }
 /* Three kinds of card: the sheet across the top, and what it mentions below. */
 .cards[data-count='3'] { grid-template-columns: 1fr 1fr; }
-.cards[data-count='3'] .fact-card { gap: 4px; min-height: 0; padding: 8px; }
+.cards[data-count='3'] .fact-card { gap: 3px; min-height: 0; padding: 6px 8px; }
 .cards[data-count='3'] .fact-card:first-child { grid-column: 1 / -1; }
 .cards[data-count='3'] h3 { font-size: 0.8125rem; font-weight: 500; color: var(--ink-soft); }
 .cards[data-count='3'] .fact-card:first-child h3 { display: none; }
-.cards[data-count='3'] .fact-card:not(:first-child) .fact { grid-template-columns: 1fr; }
+.cards[data-count='3'] .fact-card:not(:first-child) .fact { grid-template-columns: 54px 1fr; }
+.cards[data-count='3'] .fact-card:not(:first-child) .fact small { font-size: 0.75rem; }
+.cards[data-count='3'] .fact-card:not(:first-child) .written { gap: 4px; }
+.cards[data-count='3'] .fact-card:not(:first-child) .written b { font-size: 0.875rem; }
+.cards[data-count='3'] .fact-card:not(:first-child) .fact { padding-right: 4px; }
 .cards[data-count='3'] .fact-card:not(:first-child) .card-titles { padding: 0 8px 3px; }
 .choices.side { grid-template-columns: 1fr 1fr; }
 .choices.side .tile { padding: 7px 10px 6px; line-height: 1.25; }
 .fact-card.crew { min-height: 0; }
 .crew .card-titles, .crew .written { padding-inline: 4px; }
-.cards[data-count='3'] .fact { grid-template-columns: 76px 1fr; align-items: baseline; padding: 2px 8px 1px; border-bottom-width: 4px; }
+.cards[data-count='3'] .fact { grid-template-columns: 76px 1fr; align-items: baseline; padding: 1px 8px 0; border-bottom-width: 4px; }
 .cards[data-count='3'] .fact-card:first-child .card-titles { padding-left: 94px; }
 .put { padding: 5px 6px; border: 2px dashed var(--river); border-radius: 6px; background: none; color: var(--river-dark); font: 700 0.875rem/1.25 var(--sans); cursor: pointer; }
 .put:hover { background: var(--linked); }
@@ -364,10 +409,12 @@ td.wrong { background: var(--alert-tint); color: var(--alert-ink); font-weight: 
   .around::after { background: none; }
   .place-frame { inset: 4px 8px auto; height: calc(var(--view) - 16px); }
   .speech, .goals { position: static; width: auto; max-width: none; }
+  .beside { position: fixed; inset: auto 8px 8px; width: auto; max-width: none; max-height: 60dvh; z-index: 5; }
   .speech { order: 1; }
   .goals { order: 2; }
   .tag { padding: 1px 5px 2px; font-size: 0.75rem; }
   .primary { min-height: 52px; }
+  .desk > .aids, .desk > .primary { position: static; box-shadow: none; }
 
   .hud { left: 10px; top: 10px; max-width: calc(100% - 20px); padding: 7px 12px 8px; }
   .hud b { font-size: 1rem; }

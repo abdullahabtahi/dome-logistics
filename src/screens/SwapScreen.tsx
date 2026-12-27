@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { EVERY_TRUCK, rosterQuery } from '../game/puzzles'
+import { Beside } from '../ui/Beside'
 import { Primary } from '../ui/Primary'
 import { List, Sources } from '../ui/tables'
 import { Task } from '../ui/Task'
@@ -22,7 +23,6 @@ export function SwapScreen({ checked, busy, linked, onLink, onRun, onReset, onNe
   const run = () => {
     const [first, second] = picked
     if (!first || !second) return setPrompt('Fill both gaps first.')
-    setShowTables(false)
     onRun(EVERY_TRUCK, rosterQuery(first, second))
   }
   const gap = (i: number) => <span className={picked[i] ? 'slot full' : 'slot'}>{picked[i] ?? (i ? 'second' : 'first')}</span>
@@ -43,13 +43,18 @@ export function SwapScreen({ checked, busy, linked, onLink, onRun, onReset, onNe
           </button>
         ))}
       </div>
-      {showTables ? <Sources seed={EVERY_TRUCK.shown} names={TABLES} /> : <List checked={checked} columns={COLUMNS} empty="Run the query to fill it." linked={linked} onLink={onLink} />}
+      <List checked={checked} columns={COLUMNS} empty="Run the query to fill it." linked={linked} onLink={onLink} />
       <div className="aids">
         <button className="text" onClick={() => setShowTables(!showTables)}>
-          {showTables ? 'Back to your list' : 'See both tables'}
+          {showTables ? 'Hide both tables' : 'See both tables'}
         </button>
         <span role="status">{prompt}</span>
       </div>
+      {showTables && (
+        <Beside title="Both tables" onClose={() => setShowTables(false)}>
+          <Sources seed={EVERY_TRUCK.shown} names={TABLES} />
+        </Beside>
+      )}
       {solved ? <Primary onClick={onNext}>Next</Primary> : <Primary busy={busy} onClick={run}>Call the roll</Primary>}
     </>
   )

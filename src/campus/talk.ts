@@ -1,7 +1,7 @@
 import { CAST, type PersonId, type Resident } from './cast'
 import { placeById, type PlaceId } from './layout'
 import { problemOf, type Problem } from './problems'
-import type { CampusSave } from './progress'
+import { due, type CampusSave } from './progress'
 import type { Target } from './world'
 
 /** An address to go to, or the overview of the reports. */
@@ -26,6 +26,8 @@ export function talkTo(id: Target['id'], save: CampusSave): Talk {
   }
   const fixed = save.repaired.includes('yard')
   const base = { person, title: person.name }
+  const back = due(save).find(({ who }) => who === id)
+  if (back) return { ...base, lines: ['You’re back! It’s been a week.', 'Same idea, new problem. Can you still do it?'], actions: [{ label: 'Try it', does: back.review as Action }] }
 
   if (id === 'ines') {
     return fixed
@@ -36,6 +38,11 @@ export function talkTo(id: Target['id'], save: CampusSave): Talk {
     if (save.repaired.includes('intake')) return { ...base, lines: ['I rang nine people today. All nine were who I expected.'], actions: [{ label: 'Try one new problem', does: '?intake&review' }, { label: 'Play the wrong number again', does: '?intake' }] }
     const lines = ['I rang the number on file. Wrong person. Again.']
     return fixed ? { ...base, lines: [...lines, 'Come in and see how we write things down.'], actions: [{ label: 'Go into Intake Hall', does: '?intake' }] } : { ...base, lines: [...lines, 'See Ines at Query Yard first. Then I could really use you.'] }
+  }
+  if (id === 'mina') {
+    if (save.repaired.includes('archive')) return { ...base, lines: ['I found one in ten seconds! I had time for tea.'], actions: [{ label: 'Try one new problem', does: '?archive&review' }, { label: 'Play one town, three names again', does: '?archive' }] }
+    const lines = ['Somebody asked about Port Elm. The board says two orders. I’m sure there were more.']
+    return save.repaired.includes('intake') ? { ...base, lines, actions: [{ label: 'Go into the Archive', does: '?archive' }] } : { ...base, lines: [...lines, 'See Juno at Intake Hall first. Then come and count with me.'] }
   }
   if (id === 'halden') {
     const mended = save.repaired.length
@@ -48,7 +55,8 @@ export function talkTo(id: Target['id'], save: CampusSave): Talk {
         ],
         ['The board went down to 75%, and people keep thanking me for it.', 'One report mended. Eight to go. I used to like that number.'],
         ['Fifty per cent. A bakery was confirming our deliveries.', 'Two reports mended. I’ve stopped polishing the board.'],
-      ][Math.min(mended, 2)]!,
+        ['Thirty-three per cent! Two orders were filed under names nobody searched for.', 'Three reports mended. I’m starting to trust it.'],
+      ][Math.min(mended, 3)]!,
       actions: [{ label: 'Show me the nine reports', does: 'reports' }],
     }
   }

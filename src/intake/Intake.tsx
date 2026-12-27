@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { finishChapter } from '../campus/progress'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { finishChapter, finishReview } from '../campus/progress'
 import type { Linking } from '../campus/Place'
 import { REVIEWING } from '../game/mode'
 import { loadDraft, storeDraft } from '../game/draft'
@@ -7,6 +7,7 @@ import { record } from '../game/notes'
 import { play } from '../game/sound'
 import type { Cell } from '../sql/engine'
 import { WhyScreen } from '../screens/WhyScreen'
+import { Beside } from '../ui/Beside'
 import { Goals } from '../ui/Goals'
 import { Mission } from '../ui/Mission'
 import { Primary } from '../ui/Primary'
@@ -17,7 +18,7 @@ import { CardTitles, Written } from './CardFace'
 import { Cards, SheetTable } from './Cards'
 import { flat, readDesign, tryOut, type Design, type Outcome } from './model'
 import { BOOKINGS, callLog, CALLS, crewKept, CREW, RETURNS, type Puzzle, type Sharing } from './puzzles'
-import { ENTERING, intakeSave, RANG, REASONS, REVIEW, SHARING, STEPS, type Screen } from './script'
+import { ENTERING, intakeSave, RANG, REASONS, REVIEW, SHARING, SOLO_HINTS, STEPS, type Screen } from './script'
 import { GuidedSort } from './GuidedSort'
 import { INTAKE } from './room'
 import { nextMove } from './samples'
@@ -35,6 +36,8 @@ export function Intake() {
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [sharing, setSharing] = useState<Sharing | null>(null)
   const [called, setCalled] = useState(false)
+  /** Goes up on every reset, so the step is built again from nothing. */
+  const [attempt, setAttempt] = useState(0)
   /** The first run shows who is at the other end. After that, everyone knows. */
   const [met, setMet] = useState(false)
   const [lines, setLines] = useState<readonly Line[]>(REVIEWING ? REVIEW : ENTERING[screen])
@@ -65,6 +68,17 @@ export function Intake() {
     setLines(screen === 'Ring' ? RANG : [{ who: REVIEWING ? 'Ines' : 'Juno', says: puzzle.replies[result.verdict] }])
   }
 
+  const resetStep = () => {
+    storeDraft(puzzle.id, '')
+    record('reset')
+    if (REVIEWING) {
+      setDesign(flat(puzzle.sheet))
+      setOutcome(null)
+      setMet(false)
+      setLines(REVIEW)
+    } else goTo(screen)
+    setAttempt(attempt + 1)
+  }
   const early = !REVIEWING && (screen === 'Ring' || screen === 'Sort')
   const delivered = early ? 75 : 50
   const view = useMemo(() => {
@@ -97,7 +111,10 @@ export function Intake() {
   )
 
   const desk = () => {
-    if (REVIEWING) return sorting('Back to campus', () => location.assign('?campus'))
+    if (REVIEWING) return sorting('Back to campus', () => {
+      finishReview('intake')
+      location.assign('?campus')
+    })
     switch (screen) {
       case 'Ring':
         return <RingScreen outcome={outcome} linked={linked} onLink={setLinked} onRun={run} onNext={() => goTo('Sort')} />
@@ -165,6 +182,7 @@ export function Intake() {
       steps={REVIEWING ? undefined : STEPS}
       furthest={save.furthest}
       onStep={(step) => goTo(step as Screen)}
+      onReset={resetStep}
       screen={screen}
       place="Intake Hall"
       delivered={delivered}
@@ -177,7 +195,7 @@ export function Intake() {
         screen === 'Share' ? <Goals goals={['Every driver has all their trucks']} met={kept === null ? null : [kept]} /> : ((screen === 'Ring' && outcome) || (screen === 'Sort' && outcome) || screen === 'Alone') && <Goals goals={puzzle.goals} met={outcome?.goals ?? null} />
       }
     >
-      {desk()}
+      <Fragment key={attempt}>{desk()}</Fragment>
     </Mission>
   )
 }
@@ -207,13 +225,26 @@ type SortProps = { puzzle: Puzzle; design: Design; outcome: Outcome | null; next
 function SortScreen({ puzzle, design, outcome, next, onArrange, onRun, onSay, onNext }: SortProps) {
   const [table, setTable] = useState(false)
   const [misses, setMisses] = useState(0)
+  /** How many hints were given about placing facts, and about linking cards. */
+  const [hinted, setHinted] = useState({ facts: 0, links: 0 })
+  /** The last run stays readable while you move cards around to fix it. */
+  const [said, setSaid] = useState<Outcome | null>(null)
   const solved = outcome?.verdict === 'correct'
   const run = () => {
-    if (tryOut(puzzle.sheet, design).verdict !== 'correct') setMisses(misses + 1)
+    const result = tryOut(puzzle.sheet, design)
+    setSaid(result)
+    if (result.verdict !== 'correct') setMisses(misses + 1)
     onRun()
   }
+  const move = nextMove(puzzle.sheet, design)
+  const trouble = move && puzzle.sheet.fields.some(({ id }) => id === move.fact) ? 'facts' : 'links'
+  const ask = () => {
+    if (!move) return onSay(SOLO_HINTS.ready)
+    record('hint', `${trouble} ${hinted[trouble] + 1}`)
+    onSay(SOLO_HINTS[trouble][hinted[trouble]]!)
+    setHinted({ ...hinted, [trouble]: hinted[trouble] + 1 })
+  }
   const showOne = () => {
-    const move = nextMove(puzzle.sheet, design)
     if (!move) return
     record('help', move.fact)
     onArrange({ ...design, [move.fact]: move.to })
@@ -222,19 +253,31 @@ function SortScreen({ puzzle, design, outcome, next, onArrange, onRun, onSay, on
   return (
     <>
       <Task>{puzzle.task}</Task>
-      {table ? <SheetTable sheet={puzzle.sheet} outcome={outcome} /> : <Cards sheet={puzzle.sheet} names={puzzle.names} design={design} locked={solved} onMove={(chip, to) => onArrange({ ...design, [chip]: to })} />}
+      <Cards sheet={puzzle.sheet} names={puzzle.names} design={design} locked={solved} onMove={(chip, to) => onArrange({ ...design, [chip]: to })} />
       <div className="aids">
-        {(table || outcome) && (
+        {said && (
           <button className="text" onClick={() => setTable(!table)}>
-            {table ? 'Back to the cards' : 'See what your cards said'}
+            {table ? 'Hide what your cards said' : 'See what your cards said'}
           </button>
         )}
-        {misses >= MISSES && !solved && !table && (
+        {/* A week later, the point is to manage without. */}
+        {!REVIEWING && !solved && hinted[trouble] < SOLO_HINTS[trouble].length && (
+          <button className="text" onClick={ask}>
+            Ask Juno for a hint
+          </button>
+        )}
+        {!solved && move && (misses >= MISSES || hinted[trouble] >= SOLO_HINTS[trouble].length) && (
           <button className="text" onClick={showOne}>
             Show me one move
           </button>
         )}
       </div>
+      {table && said && (
+        <Beside title="What your cards said" onClose={() => setTable(false)}>
+          <p className="note">From your last try. Anything wrong is marked.</p>
+          <SheetTable sheet={puzzle.sheet} outcome={said} />
+        </Beside>
+      )}
       {solved ? <Primary onClick={onNext}>{next}</Primary> : <Primary onClick={run}>{puzzle.go}</Primary>}
     </>
   )

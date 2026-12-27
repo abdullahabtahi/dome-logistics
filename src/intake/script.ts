@@ -17,7 +17,7 @@ export const ENTERING: Record<Screen, Line[]> = {
   Name: [halden('It went down again?'), juno('A bakery said yes to be nice, and we counted it.')],
   Why: [juno('Now I have to explain it to Halden. What went wrong?')],
   Share: [ines('My drivers share trucks. Can your cards handle that?')],
-  Alone: [juno('Now my returns. One sheet, everything on it. Rosa moved house, too.')],
+  Alone: [juno('I’ve given the products their own cards. Can you do the same for Rosa?')],
   Done: [juno('Nine calls, nine right people! Mina in the Archive could use you next.')],
 }
 export const RANG = [juno('Who picked up for 102? That sounded like a bakery.')]
@@ -32,6 +32,13 @@ export const GUIDE = {
   linkHint: juno('Northway carries many orders, but each order has one carrier. Which card can hold the number without running out of space?'),
   linkShown: juno('Each order now says “carrier 1”. That leads straight to Northway’s card. Try the calls!'),
 }
+/** For the solo sheet: a question to ask, then where to look. After both, Juno offers to make a move. */
+export const SOLO_HINTS = {
+  facts: [juno('Pick one fact and ask: is this about Rosa, or about this one return?'), juno('Look at Rosa’s address. Each return says something different. How many homes does Rosa have?')],
+  links: [juno('You’re holding return R2. What on it would lead you to Rosa’s card?'), juno('Each return has one customer and one product. So a return has room for both their numbers.')],
+  ready: juno('Everything looks right to me. Send them!'),
+} as const
+
 /** Plain names for the first sort. The database names arrive on the next screen, once there's something to attach them to. */
 export const LABELS: Readonly<Record<string, string>> = { customer: 'customer', due: 'due day', carrier_name: 'carrier’s name', phone: 'phone number', order_id: 'order number', carrier_id: 'carrier number' }
 

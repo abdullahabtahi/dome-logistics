@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { finishChapter } from './campus/progress'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { finishChapter, finishReview } from './campus/progress'
 import { CARRIERS, DOORS, ON_YOUR_OWN } from './game/briefs'
 import { assess, type Assessment, type Pair } from './game/judge'
 import { deliveredQuery, EVERY_TRUCK, FOURTH_PARCEL, orderQuery, type Puzzle } from './game/puzzles'
 import { link, PLAIN, REVIEWING } from './game/mode'
+import { storeDraft } from './game/draft'
 import { record } from './game/notes'
 import { loadSave, moveTo, SCREENS, storeSave, type Save, type Screen } from './game/save'
 import { answerTo, voice } from './game/script'
@@ -45,6 +46,8 @@ export function App() {
   const [busy, setBusy] = useState(false)
   /** Parcels loaded by hand on the first screen. */
   const [loaded, setLoaded] = useState(0)
+  /** Goes up on every reset, so the step is built again from nothing. */
+  const [attempt, setAttempt] = useState(0)
   const [linked, setLinked] = useState<Cell>(null)
   const [lines, setLines] = useState<Line[]>(() => (REVIEWING ? voice.review : save.helped && save.screen === 'Alone' ? voice.secondTry : voice.entering[save.screen]))
   /** Counts up whenever the question changes, so a late answer to an old one is dropped. */
@@ -97,6 +100,17 @@ export function App() {
   const { screen } = save
   const brief = REVIEWING ? DOORS : save.helped ? ON_YOUR_OWN : CARRIERS
   const puzzle = REVIEWING || screen === 'Alone' ? brief.puzzle : screen === 'Swap' ? EVERY_TRUCK : screen === 'Fix' || (screen === 'Send' && checked) ? FOURTH_PARCEL : null
+  const resetStep = () => {
+    storeDraft(brief.task, '')
+    storeDraft(`${brief.task} helped`, '')
+    storeDraft(`${brief.task} gaps`, '')
+    record('reset')
+    if (REVIEWING) {
+      reset()
+      setLines(voice.review)
+    } else goTo(screen)
+    setAttempt(attempt + 1)
+  }
   const early = !REVIEWING && (screen === 'Match' || screen === 'Send' || screen === 'Fix')
   const delivered = !facts || early ? (facts?.before ?? 100) : facts.after
   const pairs = checked?.table ? checked.pairs : null
@@ -120,7 +134,10 @@ export function App() {
       )
     }
     if (!facts) return <p>Opening the yard…</p>
-    if (REVIEWING) return <AloneScreen {...shared} brief={DOORS} nextLabel={() => (PLAIN ? 'Back to the mission' : 'Back to campus')} onNext={() => location.assign(PLAIN ? link('play') : '?campus')} />
+    if (REVIEWING) return <AloneScreen {...shared} brief={DOORS} nextLabel={() => (PLAIN ? 'Back to the mission' : 'Back to campus')} onNext={() => {
+      if (!PLAIN) finishReview('yard')
+      location.assign(PLAIN ? link('play') : '?campus')
+    }} />
     switch (screen) {
       case 'Match':
         return <MatchScreen onLoad={setLoaded} onSay={shared.onSay} onNext={() => goTo('Send')} />
@@ -155,6 +172,7 @@ export function App() {
       steps={REVIEWING ? undefined : SCREENS}
       furthest={save.furthest}
       onStep={(step) => goTo(step as Screen)}
+      onReset={resetStep}
       screen={screen}
       place="Query Yard"
       delivered={delivered}
@@ -164,7 +182,7 @@ export function App() {
       goals={puzzle && <Goals goals={puzzle.goals} met={checked?.goals ?? null} />}
       {...linking}
     >
-      {desk()}
+      <Fragment key={attempt}>{desk()}</Fragment>
     </Mission>
   )
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FOURTH_PARCEL, JOINS, orderQuery, type Join } from '../game/puzzles'
 import { record } from '../game/notes'
 import { voice } from '../game/script'
+import { Beside } from '../ui/Beside'
 import { Primary } from '../ui/Primary'
 import { Query } from '../ui/Query'
 import { List, Sources } from '../ui/tables'
@@ -30,7 +31,6 @@ export function FixScreen({ checked, busy, linked, onLink, onRun, onReset, onSay
   }
   const send = () => {
     if (!join) return setPrompt('Pick a join first.')
-    setShowTables(false)
     onRun(FOURTH_PARCEL, orderQuery(join))
   }
   const hint = () => {
@@ -52,10 +52,10 @@ export function FixScreen({ checked, busy, linked, onLink, onRun, onReset, onSay
           </button>
         ))}
       </div>
-      {showTables ? <Sources seed={FOURTH_PARCEL.shown} names={TABLES} /> : <List checked={checked} empty="Send the trucks to fill it." linked={linked} onLink={onLink} />}
+      <List checked={checked} empty="Send the trucks to fill it." linked={linked} onLink={onLink} />
       <div className="aids">
         <button className="text" onClick={() => setShowTables(!showTables)}>
-          {showTables ? 'Back to your list' : 'See both tables'}
+          {showTables ? 'Hide both tables' : 'See both tables'}
         </button>
         {!solved && hints < voice.hints.length && (
           <button className="text" onClick={hint}>
@@ -64,6 +64,11 @@ export function FixScreen({ checked, busy, linked, onLink, onRun, onReset, onSay
         )}
         <span role="status">{prompt}</span>
       </div>
+      {showTables && (
+        <Beside title="Both tables" onClose={() => setShowTables(false)}>
+          <Sources seed={FOURTH_PARCEL.shown} names={TABLES} />
+        </Beside>
+      )}
       {solved ? <Primary onClick={onNext}>Update the board</Primary> : <Primary busy={busy} onClick={send}>Send the trucks</Primary>}
     </>
   )

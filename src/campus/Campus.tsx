@@ -5,9 +5,10 @@ import { CAST } from './cast'
 import { Dialogue } from './Dialogue'
 import { PLACES, placeById, REPORTS } from './layout'
 import { Ideas, Places } from './Panels'
-import { PROBLEMS } from './problems'
-import { loadCampus, showing, updateCampus, type CampusSave } from './progress'
+import { due, loadCampus, showing, updateCampus, type CampusSave } from './progress'
+import { placeSigns } from './signs'
 import { talkTo, type Action } from './talk'
+import { Title } from './Title'
 import type { Target, View, World } from './world'
 
 type Id = Target['id']
@@ -15,10 +16,11 @@ const nameOf = (id: Id) => CAST.find((one) => one.id === id)?.name ?? 'the notic
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** What is waiting for you where a mission is open. */
-const MISSIONS: Partial<Record<Id, string>> = { ines: 'A parcel is missing from the list.', juno: 'The wrong people keep answering the phone.' }
+const MISSIONS: Partial<Record<Id, string>> = { ines: 'A parcel is missing from the list.', juno: 'The wrong people keep answering the phone.', mina: 'The board can only find half of one town’s orders.' }
 const NEWS: Partial<Record<Id, readonly [string, string]>> = {
-  yard: ['Query Yard’s report now counts every order.', 'The board drops to 75%, because one parcel had never left.'],
-  intake: ['Intake Hall’s report now has one number for each carrier.', 'The board drops to 50%, because a bakery had been confirming a delivery.'],
+  yard: ['Query Yard’s report now counts every order.', 'One parcel had never left.'],
+  intake: ['Intake Hall’s report now has one number for each carrier.', 'A bakery had been confirming a delivery.'],
+  archive: ['The Archive’s report now has one name for each town.', 'Two misspelled orders had never been counted.'],
 }
 
 /** The campus before the news you brought back, so you can watch it change. */
@@ -63,7 +65,7 @@ export function Campus() {
       .then(({ World }) => {
         if (gone) return
         const start = loadCampus()
-        world.current = new World(canvas.current!, start.spot, { onNear: setNear, onArrive: talk, onFrame: (project) => place(signs.current, project, stage.current!) }, calm)
+        world.current = new World(canvas.current!, start.spot, { onNear: setNear, onArrive: talk, onFrame: (project) => placeSigns(signs.current, project, stage.current!, world.current?.view === 'overview') }, calm)
         world.current.setView(ARRIVING ? 'walk' : 'title')
         world.current.setProgress(showing(ARRIVING ? before(start) : start), true)
         setReady(true)
@@ -139,7 +141,8 @@ export function Campus() {
     else signs.current.delete(key)
   }
   const goal = CAST.find(({ id }) => id === progress.goal)
-  const waiting = goal && MISSIONS[goal.id]
+  const again = goal && due(seen).some(({ who }) => who === goal.id)
+  const waiting = goal && (again ? 'A week has passed. Do you still remember?' : MISSIONS[goal.id])
   const playing = view !== 'title'
   const repaired = seen.repaired.length
 
@@ -197,12 +200,6 @@ export function Campus() {
               <dt>Reports repaired</dt>
               <dd>{repaired} of 9</dd>
             </div>
-            <div>
-              <dt>Problems worked out</dt>
-              <dd>
-                {PROBLEMS.filter(({ place }) => save.solved.includes(place)).length} of {PROBLEMS.length}
-              </dd>
-            </div>
           </dl>
           {flat && <p className="hint">The 3D campus can’t run in this browser. You can still visit everyone from Places.</p>}
           {!greeted && !flat && view === 'walk' && !panel && (
@@ -214,7 +211,7 @@ export function Campus() {
             <div className="caption" role="status">
               {news ? (
                 <p>
-                  <b>{NEWS[news]?.[0] ?? `${placeById(news).name}’s report is repaired.`}</b> {NEWS[news]?.[1]}
+                  <b>{NEWS[news]?.[0] ?? `${placeById(news).name}’s report is repaired.`}</b> {NEWS[news]?.[1]} {`The board now says ${showing(save).delivered}%.`}
                 </p>
               ) : (
                 <>
@@ -265,46 +262,5 @@ export function Campus() {
         </>
       )}
     </main>
-  )
-}
-
-/** Moves the signs to follow the camera, without waking React sixty times a second. */
-function place(signs: Map<string, HTMLElement>, project: (x: number, y: number, z: number) => { x: number; y: number }, stage: HTMLElement) {
-  const { clientWidth: width, clientHeight: height } = stage
-  signs.forEach((element, key) => {
-    if (key === 'near' || key === 'goal') {
-      const id = element.dataset.near ?? element.dataset.goal
-      const spot = CAST.find((one) => one.id === id)?.spot ?? PLACES.find((one) => one.id === id)!.door
-      const at = project(spot[0], key === 'near' ? 3.6 : 5.6, spot[1])
-      if (key === 'near') return void (element.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -100%)`)
-      // Someone out of view gets an arrow at the edge of the screen.
-      const x = Math.min(Math.max(at.x, 90), width - 90)
-      const y = Math.min(Math.max(at.y, 120), height - 130)
-      const away = x !== at.x || y !== at.y
-      element.hidden = !away
-      element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
-      element.style.setProperty('--turn', `${Math.atan2(at.y - y, at.x - x)}rad`)
-      return
-    }
-    const [x, y, z] = element.dataset.at!.split(',').map(Number) as [number, number, number]
-    const at = project(x, y, z)
-    element.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`
-  })
-}
-
-function Title({ returning, onStart }: { returning: boolean; onStart: () => void }) {
-  return (
-    <section className="title-card">
-      <h1>Dome Logistics</h1>
-      <p>The board says 100% delivered. People keep asking where their parcels are.</p>
-      <p>Walk the campus, meet the people who run it, and learn supply chain technology by putting it right.</p>
-      <button className="tile primary" onClick={onStart}>
-        {returning ? 'Continue' : 'Start walking'}
-      </button>
-      <p className="narrow">It’s easiest on a laptop.</p>
-      <p className="notice">
-        A free, unofficial study game for CTL.SC4x. Not affiliated with MIT, MITx or edX. <a href="?about">About and credits</a>
-      </p>
-    </section>
   )
 }

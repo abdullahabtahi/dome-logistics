@@ -25,3 +25,46 @@ export function makeLight(mapSize: number) {
   sun.shadow.radius = 2.2
   return { sun, sky: new THREE.HemisphereLight('#E4F1F6', '#C9B48E', 1.75) }
 }
+
+/** Seconds to settle after a change, and then to measure. A slow computer must not wait longer than a fast one. */
+const SETTLE = 0.5
+const MEASURE = 1
+/** Slower than about 25 pictures a second, movement stops feeling like movement. */
+const SLOW = 0.04
+
+/** Watches how fast the computer can draw. If it struggles, shadows go first, and then sharpness. */
+export class Pace {
+  private frames = 0
+  private spent = 0
+  private settling = SETTLE
+  private level = 0
+
+  constructor(private renderer: THREE.WebGLRenderer, private scene: THREE.Scene, private onChange: () => void) {}
+
+  tick(seconds: number) {
+    // A hidden tab stops drawing, which isn't the same as being slow.
+    if (this.level >= 3 || seconds > 1) return
+    if (this.settling > 0) return void (this.settling -= seconds)
+    this.frames += 1
+    this.spent += seconds
+    if (this.spent < MEASURE) return
+    const each = this.spent / this.frames
+    this.frames = 0
+    this.spent = 0
+    if (each > SLOW) this.lighten(each > SLOW * 2.5 ? 2 : 1)
+  }
+
+  private lighten(steps: number) {
+    const first = this.level === 0
+    this.level = Math.min(3, this.level + steps)
+    this.settling = SETTLE
+    if (first) {
+      this.renderer.shadowMap.enabled = false
+      this.scene.traverse((object) => {
+        if (object instanceof THREE.Mesh) [object.material].flat().forEach((material: THREE.Material) => (material.needsUpdate = true))
+      })
+    }
+    this.renderer.setPixelRatio([1, 1, 0.75, 0.5][this.level]!)
+    this.onChange()
+  }
+}

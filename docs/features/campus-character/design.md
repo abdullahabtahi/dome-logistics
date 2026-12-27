@@ -8,17 +8,19 @@ The campus is the front door and the hub of the game. You walk it with the keys 
 1. **Title:** the live campus, seen from above. About and credits are linked here and nowhere else in play.
 2. **Walk:** nine SC4x buildings, each with a person who has a problem.
 3. **Walk-in problem:** one decision with three options. Each option has its own consequence, and the idea is named only after the right one. It is kept under Ideas, for revising.
-4. **Mission:** a full chapter inside a building. Query Yard and Intake Hall have one each. A building with a mission has no walk-in problem, so nothing gives the answer away. Intake Hall opens after Query Yard.
+4. **Mission:** a full chapter inside a building. Query Yard, Intake Hall and The Archive have one each. A building with a mission has no walk-in problem, so nothing gives the answer away. They open in that order.
 5. **Change:** all nine buildings send a report to the board on Dome Hall. A finished chapter repairs its report, and the player watches the line and the board change.
 
 ## Rules
 1. A walk-in problem turns a report from "not looked at" to "you know why". Only a finished chapter repairs it.
-2. The board shows only what finished chapters support: 100% at first, 75% after Query Yard, 50% after Intake Hall. No invented figures.
-3. One person at a time is the goal, marked by a pin, or by an arrow at the edge of the screen when out of view.
+2. The board shows only what finished chapters support: 100% at first, 75% after Query Yard, 50% after Intake Hall, 33% after The Archive. No invented figures.
+3. One person at a time is the goal, marked by a large orange pin, or by an arrow at the edge of the screen when out of view. Everyone else with something to say has a small amber one. No tree or building may hide any of them.
 4. Every person can also be reached from Places, without walking and without 3D.
 5. Courses SC0x to SC3x are built and coloured, but closed. Their notice boards say what they cover.
 6. Traffic stops for the player. Nothing on campus can hurt or delay them.
-7. With reduced motion on, the camera jumps instead of gliding and the river is still.
+7. With reduced motion on, nothing moves except you and what you change.
+8. An idea due for review comes before anything new.
+9. If the computer draws slowly, shadows go first and then sharpness.
 
 ## Numbers
 

@@ -96,5 +96,5 @@ export function Sources({ seed, names }: { seed: string; names: readonly [string
     }
   }, [seed, names])
 
-  return <div className="list sources">{tables.map((table, i) => <Grid key={names[i]} name={names[i]} table={table} />)}</div>
+  return <div className="sources">{tables.map((table, i) => <Grid key={names[i]} name={names[i]} table={table} />)}</div>
 }

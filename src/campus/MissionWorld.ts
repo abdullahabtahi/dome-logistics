@@ -7,7 +7,7 @@ import { placeById } from './layout'
 import { buildScenery } from './scenery'
 import { Scoreboard } from './scoreboard'
 import type { Site } from './sites'
-import { makeLight, makePaper, makeRenderer, SUN, TOWARDS_CAMERA } from './stage'
+import { makeLight, makePaper, makeRenderer, Pace, SUN, TOWARDS_CAMERA } from './stage'
 import { BUILD, LABEL_AT, lookFor, wireMesh } from './things'
 import { Traffic } from './traffic'
 import type { PlaceView, Thing } from './view'
@@ -26,6 +26,7 @@ export class MissionWorld {
   private scene = new THREE.Scene()
   private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 500)
   private timer = new THREE.Timer()
+  private pace: Pace
   private paper = makePaper()
   private ghost = Object.assign(makePaper(), { transparent: true, opacity: 0.35 })
   private board = new Scoreboard(this.paper)
@@ -44,6 +45,7 @@ export class MissionWorld {
   /** `frame` is the part of the window the place has to fit into. The campus fills the rest. */
   constructor(private canvas: HTMLCanvasElement, private frame: HTMLElement, private site: Site, delivered: number, private calm: boolean, private onLabels: (labels: Labels) => void) {
     this.renderer = makeRenderer(canvas)
+    this.pace = new Pace(this.renderer, this.scene, () => this.placeLabels())
     this.arrived = calm ? 1 : 0
     this.scene.background = new THREE.Color('#C9DEE2')
     this.scene.fog = new THREE.Fog('#C9DEE2', 232, 330)
@@ -152,6 +154,7 @@ export class MissionWorld {
 
   private tick = () => {
     this.timer.update()
+    this.pace.tick(this.timer.getDelta())
     const dt = Math.min(Math.max(this.timer.getDelta(), 0), 0.1)
     const time = this.calm ? 0 : this.timer.getElapsed()
     if (this.arrived < 1) {
@@ -180,10 +183,8 @@ export class MissionWorld {
       wire.shown = this.calm ? wire.dashes : Math.min(wire.dashes, wire.shown + dt * 26)
       wire.mesh.geometry.setDrawRange(0, Math.floor(wire.shown) * (wire.vertices / wire.dashes))
     })
-    if (!this.calm) {
-      this.traffic.update(dt, [])
-      this.moveRiver(time, dt)
-    }
+    this.traffic.update(this.calm ? 0 : dt, [])
+    this.moveRiver(time, this.calm ? 0 : dt)
     this.aim()
     this.renderer.render(this.scene, this.camera)
   }

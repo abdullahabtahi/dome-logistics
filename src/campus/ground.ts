@@ -1,6 +1,8 @@
 import * as THREE from 'three'
+import { CAST } from './cast'
 import type { Kit } from './kit'
 import { type Area, FOUNTAIN, inside, onRoad, PLACES, placeById, RIVER_Z, ROADS, SOLID, type Spot, STREETS } from './layout'
+import { YAW } from './stage'
 
 const GRASS = '#A7CB8E'
 const LAWN = '#B4D59A'
@@ -160,6 +162,14 @@ function town(k: Kit) {
   }
 }
 
+/** A tree just in front of somebody, as the camera sees it, would hide them. */
+const hides = ([x, z]: Spot) =>
+  CAST.some(({ spot }) => {
+    const [dx, dz] = [x - spot[0], z - spot[1]]
+    const ahead = dx * Math.sin(YAW) + dz * Math.cos(YAW)
+    return ahead > -0.5 && ahead < 6 && Math.abs(dx * Math.cos(YAW) - dz * Math.sin(YAW)) < 1.9
+  })
+
 /** Where trees may stand: never on a road, a path, a door or a building. */
 export function treeSpots(): { spot: Spot; size: number; tall: boolean }[] {
   const random = seeded(42)
@@ -170,6 +180,7 @@ export function treeSpots(): { spot: Spot; size: number; tall: boolean }[] {
     !SOLID.some((area) => inside(area, spot, margin + 0.6)) &&
     !PLACES.some(({ door }) => Math.hypot(door[0] - spot[0], door[1] - spot[1]) < 5) &&
     Math.hypot(spot[0] + 9, spot[1] - 9) > 8.4 &&
+    !hides(spot) &&
     trees.every((tree) => Math.hypot(tree.spot[0] - spot[0], tree.spot[1] - spot[1]) > 2.6)
   const plant = (x: number, z: number, size = 0.9 + random() * 0.45, tall = random() > 0.78, margin = 1) => {
     if (clear([x, z], margin)) trees.push({ spot: [x, z], size, tall })

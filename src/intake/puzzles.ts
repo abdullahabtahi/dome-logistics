@@ -76,7 +76,8 @@ export const CALLS: Puzzle = {
 /** The solo step: a different sheet, with two things hiding in it. */
 export const RETURNS: Puzzle = {
   id: 'returns',
-  task: 'Sort the returns sheet into cards.',
+  started: { product: 'product', weight: 'product', product_id: 'return' },
+  task: 'Finish sorting the returns.',
   go: 'Send the refunds',
   goals: ['Every refund goes to the right address', 'Every return keeps its own details', 'One change is always enough'],
   kind: 'house',

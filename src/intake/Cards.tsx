@@ -91,13 +91,12 @@ export function Cards({ sheet, names, design, locked = false, onMove }: Props) {
   )
 }
 
-/** The sheet as it was, or what came back when every fact was looked up again. */
-export function SheetTable({ sheet, outcome }: { sheet: Sheet; outcome: Outcome | null }) {
+/** What came back when every fact was looked up again. */
+export function SheetTable({ sheet, outcome }: { sheet: Sheet; outcome: Outcome }) {
   const [main] = sheet.tables
   return (
     <div className="list sheet-table">
       <table>
-        <caption>{outcome ? 'What your cards said' : `The ${main.name.toLowerCase()}s sheet`}</caption>
         <thead>
           <tr>
             {[main.key, ...sheet.fields.map(({ id }) => id)].map((column) => (
@@ -112,11 +111,11 @@ export function SheetTable({ sheet, outcome }: { sheet: Sheet; outcome: Outcome 
             <tr key={row[main.key]}>
               <td>{row[main.key]}</td>
               {sheet.fields.map(({ id }) => {
-                const cell = outcome?.readings[i]!.cells[id]
-                const wrong = cell && cell.got !== cell.want
+                const cell = outcome.readings[i]!.cells[id]!
+                const wrong = cell.got !== cell.want
                 return (
                   <td key={id} className={wrong ? 'wrong' : undefined}>
-                    {cell ? (cell.got ?? '?') : row[id]}
+                    {cell.got ?? '?'}
                     {wrong && <span className="visually-hidden"> (wrong)</span>}
                   </td>
                 )

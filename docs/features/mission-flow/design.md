@@ -17,24 +17,25 @@ The player walks to a building or picks it from Places. See the [campus](../camp
 ## The teaching sequence
 Every mission assumes **no experience at all**, and moves through the same six stages. The idea of starting from zero comes from [CS50](https://cs50.harvard.edu/x/), which is written for people "with or without prior programming experience" and teaches problem solving "both with and without code". The order of the stages comes from our [literature review](../../../educational-games-literature-review.md): support that fades, naming after doing, and spaced practice.
 
-| Stage | What the player does | Query Yard | Intake Hall |
-|---|---|---|---|
-| **1. By hand** | Meets the problem with no computer and no new words | **Match:** load three trucks by matching numbers | **Ring:** make four phone calls |
-| **2. Name it** | Hears the word for what they just did | "That's called a join" | "One fact, one place" (**Name**) |
-| **3. Worked example** | Reads or follows a finished step | **Send:** the board's query, each line in plain words | **Sort:** Juno moves the first fact |
-| **4. Finish one** | Completes a part-done version, with hints | **Fix**, with what each join keeps in plain words, then **Swap** | **Sort**, then **Share** |
-| **5. Alone** | Solves a new case with no hints | **Alone** | **Alone** |
-| **6. Later** | Meets it again in a new place | Dock doors | Dock bookings |
+| Stage | What the player does | Query Yard | Intake Hall | The Archive |
+|---|---|---|---|---|
+| **1. By hand** | Meets the problem with no computer and no new words | **Match:** load three trucks by matching numbers | **Ring:** make four phone calls | **Look:** count the files for one town |
+| **2. Name it** | Hears the word for what they just did | "That's called a join" | "One fact, one place" (**Name**) | "You just cleaned some data" (**Name**) |
+| **3. Worked example** | Reads or follows a finished step | **Send:** the board's query, each line in plain words | **Sort:** Juno moves the first fact | **Find:** Mina writes the list |
+| **4. Finish one** | Completes a part-done version, with hints | **Fix**, with what each join keeps in plain words, then **Swap** | **Sort**, then **Share** | **Tidy**, then **Find** with the list |
+| **5. Alone** | Solves a new case. Help is there, but has to be asked for | **Alone** | **Alone** | **Alone** |
+| **6. Later** | Meets it again in a new place | Dock doors | Dock bookings | Product names |
 
 **Why** follows the name in both. It asks one question: could you explain this to somebody else?
 
 **Checks for a new mission**
+- Is it easy enough? Early missions should need one clear idea at a time, and nothing typed.
 - Could someone who has never seen a table, a query or a key finish the first screen?
 - Is every new word used only after the player has done the thing it names?
 - Do the task, goals and labels avoid giving the answer away?
 - Can the player see real values, and see what their mistake did to them?
 - Is there one decision on the screen, and can it be changed with one click?
-- Is there a way forward for someone who is completely lost?
+- Is there a way forward for someone who is completely lost, before they have tried anything?
 
 ## Rules
 1. **One idea per screen.** Instruction on top, scene in the middle, answer below, one main button.
@@ -43,7 +44,7 @@ Every mission assumes **no experience at all**, and moves through the same six s
 4. **Support fades inside every mission:** tap a block → fill a gap → type it → solve a new case alone.
 5. **The idea is named only after a first try.**
 6. **Wrong answers cost nothing.** No lives, energy, keys or timers.
-7. **The solo step has no hints.** Asking for help is allowed, but turns it back into practice, and a new version comes later.
+7. **On the solo step, help waits to be asked for.** It starts with a question and ends with being shown a move. Only the week-later problem has no hints, because it checks what stuck.
 8. **Play comes first.** No account, survey, notification request or level test before the first mission.
 9. **Skipping ahead:** after mission 1, players who know a topic can take the building check straight away.
 
@@ -89,7 +90,7 @@ Every mission assumes **no experience at all**, and moves through the same six s
 | Screens per mission | 6–8 [ASSUMPTION] | screens | Do players stop halfway? |
 | Words before acting | ≤ 40 | words | Do they skip the text? |
 | Building check | 6: four current, two earlier [ASSUMPTION] | questions | Does it feel like an exam? |
-| Review gaps | 2, 7, 21 [ASSUMPTION] | days | Do players return? |
+| Review gap | 7. Later visits at 21 are planned [ASSUMPTION] | days | Do players return? |
 
 ## Edge cases
 - **Leaving mid-mission:** resume at the same screen.
@@ -117,6 +118,7 @@ Every mission assumes **no experience at all**, and moves through the same six s
 ## On the campus
 - A mission opens at its own building. Intake Hall's roof lifts off, and Query Yard is seen up close. Streets, trees and traffic carry on around it.
 - The edges fall into shade, so the work stays the brightest thing on screen.
+- Extra information, such as both tables or what your cards said, opens beside the desk. The task never disappears, and the panel stays open while you work.
 - Any step the player has reached can be opened again from the road, and going back never loses progress.
 - Progress is a delivery run along a road. The truck drives to the next step and leaves a parcel at each finished one.
 - A right answer makes the people there jump and plays a short rising chime. A wrong one plays two soft notes, never a buzzer.

@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.13 · **Updated:** 2026-12-27 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](mission-1-build-plan.md)
+**Version:** 0.15 · **Updated:** 2026-12-27 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -45,11 +45,12 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | Ideas to revise | in progress | v1 | Each idea you've worked out, its page in the course notes, and a new problem to try | — |
 | Campus | in progress | v1 | The whole campus in 3D: nine SC4x buildings, four closed courses, traffic, and a title page | [design](features/campus-character/design.md) |
 | Building check | idea | v1 | Mixed problems from this building and earlier ones. Finds the missing foundation | — |
-| Campus character | in progress | v1 | Walk with keys or clicks, talk to ten people, solve seven walk-in problems | [design](features/campus-character/design.md) |
-| Review | idea | v1 | Brings ideas back after days, in changed situations | — |
+| Campus character | in progress | v1 | Walk with keys or clicks, talk to ten people, solve six walk-in problems | [design](features/campus-character/design.md) |
+| Review | in progress | v1 | Each chapter's idea comes back once, a week later, as a new problem. More visits come later | [design](features/mission-flow/design.md) |
 | Progress | in progress | MVP | Saved in the browser. Export and import come later | — |
 | Choice missions | idea | v1 | Sliders, sorting and placing, for topics that aren't SQL | — |
 | Intake Hall | in progress | v1 | Sort a messy sheet into cards, link them with keys, and handle shared trucks. No SQL | [design](features/intake-hall/design.md) |
+| The Archive | in progress | v1 | Tidy town names, open drawers, and choose which indexes to keep. No SQL | [design](features/archive/design.md) |
 | Sound | in progress | v1 | Small sounds made in the browser, with a mute button | — |
 | Course stubs | in progress | v1 | Four closed course buildings with notice boards | [design](features/campus-character/design.md) |
 
@@ -94,6 +95,11 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | D-029 | 2026-12-27 | Sorting uses real cards with crossed-out values, one decision at a time, and a way to be shown | abstract column names on two cards | The user got stuck. They couldn't see what their choice had overwritten, or how to undo it | [Intake Hall](features/intake-hall/design.md) |
 | D-030 | 2026-12-27 | Cut the logbook, Wren, and the write-your-own box | keeping them as story and reflection | The user, playing, didn't see the point. The box was optional and nothing answered it. The "why" question stays | [story](story.md) |
 | D-031 | 2026-12-27 | Any step you've reached can be opened again | forward only | The user expected to go back. Looking again is part of learning | [mission flow](features/mission-flow/design.md) |
+| D-032 | 2026-12-27 | A week after a chapter, its person asks for you again with a new problem | a sentence saying "come back in a week" | Nobody remembers a sentence. Spaced practice only works if it happens | [mission flow](features/mission-flow/design.md) |
+| D-033 | 2026-12-27 | Tables, results and word meanings open in a panel beside the desk | replacing the task on the desk | The user's request. You need them while you work, not instead of it | [mission flow](features/mission-flow/design.md) |
+| D-034 | 2026-12-27 | Early missions are easy. Query Yard's solo step is three gaps, with writing the query as an option. Intake Hall's solo sheet starts partly sorted | typing a whole query; six facts to sort | The user, playing, found them hard | [mission flow](features/mission-flow/design.md) |
+| D-035 | 2026-12-27 | The Archive covers cleaning and indexes, and leaves NoSQL and OLAP for later | all five ideas | One connected story, short enough for a study break | [Archive](features/archive/design.md) |
+| D-036 | 2026-12-27 | Aim for one strong mission in each of the nine buildings | all 41 mapped missions | Covers every main topic of SC4x. Build each around the week it is studied | milestones |
 
 Evidence for these choices is in the [literature review](../educational-games-literature-review.md).
 
@@ -110,6 +116,8 @@ Accounts, leaderboards, multiplayer, AI characters, steering a character, a 3D w
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.15 (2026-12-27):** The Archive built; both earlier solo steps made easier; Reset and hints on every solo step; D-034 to D-036 logged.
+**0.14 (2026-12-27):** the remaining review issues fixed; ideas come back after a week; extra information opens beside the task; D-032 and D-033 logged.
 **0.13 (2026-12-27):** logbook cut, steps clickable, revision list added; D-030 and D-031 logged.
 **0.12 (2026-12-27):** Intake Hall's sorting rebuilt after the first real player got stuck; D-029 logged.
 **0.11 (2026-12-27):** five review findings fixed; missions now assume no experience and follow one teaching sequence; D-027 and D-028 logged.
