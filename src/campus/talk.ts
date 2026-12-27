@@ -1,0 +1,58 @@
+import { CAST, type PersonId, type Resident } from './cast'
+import { placeById, type PlaceId } from './layout'
+import { problemOf, type Problem } from './problems'
+import type { CampusSave } from './progress'
+import type { Target } from './world'
+
+/** An address to go to, or the overview of the reports. */
+export type Action = 'reports' | `?${string}`
+export type Talk = {
+  /** The person speaking, or nothing for a notice board. */
+  person?: Resident
+  title: string
+  lines: readonly string[]
+  problem?: Problem
+  actions?: readonly { label: string; does: Action }[]
+}
+
+const OPENS_LATER = 'This course opens later. SC4x is open now, in the quarter to the east.'
+
+/** What you hear depends on what you've already changed. */
+export function talkTo(id: Target['id'], save: CampusSave): Talk {
+  const person = CAST.find((one) => one.id === id)
+  if (!person) {
+    const place = placeById(id as PlaceId)
+    return { title: place.name, lines: [`${place.about}.`, OPENS_LATER] }
+  }
+  const fixed = save.repaired.includes('yard')
+  const base = { person, title: person.name }
+
+  if (id === 'ines') {
+    return fixed
+      ? { ...base, lines: ['104 went out with Ridge this morning.', 'It’s addressed to you, by the way.'], actions: [{ label: 'Try one new problem', does: '?review' }, { label: 'Play the fourth parcel again', does: '?play' }] }
+      : { ...base, lines: ['Three trucks loaded. I count four parcels.', 'The list says three. Come and see.'], actions: [{ label: 'Go to the dock', does: '?play' }] }
+  }
+  if (id === 'juno') {
+    if (save.repaired.includes('intake')) return { ...base, lines: ['I rang nine people today. All nine were who I expected.'], actions: [{ label: 'Try one new problem', does: '?intake&review' }, { label: 'Play the wrong number again', does: '?intake' }] }
+    const lines = ['I rang the number on file. Wrong person. Again.']
+    return fixed ? { ...base, lines: [...lines, 'Come in and see how we write things down.'], actions: [{ label: 'Go into Intake Hall', does: '?intake' }] } : { ...base, lines: [...lines, 'See Ines at Query Yard first. Then I could really use you.'] }
+  }
+  if (id === 'halden') {
+    const mended = save.repaired.length
+    return {
+      ...base,
+      lines: [
+        [
+          '100% delivered! Nine reports feed that board, one from every building in the quarter.',
+          'Although people do keep asking me where their parcels are.',
+        ],
+        ['The board went down to 75%, and people keep thanking me for it.', 'One report mended. Eight to go. I used to like that number.'],
+        ['Fifty per cent. A bakery was confirming our deliveries.', 'Two reports mended. I’ve stopped polishing the board.'],
+      ][Math.min(mended, 2)]!,
+      actions: [{ label: 'Show me the nine reports', does: 'reports' }],
+    }
+  }
+  const problem = problemOf(id as PersonId)!
+  if (save.solved.includes(problem.place)) return { ...base, lines: [problem.choices.find(({ right }) => right)!.happens, 'There’s more to sort out in there. Come back when the chapter opens.'] }
+  return { ...base, lines: [problem.says], problem }
+}

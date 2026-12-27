@@ -1,0 +1,15 @@
+const asked = new URLSearchParams(globalThis.location?.search ?? '')
+
+/** ?plain: the same puzzles with no characters, to test whether the story helps. */
+export const PLAIN = asked.has('plain')
+/** ?review: one new problem, days later. */
+export const REVIEWING = asked.has('review')
+/** The campus is the front door. A mission has its own address, so a tester can be sent straight to it. */
+export const PAGE = asked.has('about') ? 'about' : asked.has('notes') ? 'notes' : asked.has('intake') ? 'intake' : PLAIN || REVIEWING || asked.has('play') ? 'mission' : 'campus'
+/** Coming back from a mission, you're already on your feet. */
+export const ARRIVING = asked.has('campus')
+
+/** An address in the same version of the game. */
+export const link = (page = '') => `?${[page, PLAIN && 'plain'].filter(Boolean).join('&')}`
+/** Each version keeps its own progress and notes. */
+export const storageKey = (name: string) => `dome-logistics:${name}${PLAIN ? ':plain' : ''}`

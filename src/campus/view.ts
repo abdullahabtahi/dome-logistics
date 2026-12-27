@@ -1,0 +1,17 @@
+type At = readonly [x: number, z: number]
+export type Thing = {
+  id: string
+  kind: 'stand' | 'parcel' | 'truck' | 'flatbed' | 'card' | 'booth' | 'house' | 'person' | 'door'
+  at: At
+  tint: string
+  label?: string
+  /** Something is wrong here. */
+  alert?: boolean
+  /** Left off the player's list, so it fades. */
+  faint?: boolean
+  /** Rides on another thing, and goes where it goes. */
+  on?: string
+}
+export type Wire = { path: readonly At[]; right: boolean }
+/** Everything a mission adds to its place on the campus. The scene draws exactly this, and decides nothing itself. */
+export type PlaceView = { things: readonly Thing[]; wires: readonly Wire[]; says?: string; /** The people here are pleased. */ cheer?: boolean }
