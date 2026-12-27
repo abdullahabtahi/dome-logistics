@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.dev.vars
+.wrangler/
+coverage/
+test-results/
+playwright-report/
+.DS_Store
+.claude/settings.local.json
+playwright/.cache/
