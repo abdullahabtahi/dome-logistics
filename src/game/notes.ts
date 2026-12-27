@@ -50,9 +50,10 @@ const DID: Record<Exclude<Kind, 'open' | 'enter'>, string> = { run: 'Ran', hint:
 
 /** Which mission a screen belongs to. Query Yard's screens have no prefix, because it came first. */
 const MISSIONS = [
-  { name: 'The fourth parcel', done: 'Done', has: (screen: string) => !screen.startsWith('Intake') && !screen.startsWith('Archive') && screen !== 'Review' && screen !== 'Unknown' },
+  { name: 'The fourth parcel', done: 'Done', has: (screen: string) => !screen.startsWith('Intake') && !screen.startsWith('Archive') && !screen.startsWith('Lab') && screen !== 'Review' && screen !== 'Unknown' },
   { name: 'The wrong number', done: 'Intake Done', has: (screen: string) => screen.startsWith('Intake') && screen !== 'Intake review' },
   { name: 'One town, three names', done: 'Archive Done', has: (screen: string) => screen.startsWith('Archive') && screen !== 'Archive review' },
+  { name: 'The perfect score', done: 'Lab Done', has: (screen: string) => screen.startsWith('Lab') && screen !== 'Lab review' },
 ]
 /** One line for each mission that was opened, so finishing one never looks like finishing the other. */
 const finished = (screens: readonly string[]) => MISSIONS.filter(({ has }) => screens.some(has)).map(({ name, done }) => `Finished ${name}: ${screens.includes(done) ? 'yes' : 'no'}`)

@@ -18,17 +18,6 @@ export type Problem = {
 
 export const PROBLEMS: readonly Problem[] = [
   {
-    place: 'lab', who: 'teo', topic: 'Machine learning', source: '289 and 292',
-    says: 'My sorter is 100% accurate! I tested it on all the parcels it learned from.',
-    asks: 'What should Teo do before switching it on?',
-    choices: [
-      { does: 'Nothing. 100% is perfect', happens: 'It had memorised the old parcels. The new ones went everywhere.' },
-      { does: 'Test it on parcels it has never seen', right: true, happens: 'Less than 100%. Less exciting, and true. Now I know what to fix.' },
-      { does: 'Keep adding rules until it never misses one', happens: 'It fits the old parcels even better, and the new ones worse.' },
-    ],
-    idea: 'Judge a model on data it hasn’t seen. Fitting old data too closely is overfitting.',
-  },
-  {
     place: 'ledger', who: 'imre', topic: 'ERP', source: '295',
     says: 'Sales says we have 40 chairs. The warehouse says none. Both numbers are signed.',
     asks: 'How do we stop this happening?',

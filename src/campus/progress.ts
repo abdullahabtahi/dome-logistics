@@ -75,6 +75,7 @@ export const CHAPTERS: readonly { place: PlaceId; who: PersonId; board: number; 
   { place: 'yard', who: 'ines', board: 75, topic: 'Joining tables', idea: 'INNER JOIN keeps only the rows that match. LEFT JOIN keeps every row of the first table, matched or not.', source: '282', review: '?review' },
   { place: 'intake', who: 'juno', board: 50, topic: 'Data modelling', idea: 'Write each fact once, and point to it with a key. When both sides can have many, give each pair a row of its own.', source: '273 and 274', review: '?intake&review' },
   { place: 'archive', who: 'mina', board: 33, topic: 'Databases', idea: 'Clean the data before you count it. Then index what people search by, and nothing else.', source: '274, 283 and 284', review: '?archive&review' },
+  { place: 'lab', who: 'teo', board: 50, topic: 'Machine learning', idea: 'Judge a machine on examples it hasn’t seen. A perfect score on old ones can mean it learned them by heart.', source: '288, 289 and 292', review: '?lab&review' },
 ]
 const nextChapter = (save: CampusSave) => CHAPTERS.find(({ place }) => !save.repaired.includes(place))
 /** A chapter waits until the ones before it are done, because its story starts from theirs. */

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { record } from '../game/notes'
 import { play } from '../game/sound'
+import { Help } from '../ui/Help'
 import { Primary } from '../ui/Primary'
 import type { Line } from '../ui/Speech'
 import { Task } from '../ui/Task'
@@ -8,36 +9,6 @@ import { ASKS, CITIES, DRAWERS, drawersOf, INDEX, LISTS, odd, type Day, type Lis
 import { FOUND, HINTS, LOOKED } from './script'
 
 type Say = (line: Line) => void
-
-/** Hints first, one at a time. When they run out, being shown is the last one. */
-function Help({ hints, onSay, onShow }: { hints: readonly Line[]; onSay: Say; onShow: () => void }) {
-  const [given, setGiven] = useState(0)
-  if (given >= hints.length) {
-    return (
-      <button
-        className="text"
-        onClick={() => {
-          record('help')
-          onShow()
-        }}
-      >
-        Show me
-      </button>
-    )
-  }
-  return (
-    <button
-      className="text"
-      onClick={() => {
-        record('hint', String(given + 1))
-        onSay(hints[given]!)
-        setGiven(given + 1)
-      }}
-    >
-      Ask Mina for a hint
-    </button>
-  )
-}
 
 const TOWN = CITIES.names[0]
 const MINE = CITIES.files.filter(({ means }) => means === TOWN).map(({ id }) => id)

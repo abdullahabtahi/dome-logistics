@@ -1,6 +1,6 @@
 # Mission flow
 
-**Status:** in progress · **Updated:** 2026-12-27 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-28 · [GDD](../../GDD.md)
 
 The player zooms in from the campus to a building to a single lesson, then back out to see what changed. The campus gives a reason to care (Cloud Quest), the lesson teaches by touch (Brilliant), and the solo step proves it. Serves all five pillars.
 
@@ -17,14 +17,14 @@ The player walks to a building or picks it from Places. See the [campus](../camp
 ## The teaching sequence
 Every mission assumes **no experience at all**, and moves through the same six stages. The idea of starting from zero comes from [CS50](https://cs50.harvard.edu/x/), which is written for people "with or without prior programming experience" and teaches problem solving "both with and without code". The order of the stages comes from our [literature review](../../../educational-games-literature-review.md): support that fades, naming after doing, and spaced practice.
 
-| Stage | What the player does | Query Yard | Intake Hall | The Archive |
-|---|---|---|---|---|
-| **1. By hand** | Meets the problem with no computer and no new words | **Match:** load three trucks by matching numbers | **Ring:** make four phone calls | **Look:** count the files for one town |
-| **2. Name it** | Hears the word for what they just did | "That's called a join" | "One fact, one place" (**Name**) | "You just cleaned some data" (**Name**) |
-| **3. Worked example** | Reads or follows a finished step | **Send:** the board's query, each line in plain words | **Sort:** Juno moves the first fact | **Find:** Mina writes the list |
-| **4. Finish one** | Completes a part-done version, with hints | **Fix**, with what each join keeps in plain words, then **Swap** | **Sort**, then **Share** | **Tidy**, then **Find** with the list |
-| **5. Alone** | Solves a new case. Help is there, but has to be asked for | **Alone** | **Alone** | **Alone** |
-| **6. Later** | Meets it again in a new place | Dock doors | Dock bookings | Product names |
+| Stage | What the player does | Query Yard | Intake Hall | The Archive | Sorting Lab |
+|---|---|---|---|---|---|
+| **1. By hand** | Meets the problem with no computer and no new words | **Match:** load three trucks by matching numbers | **Ring:** make four phone calls | **Look:** count the files for one town | **Guess:** will three parcels be late? |
+| **2. Name it** | Hears the word for what they just did | "That's called a join" | "One fact, one place" (**Name**) | "You just cleaned some data" (**Name**) | "That's all machine learning is", then **Name** |
+| **3. Worked example** | Reads or follows a finished step | **Send:** the board's query, each line in plain words | **Sort:** Juno moves the first fact | **Find:** Mina writes the list | **Test:** Teo's finished machine beside yours |
+| **4. Finish one** | Completes a part-done version, with hints | **Fix**, with what each join keeps in plain words, then **Swap** | **Sort**, then **Share** | **Tidy**, then **Find** with the list | **Teach:** choose where the line goes |
+| **5. Alone** | Solves a new case. Help is there, but has to be asked for | **Alone** | **Alone** | **Alone** | **Alone** |
+| **6. Later** | Meets it again in a new place | Dock doors | Dock bookings | Product names | Scanner batteries |
 
 **Why** follows the name in both. It asks one question: could you explain this to somebody else?
 

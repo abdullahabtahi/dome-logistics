@@ -16,11 +16,12 @@ const nameOf = (id: Id) => CAST.find((one) => one.id === id)?.name ?? 'the notic
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** What is waiting for you where a mission is open. */
-const MISSIONS: Partial<Record<Id, string>> = { ines: 'A parcel is missing from the list.', juno: 'The wrong people keep answering the phone.', mina: 'The board can only find half of one town’s orders.' }
+const MISSIONS: Partial<Record<Id, string>> = { ines: 'A parcel is missing from the list.', juno: 'The wrong people keep answering the phone.', mina: 'The board can only find half of one town’s orders.', teo: 'Somebody wants to switch on a machine that is never wrong.' }
 const NEWS: Partial<Record<Id, readonly [string, string]>> = {
   yard: ['Query Yard’s report now counts every order.', 'One parcel had never left.'],
   intake: ['Intake Hall’s report now has one number for each carrier.', 'A bakery had been confirming a delivery.'],
   archive: ['The Archive’s report now has one name for each town.', 'Two misspelled orders had never been counted.'],
+  lab: ['The Sorting Lab’s report now has a score you can believe.', 'A late parcel was spotted in time, and it arrived.'],
 }
 
 /** The campus before the news you brought back, so you can watch it change. */

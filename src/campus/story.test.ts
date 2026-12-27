@@ -65,11 +65,12 @@ it('the right answer can’t be spotted by its length', () => {
 describe('progress on campus', () => {
   it('sends you to Ines first, then to whoever still needs help', () => {
     expect(showing(NEW_CAMPUS)).toMatchObject({ delivered: 100, goal: 'ines' })
-    const first = { ...NEW_CAMPUS, repaired: ['yard' as const], solved: ['lab' as const] }
-    expect(showing(first)).toMatchObject({ delivered: 75, goal: 'juno', reports: { yard: 'repaired', intake: 'broken', lab: 'understood' } })
+    const first = { ...NEW_CAMPUS, repaired: ['yard' as const], solved: ['ledger' as const] }
+    expect(showing(first)).toMatchObject({ delivered: 75, goal: 'juno', reports: { yard: 'repaired', intake: 'broken', ledger: 'understood' } })
     const later = { ...first, repaired: ['yard' as const, 'intake' as const] }
     expect(showing(later)).toMatchObject({ delivered: 50, goal: 'mina' })
-    expect(showing({ ...later, repaired: ['yard', 'intake', 'archive'] })).toMatchObject({ delivered: 33, goal: 'imre' })
+    expect(showing({ ...later, repaired: ['yard', 'intake', 'archive'] })).toMatchObject({ delivered: 33, goal: 'teo' })
+    expect(showing({ ...later, repaired: ['yard', 'intake', 'archive', 'lab'], solved: [] })).toMatchObject({ delivered: 50, goal: 'imre' })
     expect(showing({ ...later, repaired: CHAPTERS.map(({ place }) => place), solved: PROBLEMS.map(({ place }) => place) }).goal).toBeNull()
   })
   it('working out a problem never repairs a report', () => {
@@ -126,8 +127,8 @@ describe('a week later', () => {
 describe('the markers and signs', () => {
   it('mark everyone with something to say, and nobody else', () => {
     expect(showing(NEW_CAMPUS).waiting).toEqual(PROBLEMS.map(({ who }) => who))
-    expect(showing({ ...NEW_CAMPUS, solved: ['lab'] }).waiting).not.toContain('teo')
-    expect(showing({ ...NEW_CAMPUS, solved: ['lab'] }).waiting).not.toContain('juno')
+    expect(showing({ ...NEW_CAMPUS, solved: ['ledger'] }).waiting).not.toContain('imre')
+    expect(showing({ ...NEW_CAMPUS, solved: ['ledger'] }).waiting).not.toContain('juno')
   })
   it('lift a name off any name below it', () => {
     const placed = untangle([{ x: 0, y: 100, width: 80 }, { x: 30, y: 95, width: 80 }, { x: 60, y: 90, width: 80 }, { x: 400, y: 100, width: 80 }])
@@ -137,15 +138,15 @@ describe('the markers and signs', () => {
 })
 
 describe('conversations', () => {
-  const after = { ...NEW_CAMPUS, repaired: ['yard' as const], solved: ['lab' as const] }
+  const after = { ...NEW_CAMPUS, repaired: ['yard' as const], solved: ['ledger' as const] }
   it('offer the mission, and later one new problem', () => {
     expect(talkTo('ines', NEW_CAMPUS).actions?.map(({ does }) => does)).toEqual(['?play'])
     expect(talkTo('ines', after).actions?.map(({ does }) => does)).toEqual(['?review', '?play'])
   })
   it('change once you have helped', () => {
     expect(talkTo('halden', NEW_CAMPUS).lines).not.toEqual(talkTo('halden', after).lines)
-    expect(talkTo('teo', NEW_CAMPUS).problem?.topic).toBe('Machine learning')
-    expect(talkTo('teo', after).problem).toBeUndefined()
+    expect(talkTo('imre', NEW_CAMPUS).problem?.topic).toBe('ERP')
+    expect(talkTo('imre', after).problem).toBeUndefined()
   })
   it('keep Juno waiting until Query Yard is done', () => {
     expect(isOpen('intake', NEW_CAMPUS)).toBe(false)
@@ -157,6 +158,11 @@ describe('conversations', () => {
     expect(talkTo('mina', after).actions).toBeUndefined()
     expect(talkTo('mina', { ...after, repaired: ['yard', 'intake'] }).actions?.map(({ does }) => does)).toEqual(['?archive'])
     expect(talkTo('mina', { ...after, repaired: ['yard', 'intake', 'archive'] }).actions?.map(({ does }) => does)).toEqual(['?archive&review', '?archive'])
+  })
+  it('keep Teo waiting until The Archive is done', () => {
+    expect(talkTo('teo', { ...after, repaired: ['yard', 'intake'] }).actions).toBeUndefined()
+    expect(talkTo('teo', { ...after, repaired: ['yard', 'intake', 'archive'] }).actions?.map(({ does }) => does)).toEqual(['?lab'])
+    expect(talkTo('teo', { ...after, repaired: ['yard', 'intake', 'archive', 'lab'] }).actions?.map(({ does }) => does)).toEqual(['?lab&review', '?lab'])
   })
   it('say what a closed course covers', () => expect(talkTo('sc1', NEW_CAMPUS).lines[0]).toContain('Forecasting'))
 })

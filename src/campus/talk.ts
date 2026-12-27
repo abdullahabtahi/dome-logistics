@@ -44,6 +44,11 @@ export function talkTo(id: Target['id'], save: CampusSave): Talk {
     const lines = ['Somebody asked about Port Elm. The board says two orders. I’m sure there were more.']
     return save.repaired.includes('intake') ? { ...base, lines, actions: [{ label: 'Go into the Archive', does: '?archive' }] } : { ...base, lines: [...lines, 'See Juno at Intake Hall first. Then come and count with me.'] }
   }
+  if (id === 'teo') {
+    if (save.repaired.includes('lab')) return { ...base, lines: ['Seven of eight, and I know which one it missed.', 'I’m prouder of that than I was of 100%.'], actions: [{ label: 'Try one new problem', does: '?lab&review' }, { label: 'Play the perfect score again', does: '?lab' }] }
+    const lines = ['My machine knows which parcels will be late. It’s never been wrong!']
+    return save.repaired.includes('archive') ? { ...base, lines: [...lines, 'Come and teach one yourself.'], actions: [{ label: 'Go into the Sorting Lab', does: '?lab' }] } : { ...base, lines: [...lines, 'See Mina at The Archive first. Then come and try it.'] }
+  }
   if (id === 'halden') {
     const mended = save.repaired.length
     return {
@@ -56,7 +61,8 @@ export function talkTo(id: Target['id'], save: CampusSave): Talk {
         ['The board went down to 75%, and people keep thanking me for it.', 'One report mended. Eight to go. I used to like that number.'],
         ['Fifty per cent. A bakery was confirming our deliveries.', 'Two reports mended. I’ve stopped polishing the board.'],
         ['Thirty-three per cent! Two orders were filed under names nobody searched for.', 'Three reports mended. I’m starting to trust it.'],
-      ][Math.min(mended, 3)]!,
+        ['Fifty per cent! It went up, and somebody checked.', 'Four reports mended. I like this number better than the old one.'],
+      ][Math.min(mended, 4)]!,
       actions: [{ label: 'Show me the nine reports', does: 'reports' }],
     }
   }

@@ -16,7 +16,7 @@ test('plays the whole mission, wrong answers included, and changes the campus', 
   await expect(page.locator('.campus')).toHaveAttribute('data-ready', 'true', { timeout: 15000 })
   await expect(page.getByText('Find Mina at The Archive')).toBeVisible()
   await click(page, 'Places')
-  await click(page, /The Archive/)
+  await click(page, /^The Archive/)
   await click(page, 'Go into the Archive')
 
   await click(page, /Order 101/)

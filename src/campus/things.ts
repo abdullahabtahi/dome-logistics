@@ -39,6 +39,24 @@ export const BUILD: Record<Thing['kind'], (k: Kit, tint: string) => void> = {
   door: () => {},
   drawer: (k, tint) => cabinet(k, tint, 0),
   drawerOpen: (k, tint) => cabinet(k, tint, 0.9),
+  crate(k, tint) {
+    k.box(0, 0.12, 0, 1.25, 1.05, 1.25, '#D9A868')
+    k.box(0, 1.17, 0, 1.27, 0.05, 0.34, '#FBE3B8')
+    k.box(0, 0.4, 0.64, 0.62, 0.5, 0.05, tint)
+    k.box(0.64, 0.4, 0, 0.05, 0.5, 0.62, tint)
+  },
+  sign(k, tint) {
+    k.box(0, 0, 0, 0.8, 0.16, 0.8, '#CDBFA3')
+    k.box(0, 0.16, 0, 0.16, 2, 0.16, '#8F7146')
+    k.box(0, 1.5, 0.1, 1.7, 0.8, 0.12, tint)
+  },
+  gate(k, tint) {
+    k.box(0, 0.1, 0, 0.24, 0.1, 12, tint)
+    ;[-6, 6].forEach((z) => {
+      k.box(0, 0, z, 0.3, 2.2, 0.3, '#33505C')
+      k.box(0, 2.2, z, 0.5, 0.3, 0.5, tint)
+    })
+  },
 }
 
 function cabinet(k: Kit, tint: string, out: number) {
@@ -50,7 +68,7 @@ function cabinet(k: Kit, tint: string, out: number) {
 }
 
 /** How high each kind's label floats. */
-export const LABEL_AT: Record<Thing['kind'], number> = { stand: 2.35, parcel: 1.7, card: 2.75, booth: 4.1, house: 3.6, truck: 2.9, flatbed: 2.4, person: 2.8, door: 4.2, drawer: 2.5, drawerOpen: 2.7 }
+export const LABEL_AT: Record<Thing['kind'], number> = { stand: 2.35, parcel: 1.7, card: 2.75, booth: 4.1, house: 3.6, truck: 2.9, flatbed: 2.4, person: 2.8, door: 4.2, drawer: 2.5, drawerOpen: 2.7, crate: 1.75, sign: 2.6, gate: 0.9 }
 
 const DRIVERS: Record<string, Look> = {
   Ada: { coat: '#4E9BB0', legs: '#26424C', skin: '#7A4B32', hair: '#2B2422' },

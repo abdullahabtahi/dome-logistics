@@ -50,8 +50,8 @@ Q6 goes slightly beyond the PDF, which explains joins but not this trap.
 | ID | Idea | Easy mistake | What visibly goes wrong | Source | Checked |
 |---|---|---|---|---|---|
 | M1 | Labels decide supervised or unsupervised | Asking for "late or on time" with no past answers | The sorter makes neat groups, but nobody can say which is late | p. 288 | PDF |
-| M2 | Overfitting | Growing the tree until it gets every past parcel right | Perfect on yesterday's parcels, poor on today's | p. 289 | PDF |
-| M3 | Test on data the model hasn't seen | Scoring it on its own training data | The lab celebrates, then the real belt goes wrong | p. 292 | PDF |
+| M2 | Overfitting | Growing the tree until it gets every past parcel right | Perfect on yesterday's parcels, poor on today's. **Built.** | p. 289 | Ran |
+| M3 | Test on data the model hasn't seen | Scoring it on its own training data | The lab celebrates, then the real belt goes wrong. **Built.** | p. 292 | Ran |
 | M4 | You choose k, and starting points matter | Trusting the first k-means result | Same parcels, new starting points, different depots | p. 291 | PDF |
 | M5 | Sensitivity vs specificity | Chasing accuracy alone | Moving one threshold trades missed faults for good parcels stopped | p. 293–294 | Ran |
 

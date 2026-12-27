@@ -1,6 +1,6 @@
 # Story: The Honest Number
 
-**Updated:** 2026-12-27 · [Design](GDD.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md)
+**Updated:** 2026-12-28 · [Design](GDD.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md)
 
 ## In one breath
 A big board under the old dome says **100% delivered**. Yet people keep turning up to ask where their parcels are. You're the new analyst. Every chapter uncovers one honest mistake that makes the board wrong, until it shows a lower number that everyone can finally trust.
@@ -46,7 +46,7 @@ The first version had the player open it and find a logbook from a missing analy
 | 1 | Query Yard | **Ines:** "Three trucks left. I count four parcels." | It skipped orders with no carrier |
 | 2 | Intake Hall | **Juno:** "I rang the number on file. Wrong person. Again." | The same fact was stored in several places |
 | 3 | The Archive | **Mina:** "The board says two orders. I'm sure there were more." | Misspelled towns were never counted |
-| 4 | Sorting Lab | **Halden:** "The new machine is 100% accurate!" | It was tested on parcels it had already seen |
+| 4 | Sorting Lab | **Halden:** "100%! Switch it on!" | The machine was tested on parcels it had already seen |
 | 5 | Ledger House | **Halden:** "Sales has 40 in stock. The warehouse has none." | Each department counted its own way |
 | 6 | Dispatch Tower | **Odell:** "The truck is booked. I sent the request." | A request was counted as an acceptance |
 | 7 | Procurement Office | **Halden:** "A shinier board will fix this." | A new tool would show the same wrong number faster |
@@ -113,6 +113,17 @@ Hints come from Juno.
 | **Find** | Eight drawers for one town, then three for another, once Mina has a list |
 | **Alone** | Three people ask three questions. Which lists are worth keeping? |
 | **Days later** | Product names, typed in a hurry |
+
+## The Sorting Lab script: "The perfect score" (M2, M3)
+
+| Beat | What happens |
+|---|---|
+| **Guess** | **Teo:** "If I know which parcels will be late, I can send them first. Can you guess?" |
+| **Teach** | The player draws one line. It gets 7 of 8, because one truck had a flat tyre |
+| **Test** | Teo adds a rule for that parcel and gets 8 of 8. **Halden:** "100%! Switch it on!" On new parcels, Teo's machine gets 4 and the player's gets 7 |
+| **Name, Why** | The board rises to 50%. The player's machine flagged 102, so it went first and arrived |
+| **Alone** | Eight crates of fruit. Which ones do you hide until the test? |
+| **Days later** | Scanner batteries |
 
 ## How we'll know it works
 In M1 playtests, compare the story version with one that has the same puzzle and plain instructions.

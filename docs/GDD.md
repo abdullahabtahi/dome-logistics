@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.15 · **Updated:** 2026-12-27 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](mission-1-build-plan.md)
+**Version:** 0.16 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -45,12 +45,13 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | Ideas to revise | in progress | v1 | Each idea you've worked out, its page in the course notes, and a new problem to try | — |
 | Campus | in progress | v1 | The whole campus in 3D: nine SC4x buildings, four closed courses, traffic, and a title page | [design](features/campus-character/design.md) |
 | Building check | idea | v1 | Mixed problems from this building and earlier ones. Finds the missing foundation | — |
-| Campus character | in progress | v1 | Walk with keys or clicks, talk to ten people, solve six walk-in problems | [design](features/campus-character/design.md) |
+| Campus character | in progress | v1 | Walk with keys or clicks, talk to ten people, solve five walk-in problems | [design](features/campus-character/design.md) |
 | Review | in progress | v1 | Each chapter's idea comes back once, a week later, as a new problem. More visits come later | [design](features/mission-flow/design.md) |
 | Progress | in progress | MVP | Saved in the browser. Export and import come later | — |
 | Choice missions | idea | v1 | Sliders, sorting and placing, for topics that aren't SQL | — |
 | Intake Hall | in progress | v1 | Sort a messy sheet into cards, link them with keys, and handle shared trucks. No SQL | [design](features/intake-hall/design.md) |
 | The Archive | in progress | v1 | Tidy town names, open drawers, and choose which indexes to keep. No SQL | [design](features/archive/design.md) |
+| Sorting Lab | in progress | v1 | Teach a machine to spot late parcels, and find out why a perfect score can be wrong. No SQL | [design](features/sorting-lab/design.md) |
 | Sound | in progress | v1 | Small sounds made in the browser, with a mute button | — |
 | Course stubs | in progress | v1 | Four closed course buildings with notice boards | [design](features/campus-character/design.md) |
 
@@ -58,7 +59,7 @@ someone has a problem → try → watch what happens → fix it → learn its na
 1. **M1, missing order (Q4):** mission flow, workbench, scene, checker, hints and story for one mission · done when: 5 people who are new to joins finish it, and at least 4 can say why the order was missing when asked before screen 3 [ASSUMPTION]. See the [playtest guide](playtest-guide.md)
 2. **M2, Query Yard (Q1–Q7):** plus progress and review · done when: players solve a new, unaided join or NULL problem one week later
 3. **M3, data chapters:** chapters for Intake Hall and The Archive, on the campus that is already built · done when: a player can go from first visit to a finished chapter without outside help
-4. **M4, v1:** the remaining six buildings, with the missions that tested best · done when: all v1 facts have a second source and every puzzle passes its automatic check
+4. **M4, v1:** the remaining five buildings, with the missions that tested best · done when: all v1 facts have a second source and every puzzle passes its automatic check
 
 ## Decisions
 
@@ -100,6 +101,8 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | D-034 | 2026-12-27 | Early missions are easy. Query Yard's solo step is three gaps, with writing the query as an option. Intake Hall's solo sheet starts partly sorted | typing a whole query; six facts to sort | The user, playing, found them hard | [mission flow](features/mission-flow/design.md) |
 | D-035 | 2026-12-27 | The Archive covers cleaning and indexes, and leaves NoSQL and OLAP for later | all five ideas | One connected story, short enough for a study break | [Archive](features/archive/design.md) |
 | D-036 | 2026-12-27 | Aim for one strong mission in each of the nine buildings | all 41 mapped missions | Covers every main topic of SC4x. Build each around the week it is studied | milestones |
+| D-037 | 2026-12-28 | Sorting Lab covers overfitting and test data, using one number and one line | clustering, thresholds and algorithm names | One idea a beginner can see in the room | [Sorting Lab](features/sorting-lab/design.md) |
+| D-038 | 2026-12-28 | The board rises honestly after Sorting Lab | falling after every mission | A prediction is only useful if somebody acts on it, and a board that only falls gets predictable | [story](story.md) |
 
 Evidence for these choices is in the [literature review](../educational-games-literature-review.md).
 
@@ -116,6 +119,7 @@ Accounts, leaderboards, multiplayer, AI characters, steering a character, a 3D w
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.16 (2026-12-28):** Sorting Lab built; the board rises for the first time; D-037 and D-038 logged.
 **0.15 (2026-12-27):** The Archive built; both earlier solo steps made easier; Reset and hints on every solo step; D-034 to D-036 logged.
 **0.14 (2026-12-27):** the remaining review issues fixed; ideas come back after a week; extra information opens beside the task; D-032 and D-033 logged.
 **0.13 (2026-12-27):** logbook cut, steps clickable, revision list added; D-030 and D-031 logged.
