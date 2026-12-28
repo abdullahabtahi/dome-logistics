@@ -30,6 +30,8 @@ type Events = {
 
 const SPEED = 10.5
 const REACH = 3.4
+/** How far away the camera stands. Nothing looks smaller from further off, so this only has to clear the tallest roof. */
+const AWAY = 220
 
 const TARGETS: readonly Target[] = [
   ...CAST.map(({ id, spot }) => ({ id, spot, height: 3.3 })),
@@ -38,6 +40,24 @@ const TARGETS: readonly Target[] = [
 
 /** Where you stop to talk: in front of most people, and to the side of someone in a queue. */
 const beside = ({ id, spot }: Target): Spot => (customer(id) ? [spot[0] - 2, spot[1] + 0.4] : [spot[0] - 0.6, spot[1] + 1.9])
+
+/** One camera position for the title page. */
+export type Shot = {
+  x: number
+  y: number
+  z: number
+  /** Metres that must fit from top to bottom, and from side to side. */
+  span: number
+  across: number
+  /** Degrees. At 0 and 0 the campus is as flat as a poster. */
+  yaw: number
+  pitch: number
+  /** Moves the subject left or up, as part of the window, to leave room for words. */
+  left: number
+  up: number
+  /** Anything this far in front of the subject is cut away, so nothing stands in the way of a flat view. */
+  reach: number
+}
 
 type Buyer = { figure: Figure; gift: THREE.Mesh; path: Spot[]; home: Spot; /** Seconds before setting off. */ wait: number }
 
@@ -73,6 +93,8 @@ export class World {
   private zoom = 40
   /** Where the camera goes instead of following you, while there's something to show. */
   private spotlight: { x: number; z: number; span: number } | null = null
+  /** The title page is telling its story, and this is its camera. */
+  private shot: Shot | null = null
   private flag: THREE.Mesh
   private pin: THREE.Mesh
   private goal: PersonId | null = null
@@ -180,6 +202,12 @@ export class World {
   setView(view: View) {
     this.view = view
     if (view !== 'walk') this.stop()
+    if (view !== 'title') {
+      this.shot = null
+      this.look.y = 0
+      this.player.group.visible = true
+      this.rest(false)
+    }
   }
 
   setProgress({ delivered, reports, repaired, arrived, goal, waiting }: Progress, jump: boolean) {
@@ -219,6 +247,18 @@ export class World {
 
   showReports(on: boolean) {
     this.reports.group.visible = on
+  }
+
+  /** Hands the camera to the title page, which may change this same object while it's filming. */
+  film(shot: Shot) {
+    this.shot = shot
+    this.player.group.visible = false
+  }
+  /** Nothing is drawn while the page covers the whole campus. */
+  rest(on: boolean) {
+    // Otherwise the whole pause would count as one very slow picture, and the drawing would be made simpler for good.
+    this.timer.update()
+    this.renderer.setAnimationLoop(on ? null : this.frame)
   }
 
   /** The building you helped, as its flag goes up. */
@@ -512,6 +552,7 @@ export class World {
     const { clientWidth: width, clientHeight: height } = this.canvas.parentElement!
     const { x, z } = this.player.group.position
     const wide = width / height
+    if (this.shot) return this.frameShot(this.shot, wide)
     const goal =
       this.view === 'title' ? { x: -1 + Math.sin(time * 0.05) * 3, z: 26 + Math.cos(time * 0.05) * 2, span: Math.max(98, 172 / wide) }
       : this.spotlight ? { ...this.spotlight, span: Math.max(this.spotlight.span, (this.spotlight.span * 1.5) / wide) }
@@ -522,8 +563,22 @@ export class World {
     this.span += (goal.span - this.span) * ease
 
     const half = this.span / 2
-    Object.assign(this.camera, { left: -half * wide, right: half * wide, top: half, bottom: -half })
-    this.camera.position.copy(this.look).addScaledVector(TOWARDS_CAMERA, 220)
+    Object.assign(this.camera, { left: -half * wide, right: half * wide, top: half, bottom: -half, near: 1 })
+    this.aimFrom(TOWARDS_CAMERA, wide)
+  }
+
+  private frameShot({ x, y, z, span, across, yaw, pitch, left, up, reach }: Shot, wide: number) {
+    this.look.set(x, y, z)
+    this.span = Math.max(span, across / wide)
+    const half = this.span / 2
+    const [over, down] = [left * this.span * wide, up * this.span]
+    Object.assign(this.camera, { left: over - half * wide, right: over + half * wide, top: half - down, bottom: -half - down, near: Math.max(1, AWAY - reach) })
+    const [turn, tilt] = [THREE.MathUtils.degToRad(yaw), THREE.MathUtils.degToRad(pitch)]
+    this.aimFrom(this.spare.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt)), wide)
+  }
+
+  private aimFrom(direction: THREE.Vector3, wide: number) {
+    this.camera.position.copy(this.look).addScaledVector(direction, AWAY)
     this.camera.lookAt(this.look)
     this.camera.updateProjectionMatrix()
     this.camera.updateMatrixWorld()

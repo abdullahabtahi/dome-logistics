@@ -56,15 +56,6 @@ test('Escape closes a panel or a conversation, wherever the keyboard is', async 
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
-for (const [width, height] of [[1024, 600], [1100, 800], [1366, 580]] as const) {
-  test(`the title has a dark card behind it at ${width} by ${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height })
-    await page.goto('/')
-    await expect(page.locator('.title-card')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-    await expect(page.locator('.title-card')).toBeInViewport({ ratio: 1 })
-  })
-}
-
 for (const [width, height] of [[1024, 600], [1280, 720]] as const) {
   test(`the side panel leaves the goals in view at ${width} by ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })

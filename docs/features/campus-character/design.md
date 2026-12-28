@@ -5,7 +5,7 @@
 The campus is the front door and the hub of the game. You walk it with the keys or by clicking, talk to the people who run it, and enter their buildings. What you do there changes the campus. It replaces the earlier tap-to-walk design, because the author asked for a character that moves freely and interacts.
 
 ## How it fits together
-1. **Title:** the live campus, seen from above. About and credits are linked here and nowhere else in play.
+1. **Title:** a page of its own ([design](../title-page/design.md)). About and credits are linked at its foot, and nowhere else in play.
 2. **Walk:** nine SC4x buildings, each with a person who has a problem.
 3. **Mission:** every building has one. They open in order, because each story starts from the one before.
 4. **Change:** all nine buildings send a report to the board on Dome Hall. A finished mission repairs its report, and the player watches the line and the board change.

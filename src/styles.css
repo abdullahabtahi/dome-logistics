@@ -57,7 +57,7 @@ h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
 .sound:hover { background: var(--water-light); }
 .sound svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .title .sound { align-self: center; margin: -6px -6px -6px 9px; }
-.title a, .title .text, .toolbar a, .toolbar .text, .title-card a { padding-block: 3px; }
+.title a, .title .text, .toolbar a, .toolbar .text { padding-block: 3px; }
 .route { overflow: hidden; grid-area: 1 / 2; align-self: end; position: relative; padding: 7px 0 0; border-radius: 3px 3px 0 0; background: linear-gradient(var(--sheet) 27px, #cfe2ba 27px); }
 .route ol { display: grid; grid-template-columns: repeat(var(--stops), 1fr); }
 .route li { display: grid; justify-items: center; font-size: 0.875rem; line-height: 1.15; color: var(--ink-soft); }
@@ -325,10 +325,6 @@ a { color: var(--river); font-weight: 700; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-/* On a small or shallow window the river is too narrow for the words, so they get a card of their own. */
-@media (max-width: 1199px), (max-height: 599px) {
-  .title-card { left: 20px; bottom: 20px; padding: 18px 22px; border-radius: 6px; background: var(--river-dark); }
-}
 @media (max-width: 1279px) {
   .yard:has(.goals) .beside { top: 104px; max-height: calc(100% - 214px); }
 }
@@ -355,14 +351,6 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1.5px s
 .compass[hidden] { display: none; }
 .compass svg { width: 22px; height: 22px; fill: #fff; transform: rotate(var(--turn, 0rad)); }
 
-.title-card { position: absolute; left: clamp(28px, 5vw, 80px); bottom: clamp(24px, 6vh, 64px); display: grid; gap: 12px; width: min(440px, calc(100vw - 56px)); color: #fff; }
-.title-card h1 { font-size: clamp(2.25rem, min(4.6vw, 7.4vh), 4rem); line-height: 1; letter-spacing: -0.035em; }
-.title-card p { font-size: 1.125rem; line-height: 1.4; text-wrap: pretty; }
-.title-card .primary { --face: #fff; --edge: #a9c6cd; color: var(--river-dark); justify-self: start; min-width: 200px; margin-top: 8px; }
-.title-card .primary:hover { --face: var(--linked); --edge: #d8b864; }
-.title-card .notice { margin-top: 6px; font-size: 0.875rem; }
-.title-card a { color: inherit; font-weight: 700; }
-.title-card .narrow { display: none; }
 
 
 .hud:empty { display: none; }
@@ -507,10 +495,6 @@ td.wrong { background: var(--alert-tint); color: var(--alert-ink); font-weight: 
   .dialogue { bottom: 10px; grid-template-columns: 56px 1fr; gap: 12px; width: calc(100% - 20px); max-height: calc(100% - 20px); padding: 12px; }
   .face { width: 56px; height: 61px; }
   .panel { inset: 10px; width: auto; z-index: 1; }
-  .title-card { left: 0; right: 0; bottom: 0; gap: 8px; width: auto; max-height: 100%; overflow-y: auto; padding: 16px 20px; background: var(--river-dark); }
-  .title-card h1 { font-size: 2rem; }
-  .title-card p { font-size: 1rem; }
-  .title-card .narrow { display: block; font-weight: 700; }
 }
 @media (max-width: 639px) {
   .tally { top: auto; right: 10px; left: 10px; bottom: auto; margin-top: 74px; justify-content: space-between; }

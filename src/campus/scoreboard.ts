@@ -12,8 +12,10 @@ export class Scoreboard {
   onFlap = () => {}
 
   constructor(paper: THREE.Material) {
-    this.canvas.width = 1024
-    this.canvas.height = 440
+    // Drawn at twice its working size, because the title page opens with the board filling the window.
+    this.canvas.width = 2048
+    this.canvas.height = 880
+    this.canvas.getContext('2d')!.scale(2, 2)
     this.texture = new THREE.CanvasTexture(this.canvas)
     this.texture.colorSpace = THREE.SRGBColorSpace
     this.texture.anisotropy = 8

@@ -6,10 +6,10 @@ import { CUSTOMERS, customer } from './customers'
 import { Dialogue } from './Dialogue'
 import { PLACES, placeById, REPORTS } from './layout'
 import { Ideas, Places } from './Panels'
-import { due, loadCampus, openParcel, showing, updateCampus, type CampusSave } from './progress'
+import { due, loadCampus, NEW_CAMPUS, openParcel, showing, updateCampus, type CampusSave } from './progress'
 import { placeSigns } from './signs'
 import { talkTo, type Action } from './talk'
-import { Title } from './Title'
+import { Landing } from '../landing/Landing'
 import type { Target, View, World } from './world'
 
 type Id = Target['id']
@@ -63,6 +63,8 @@ export function Campus() {
   const [greeted, setGreeted] = useState(save.repaired.length > 0)
   const [news, setNews] = useState(tells(save) ? save.news : null)
   const [told, setTold] = useState(false)
+  /** On the title page, INNER has been changed to LEFT. */
+  const [joined, setJoined] = useState(false)
 
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -80,7 +82,8 @@ export function Campus() {
 
   useEffect(() => {
     let gone = false
-    const keepSpot = () => world.current && updateCampus(() => ({ spot: world.current!.spot }))
+    // Someone who has only read the title page hasn't been anywhere yet.
+    const keepSpot = () => world.current && world.current.view !== 'title' && updateCampus(() => ({ spot: world.current!.spot }))
     // A page restored by the Back button may be older than the chapter you just finished.
     const refresh = (event: PageTransitionEvent) => event.persisted && location.reload()
     addEventListener('pagehide', keepSpot)
@@ -89,7 +92,7 @@ export function Campus() {
       .then(({ World }) => {
         if (gone) return
         const start = loadCampus()
-        world.current = new World(canvas.current!, start.spot, { onNear: setNear, onArrive: talk, onFrame: (project) => placeSigns(signs.current, project, (id) => world.current?.spotOf(id) ?? null, stage.current!, world.current?.view === 'overview') }, calm)
+        world.current = new World(canvas.current!, start.spot, { onNear: setNear, onArrive: talk, onFrame: (project) => placeSigns(signs.current, project, (id) => world.current?.spotOf(id) ?? null, stage.current!, world.current?.view !== 'walk') }, calm)
         world.current.setView(tells(start) ? 'walk' : 'title')
         world.current.setProgress(showing(tells(start) ? before(start) : start), true)
         setReady(true)
@@ -108,12 +111,24 @@ export function Campus() {
   }, [talk])
 
   useEffect(() => world.current?.setView(view), [view, ready])
+  useEffect(() => {
+    // The title page shows an untouched campus, whatever you've repaired in your own.
+    if (view === 'title') return world.current?.setProgress({ ...showing(NEW_CAMPUS), delivered: joined ? 75 : 100 }, calm)
+  }, [view, joined, ready])
+  const titled = view === 'title'
+  useEffect(() => {
+    if (titled) return
+    scrollTo(0, 0)
+    world.current?.setProgress(showing(news ? before(save) : save), true)
+    // Only on leaving the title page. After that, the campus follows your progress below.
+  }, [titled, ready])
   useEffect(() => world.current?.showReports(reports || view === 'overview' || news !== null), [reports, view, news, ready])
   useEffect(() => {
     if (world.current) world.current.paused = Boolean(talking || panel || news)
   }, [talking, panel, news, ready])
   useEffect(() => {
     if (!ready && !flat) return
+    if (view === 'title') return
     if (!news) return world.current?.setProgress(showing(save), false)
     // First the building you helped raises its flag. Then the camera goes to Dome Hall, and only once it's there does the
     // board change, and whoever has a parcel now leaves the queue.
@@ -206,6 +221,11 @@ export function Campus() {
               {name}
             </span>
           ))}
+          {titled && ready && (
+            <span ref={sign('order-104')} className="sign story-tag" data-at="61.6,2.1,19.2">
+              {joined ? '104: nobody' : 'Order 104'}
+            </span>
+          )}
         </div>
         {view === 'walk' && near && !talking && !panel && (
           <button ref={sign('near')} className="prompt" data-near={near} onClick={() => talk(near)}>
@@ -223,7 +243,7 @@ export function Campus() {
         )}
       </div>
 
-      {!playing && <Title returning={save.spot !== null || repaired > 0} onStart={walk} />}
+      {!playing && <Landing returning={save.spot !== null || repaired > 0} world={world} stage={stage} ready={ready} calm={calm} joined={joined} onJoin={setJoined} onStart={walk} />}
 
       {playing && (
         <>

@@ -78,6 +78,6 @@ Inside most mission folders, `puzzles.ts` holds the rules, `script.ts` the words
 
 ## Licence
 
-The code is under the [MIT License](LICENSE). The words are under [CC BY-NC-SA 4.0](LICENSE-CONTENT.md), because some are adapted from course notes with that licence.
+The code in this repository is under the [MIT License](LICENSE). The packages it uses keep their own licences; [GSAP](https://gsap.com/standard-license) is free to use but isn't MIT. The words are under [CC BY-NC-SA 4.0](LICENSE-CONTENT.md), because some are adapted from course notes with that licence.
 
 Built with AI assistance (Claude Code).

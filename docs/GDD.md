@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.23 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
+**Version:** 0.24 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -45,6 +45,7 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | Ideas to revise | implemented | v1 | Each idea you've worked out, its page in the course notes, and a new problem to try | — |
 | Campus | implemented | v1 | The whole campus in 3D: nine SC4x buildings, four closed courses, traffic, and a title page | [design](features/campus-character/design.md) |
 | Building check | idea | v1 | Mixed problems from this building and earlier ones. Finds the missing foundation | — |
+| Title page | implemented | v1 | One customer, one word to change, and a button that starts the game | [design](features/title-page/design.md) |
 | Campus character | implemented | v1 | Walk with keys or clicks, and talk to ten people | [design](features/campus-character/design.md) |
 | Review | implemented | v1 | Each chapter's idea comes back once, a week later, as a new problem. More visits come later | [design](features/mission-flow/design.md) |
 | Progress | implemented | MVP | Saved in the browser. Export and import come later | — |
@@ -119,6 +120,8 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | D-047 | 2026-12-28 | The queue at Dome Hall is made of the real customers behind the board's number. It gets shorter only when an order truly arrives | a crowd that shrinks after every mission | Marta still waiting while the board says "delivered" teaches the game's theme better than any line could | [campus](features/campus-character/design.md), [story](story.md) |
 | D-048 | 2026-12-28 | Later missions can drop **Name** or **Why** when play already does that job. Tried on Signal Point and The Works before any others | the same six or seven steps in all nine | By the fifth mission a player can feel what comes next. Early missions keep the pattern, because it helps beginners | [mission flow](features/mission-flow/design.md), [Signal Point](features/signal-point/design.md), [The Works](features/the-works/design.md) |
 | D-049 | 2026-12-28 | Code under the MIT License, words under CC BY-NC-SA 4.0 | one licence for everything | The course notes ask for adaptations to keep their licence. Code can be shared more freely | [content licence](../LICENSE-CONTENT.md) |
+| D-050 | 2026-12-28 | The title page is about one customer, Marta, and scrolls like a normal page | a map with cards on it; a story told by a camera that follows the scrollbar | A person waiting for a parcel is easier to care about than a list of features. The scroll-driven version put 17 windows between a visitor and the game | [title page](features/title-page/design.md) |
+| D-051 | 2026-12-28 | Use GSAP for two camera moves on the title page, and nothing else | GSAP on everything; no motion | The author asked for it, then found it overused. Two moves that each show something are enough | [title page](features/title-page/design.md) |
 
 Evidence for these choices is in the [literature review](literature-review.md).
 
@@ -135,6 +138,7 @@ Accounts, leaderboards, multiplayer, AI characters, certificates, and any graded
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.24 (2026-12-28):** a new title page, built around one customer ([design](features/title-page/design.md)); D-050 and D-051 logged.
 **0.23 (2026-12-28):** the repository prepared for the public: Query Yard has its own folder, code and words have separate licences, and early plans moved to [history](history/mission-1-build-plan.md); D-049 logged.
 **0.22 (2026-12-28):** Signal Point and The Works each lose a step, to break up the rhythm; D-048 logged.
 **0.21 (2026-12-28):** the campus shows your progress with a queue of real customers, flags and a closer return from each mission; D-047 logged.

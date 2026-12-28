@@ -8,7 +8,7 @@ A tabletop model of a riverside campus: flat colours, crisp folds, almost no tex
 
 | Element | Rule |
 |---|---|
-| View | One fixed 2:1 isometric angle. No rotation |
+| View | One fixed 2:1 isometric angle. No rotation, except on the [title page](features/title-page/design.md) |
 | Light | From the left. Top is lightest, left side is mid, right side is darkest |
 | Shapes | Boxes, simple domes, folded-paper trees. No outlines |
 | People | Small folded-paper figures, seen from four directions, told apart by colour and one prop each |
@@ -40,7 +40,7 @@ Set while polishing mission 1, on 2026-12-27.
 | Element | Rule |
 |---|---|
 | Background | The live campus, always. Never a flat colour. Its edges fall into evening shade so the work stands out |
-| Text over the scene | On a white slip or a dark tag, never straight on the picture |
+| Text over the scene | On a white slip or a dark tag, never straight on the picture. On the title page, big lines are strips of white paper |
 | Progress | A truck on a road, dropping a parcel at each finished step. No plain step bars |
 | Paper | Flat white sheets with crisp 3 px corners, for the desk and for speech |
 | Things you can press | The only elements with thickness: a darker front edge, lit like the yard. They sink when pressed |
@@ -92,4 +92,4 @@ This credit names MIT because the licence requires it. [MIT's rules](https://com
 
 | Asset | Source | Licence | Added |
 |---|---|---|---|
-| None yet | | | |
+| None. Every picture is drawn from the game's own models, by `scripts/cutouts.mjs` | | | |

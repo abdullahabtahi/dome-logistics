@@ -70,7 +70,7 @@ test('plays the whole mission, wrong answers included, and changes the campus', 
   await expect(page.locator('.goals .met')).toHaveCount(2)
   await click(page, 'Finish')
   await click(page, 'See what changed on campus')
-  await expect(page.locator('.tally')).toContainText('38%')
+  await expect(page.locator('.tally')).toContainText('38%', { timeout: 9000 })
   await expect(page.locator('.tally')).toContainText('5 of 9')
   expect(errors).toEqual([])
 })

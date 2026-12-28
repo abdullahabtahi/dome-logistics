@@ -24,7 +24,7 @@ export function AboutPage() {
 
       <h2>Built with</h2>
       <p>
-        <a href="https://threejs.org">three.js</a>, <a href="https://sqlite.org">SQLite</a> through <a href="https://github.com/sql-js/sql.js">sql.js</a>, <a href="https://react.dev">React</a>, and the{' '}
+        <a href="https://threejs.org">three.js</a>, <a href="https://sqlite.org">SQLite</a> through <a href="https://github.com/sql-js/sql.js">sql.js</a>, <a href="https://react.dev">React</a>, <a href="https://gsap.com">GSAP</a> (under its <a href="https://gsap.com/standard-license">own licence</a>), and the{' '}
         <a href="https://www.brailleinstitute.org/freefont/">Atkinson Hyperlegible</a> typeface from the Braille Institute.
       </p>
       <p>The game runs SQLite. The course teaches MySQL, which differs in small ways: for example, MySQL has no FULL JOIN.</p>

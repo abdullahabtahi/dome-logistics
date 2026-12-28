@@ -19,6 +19,8 @@ Five people, about 25 minutes each, then 5 minutes a week later. The question: *
 
 These addresses go straight to the mission, so both groups start in the same place. The campus is at `http://localhost:5173/` and needs its own test.
 
+Don't send testers to the title page first. It shows what changing INNER to LEFT does, which is what this test is about.
+
 Don't tell anyone there are two versions until they've finished.
 
 ## Invitation
