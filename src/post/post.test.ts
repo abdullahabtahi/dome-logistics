@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { CAST } from '../campus/cast'
 import { PLACES } from '../campus/layout'
-import { CHILDREN, HELPERS, LETTERS, listBy, REMEMBER, SIGNS, TEA, teaAfter, tell, type Letter } from './letters'
+import { BAGS, CHILDREN, HELPERS, LETTERS, listBy, REMEMBER, SIGNS, TEA, teaAfter, tell, type Letter } from './letters'
+import { INN, morning, RAIN } from './second'
 import { postView } from './view'
 
 const all = Object.values(LETTERS)
@@ -31,8 +32,17 @@ describe.each(each)('%s', (_, letter) => {
   it('can be read in a moment', () => expect(letter.body.split(' ').length).toBeLessThanOrEqual(40))
 })
 
-it('keeps the right answer moving about', () => {
-  expect(new Set(all.map(({ fixes }) => fixes.findIndex(({ goals }) => goals.every(Boolean)))).size).toBe(all.length)
+it.each(BAGS)('keeps the right answer moving about: $steps', ({ steps }) => {
+  expect(new Set(steps.map((id) => LETTERS[id].fixes.findIndex(({ goals }) => goals.every(Boolean)))).size).toBe(steps.length)
+})
+it('puts every letter in one bag', () => expect(BAGS.flatMap(({ steps }) => steps).toSorted()).toEqual(Object.keys(LETTERS).toSorted()))
+it('sends the two letters from the inn to different people, and only the rooms tell them apart', () => {
+  expect(LETTERS.Inn.from).toBe(LETTERS.Alex.from)
+  expect(LETTERS.Inn.to).not.toBe(LETTERS.Alex.to)
+  const lonely = (id: keyof typeof INN) => INN[id].filter(({ on }) => on !== 'both')
+  // Two names in one room are one guest. One name in two rooms is two.
+  expect(new Set(lonely('Inn').map(({ room }) => room)).size).toBe(1)
+  expect(new Set(INN.Alex.filter(({ name }) => name === 'Alex').map(({ room }) => room)).size).toBe(2)
 })
 
 describe('what each fix does', () => {
@@ -54,6 +64,19 @@ describe('what each fix does', () => {
     expect(SIGNS.tested).toBe(SIGNS.studied)
     expect(SIGNS.river - SIGNS.studied).toBe(30)
     expect(tell(LETTERS.Ferry, 'fresh').right).toBe(true)
+  })
+  it('Inn: one name gives Room 2 one breakfast, not two or none', () => {
+    const forTwo = (fix: string) => morning('Inn', fix).plates.filter((room) => room === 2).length
+    expect(['add', 'remove', 'same'].map(forTwo)).toEqual([2, 0, 1])
+  })
+  it('Alex: only checking every room feeds Room 6', () => {
+    expect(['cross', 'every', 'extra'].map((fix) => morning('Alex', fix).plates.includes(6))).toEqual([false, true, false])
+    expect(['cross', 'every', 'extra'].map((fix) => morning('Alex', fix).plates.length)).toEqual([3, 4, 4])
+  })
+  it('Rain: the special rules fix exactly the days that were missed, and new days are close to a coin toss', () => {
+    expect(RAIN.days - RAIN.first).toBe(RAIN.special)
+    expect(LETTERS.Rain.body).toContain('eleven special rules')
+    expect(Math.abs(RAIN.fresh / RAIN.days - 0.5)).toBeLessThan(0.1)
   })
 })
 
@@ -86,6 +109,29 @@ describe('the hall', () => {
     const people = postView({ letter: LETTERS.Swim, to: 'ines', sent: true, fix: null, tried: false }).things.filter(({ kind }) => kind === 'person')
     expect(people.map(({ label }) => label)).toEqual(CHILDREN.map(({ child }) => child))
     expect(new Set(people.map(({ at: [, z], tint }) => `${z} ${tint}`)).size).toBe(1)
+  })
+  // What each fix achieves, and everything in the hall that is marked wrong for it.
+  it.each([
+    ['Inn', 'add', [true, false], ['✗ Gone cold']],
+    ['Inn', 'remove', [false, true], ['✗ Peggy, Room 2']],
+    ['Inn', 'same', [true, true], []],
+    ['Rain', 'trust', [false, false], ['✗ Rain on the picnic']],
+    ['Rain', 'more', [false, true], ['✗ Changed to fit: 60 of 60']],
+    ['Rain', 'ahead', [true, true], []],
+    ['Alex', 'cross', [false, true], ['✗ Alex, Room 6']],
+    ['Alex', 'extra', [true, false], ['✗ Alex, Room 6', '✗ Left in the kitchen']],
+    ['Alex', 'every', [true, true], []],
+  ] as const)('%s, %s: the goals and the picture agree', (id, fix, goals, wrong) => {
+    const letter = LETTERS[id]
+    const { things } = postView({ letter, to: letter.to, sent: true, fix, tried: true })
+    expect(tell(letter, fix).goals).toEqual(goals)
+    expect(things.filter(({ label }) => label?.startsWith('✗')).map(({ label }) => label)).toEqual(wrong)
+    expect(things.filter(({ alert }) => alert)).toHaveLength(wrong.length)
+  })
+  it.each(['Inn', 'Alex'] as const)('%s doesn’t show the guests before anything is tried', (id) => {
+    const { things } = postView({ letter: LETTERS[id], to: LETTERS[id].to, sent: true, fix: null, tried: false })
+    expect(things.filter(({ kind }) => kind === 'person')).toEqual([])
+    expect(things.some(({ label, alert }) => alert || /Peggy|Alex|Room/.test(label ?? ''))).toBe(false)
   })
   it.each(each)('%s can be carried until the right person has it', (_, letter) => {
     const hand = (to: Letter['to'] | null, sent: boolean) => postView({ letter, to, sent, fix: null, tried: false }).things.find(({ id }) => id === 'letter')!.touch

@@ -39,6 +39,21 @@ Mina gets no letter this time, but "gave a town a single spelling" is a fair gue
 
 **Ferry** has no machine in it on purpose. The idea came from machine learning, and it's just as true of a person.
 
+## Three harder letters
+They open after the first three. More than one person looks right, and the table decides.
+
+| Letter | The problem | Goes to | Who else looks right | What decides |
+|---|---|---|---|---|
+| **Inn** | A guest isn't on the cook's list, and a stranger is | Mina: one name for one thing | Ines, because somebody seems left out | Peggy and Margaret have the same room, and each room has one guest |
+| **Rain** | A weather rule that fits every day in the diary it was made from | Teo: test on something new | Ines, because of the eleven missed days | It was only ever tried on days it was changed to fit |
+| **Alex** | A name is on the guest list twice, and the innkeeper wants to cross one out | Ines: keep the ones with no match | Mina and Juno, because it looks like one person written twice | They have different rooms, and each room has one guest |
+
+**Inn and Alex are a pair.** The same writer sends almost the same table, and the answers are opposite. Someone who goes by how a letter looks will send both to the same person. Rain sits between them.
+
+**The room shows only two lists until a fix is tried.** Two guests called Alex standing in the hall would answer the letter.
+
+**Juno has a point in Inn.** One list would stop it happening again. Juno says so, and says what has to come first.
+
 ## Borrowed ideas
 | From | Idea | Left behind |
 |---|---|---|
@@ -50,8 +65,8 @@ Mina gets no letter this time, but "gave a town a single spelling" is a fair gue
 **What the research does and doesn't say.** In our [literature review](../../literature-review.md), repeating the same question helped memory and gave no overall benefit on related ones. So a letter never repeats a mission's own story. Whether these letters help anyone is untested.
 
 ## Stages
-1. **Three letters, at `?post`.** The author plays them and decides whether to go on. ← here
-2. Three harder letters first: one for Mina, one more for somebody already used, and one where two people look right and a detail in the table decides. If those work, about 30 in all, in batches of six.
+1. **Three letters, at `?post`.** Done. The author said to go on.
+2. **Three harder letters.** Built, for the author to try. ← here. If they work, about 30 in all, in batches of six.
 3. What comes back, and when.
 4. Halden's desk on the campus.
 5. Reviews and polish.
@@ -62,11 +77,11 @@ Mina gets no letter this time, but "gave a town a single spelling" is a fair gue
 | People to choose from | 4 | Is it a choice, or a guess? |
 | Misses before help | 2 | Same as the week-later problems |
 | Words before the first move | up to 40, plus one table | Do players read the table? |
-| Letters in one visit | 3 [ASSUMPTION] | Do they want one more? |
+| Letters in one bag | 3 [ASSUMPTION] | Do they open the next bag? |
 | When an idea returns | 7 and 21 days [ASSUMPTION] | To settle in stage 3, beside the week-later problems that exist |
 
 ## Edge cases
-- Leaving in the middle: the same letter is there when you come back.
+- Leaving in the middle: the same letter is there when you come back. Each bag of three keeps its own place, and the first unfinished bag opens.
 - No 3D: the desk has every move and every fact.
 - Someone who hasn't finished the four missions: only a direct link gets there for now. Stage 4 decides when the post opens.
 
@@ -78,10 +93,14 @@ Scores, a timer, an exam at the end of the game, and a letter written by AI.
 - Do players use the reminders, or remember without them?
 - Does the paper model help, or is the table enough?
 - Is Swim too easy? Its odd row is easy to spot.
+- Do players compare the room numbers in Inn and Alex, or guess and read the replies?
+- Does Juno's fair point in Inn feel like being told off for a good idea?
 
 ## Code
-`src/post/`: `letters.ts` holds the letters and what each answer does, `view.ts` the hall, `room.ts` its furniture, `Post.tsx` the desk.
+`src/post/`: `letters.ts` holds the first letters and what each answer does, `second.ts` the harder ones, `view.ts` the hall, `room.ts` its furniture, `Post.tsx` the desk.
 
 ## History
+- 2026-12-28: the harder letters changed after a beginner's review. The table now says that each room has one guest, so the rooms settle it. Rain's rule misses eleven days at first, because two special rules couldn't explain a fall from 30 to 17. The right people no longer give the fix away.
+- 2026-12-28: three harder letters added, in a bag of their own.
 - 2026-12-28: changed after a code review and a beginner's review. The goals gave every fix away, so they now wait for a try. Three wrong fixes that nobody would choose were replaced. Swim's table no longer says who is missing. Each wrong person now says why their idea doesn't fit.
 - 2026-12-28: designed, and the first three letters built.

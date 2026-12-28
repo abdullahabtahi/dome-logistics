@@ -1,4 +1,5 @@
 import type { PlaceView, Thing, Wire } from '../campus/view'
+import { INN, morning, RAIN } from './second'
 import { CHILDREN, HELPERS, listBy, NAMES, SIGNS, TEA, teaAfter, tell, type Helper, type Letter } from './letters'
 
 export type Desk = { letter: Letter; /** Who you've chosen, and whether they have it yet. */ to: Helper | null; sent: boolean; fix: string | null; tried: boolean }
@@ -53,7 +54,41 @@ const ferry = (fix: string | null): Pick<PlaceView, 'things' | 'wires'> => {
   }
 }
 
-const MODELS = { Tea: tea, Swim: swim, Ferry: ferry }
+/** The two lists, until something is tried. Showing the guests any sooner would settle who is who. */
+const inn = (id: keyof typeof INN) => (fix: string | null): Pick<PlaceView, 'things' | 'wires'> => {
+  if (!fix) {
+    const lists = [['Guest list', 'cook', 1.2], ['Cook’s list', 'guests', 6.8]] as const
+    return { things: lists.map(([name, not, x]): Thing => ({ id: name, kind: 'card', at: [x, 3.4], tint: '#F2B25C', label: `${name}: ${INN[id].filter(({ on }) => on !== not).length} names` })), wires: [] }
+  }
+  const { guests, plates } = morning(id, fix)
+  const x = (i: number) => -1.4 + i * 3.6
+  const people = guests.map(({ name, room }, i): Thing => {
+    const hungry = !plates.includes(room)
+    return { id: `room-${room}+${LOOKS[i % 3]}`, kind: 'person', at: [x(i), 1.6], tint: hungry ? RED : TEAL, label: `${hungry ? '✗' : '✓'} ${name}, Room ${room}`, alert: hungry }
+  })
+  const tables = plates.map((room, i): Thing => {
+    const seat = guests.findIndex((guest) => guest.room === room)
+    const spare = room === null || plates.indexOf(room) !== i
+    return { id: `breakfast-${i}`, kind: 'station', at: room === null ? [x(1.5), 7.4] : [x(seat), spare ? 7.4 : 4.6], tint: spare ? RED : '#F2B25C', label: room === null ? '✗ Left in the kitchen' : spare ? '✗ Gone cold' : undefined, alert: spare, front: spare ? 4 : undefined }
+  })
+  return { things: [...people, ...tables], wires: [] }
+}
+
+const rain = (fix: string | null): Pick<PlaceView, 'things' | 'wires'> => {
+  const score = { ahead: `New days: ${RAIN.fresh} of ${RAIN.days}`, more: `✗ Changed to fit: ${RAIN.days * 2} of ${RAIN.days * 2}` }[fix ?? ''] ?? `Finn’s rules: ${RAIN.days} of ${RAIN.days} days`
+  const wet = fix === 'trust'
+  return {
+    things: [
+      { id: 'diary', kind: 'book', at: [-2.8, 5], tint: '#D99A45', label: 'The diary' },
+      { id: 'finn+Cy', kind: 'person', at: [1.8, 5.6], tint: TEAL, label: 'Finn' },
+      { id: 'rules', kind: 'sign', at: [3.6, 1.8], tint: fix === 'more' ? RED : TEAL, label: score, alert: fix === 'more' },
+      { id: 'picnic', kind: 'booth', at: [8.6, 4.4], tint: wet ? RED : '#5FA07A', label: wet ? '✗ Rain on the picnic' : 'The picnic', alert: wet },
+    ],
+    wires: [],
+  }
+}
+
+const MODELS = { Tea: tea, Swim: swim, Ferry: ferry, Inn: inn('Inn'), Rain: rain, Alex: inn('Alex') }
 
 /** Dome Hall: four trays at the back, and the letter's own problem standing on the floor like a paper model. */
 export function postView({ letter, to, sent, fix, tried }: Desk): PlaceView {

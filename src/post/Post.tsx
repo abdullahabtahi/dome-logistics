@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { loadCampus, showing } from '../campus/progress'
-import { POST } from '../game/missions'
+import { BAG_NOTES, POST } from '../game/missions'
 import { link, MISSES } from '../game/mode'
 import { record } from '../game/notes'
 import { play } from '../game/sound'
@@ -12,7 +12,7 @@ import type { Line } from '../ui/Speech'
 import { Grid } from '../ui/tables'
 import { Task } from '../ui/Task'
 import { Ways } from '../ui/Ways'
-import { ARRIVES, CARRY, CHOSEN, EMPTY, HELPERS, LETTERS, NAMES, postSave, REMEMBER, STEPS, tell, type Helper, type Letter, type LetterId } from './letters'
+import { ARRIVES, BAGS, CARRY, CHOSEN, EMPTY, ENDS, HELPERS, LETTERS, NAMES, postSaves, REMEMBER, tell, type Helper, type Letter, type LetterId } from './letters'
 import { HALL } from './room'
 import { postView } from './view'
 
@@ -22,20 +22,37 @@ const FRESH: Work = { to: null, sent: false, fix: null, tried: false, misses: 0 
 /** The post changes nothing on campus, so the board says what it says there. */
 const TODAY = showing(loadCampus()).delivered
 
+const noted = (bag: number, screen: string) => `${BAG_NOTES[bag]!.notes} ${screen}`
+
 /** Not a mission: letters that could need anybody's idea. It keeps its own place, and never touches the campus. */
 export function Post() {
+  // The first bag that was never finished, or the last one. Reading old letters again doesn't hide the new ones.
+  const [bag, setBag] = useState(() => {
+    const waiting = postSaves.findIndex((one) => one.load().furthest !== 'Done')
+    return waiting < 0 ? BAGS.length - 1 : waiting
+  })
+  useEffect(() => record('open', noted(bag, postSaves[bag]!.load().screen)), [])
+  const change = (next: number) => {
+    record('enter', noted(next, postSaves[next]!.load().screen))
+    setBag(next)
+  }
+  return <Letters key={bag} bag={bag} onBag={change} />
+}
+
+function Letters({ bag, onBag }: { bag: number; onBag: (bag: number) => void }) {
+  const postSave = postSaves[bag]!
+  const { steps, title, lesson } = BAGS[bag]!
+  const arrives = (screen: LetterId | 'Done') => (screen === 'Done' ? ENDS(bag) : ARRIVES[screen])
   const [save, setSave] = useState(postSave.load)
   const { screen } = save
   const [work, setWork] = useState(FRESH)
-  const [lines, setLines] = useState<readonly Line[]>(ARRIVES[screen])
+  const [lines, setLines] = useState<readonly Line[]>(() => arrives(screen))
   const [attempt, setAttempt] = useState(0)
   const { to, sent, fix, tried, misses } = work
-  const letter = LETTERS[screen === 'Done' ? 'Ferry' : screen]
+  const letter = LETTERS[screen === 'Done' ? steps.at(-1)! : screen]
   const home = sent && to === letter.to
   const done = tried && fix ? tell(letter, fix) : null
   const solved = screen === 'Done' || (done?.right ?? false)
-
-  useEffect(() => record('open', `${POST.notes} ${postSave.load().screen}`), [])
 
   const view = useMemo(() => (screen === 'Done' ? postView({ letter, to: letter.to, sent: true, fix: rightFix(letter), tried: true }) : postView({ letter, to, sent, fix, tried })), [screen, letter, to, sent, fix, tried])
 
@@ -43,9 +60,9 @@ export function Post() {
     const saved = postSave.move(save, next)
     postSave.store(saved)
     setSave(saved)
-    record('enter', `${POST.notes} ${next}`)
+    record('enter', noted(bag, next))
     setWork(FRESH)
-    setLines(ARRIVES[next])
+    setLines(arrives(next))
     setAttempt(attempt + 1)
   }
   const say = (line: Line) => setLines([line])
@@ -77,7 +94,7 @@ export function Post() {
     choose(id as Helper)
   }
 
-  const next = STEPS[STEPS.indexOf(letter.id) + 1] ?? 'Done'
+  const next = steps[steps.indexOf(letter.id) + 1] ?? 'Done'
   const aids = misses >= MISSES && !solved && (
     <div className="aids">
       {home ? (
@@ -91,10 +108,10 @@ export function Post() {
   const desk =
     screen === 'Done' ? (
       <>
-        <Task>Three letters answered.</Task>
-        <p>The letters never said which idea they needed. Real problems rarely do.</p>
+        <Task>{title}</Task>
+        <p>{lesson}</p>
         <ul className="asks">
-          {STEPS.map((id) => (
+          {steps.map((id) => (
             <li key={id}>
               <b>{LETTERS[id].from}:</b> {LETTERS[id].thanks}
             </li>
@@ -103,10 +120,15 @@ export function Post() {
         <p className="note end">
           Playing as a tester? <a href={link('notes')}>Copy your notes</a>. They stay in this browser until you share them.
         </p>
-        <button className="text" onClick={() => open('Tea')}>
+        <button className="text" onClick={() => open(steps[0])}>
           Read them again
         </button>
-        <Primary onClick={() => location.assign('?campus')}>Back to campus</Primary>
+        {bag > 0 && (
+          <button className="text" onClick={() => onBag(bag - 1)}>
+            Earlier letters
+          </button>
+        )}
+        {bag < BAGS.length - 1 ? <Primary onClick={() => onBag(bag + 1)}>Open three more</Primary> : <Primary onClick={() => location.assign('?campus')}>Back to campus</Primary>}
       </>
     ) : (
       <>
@@ -152,7 +174,7 @@ export function Post() {
   return (
     <Mission
       title={POST.title}
-      steps={STEPS}
+      steps={steps}
       furthest={save.furthest}
       onStep={(step) => open(step as LetterId)}
       onReset={() => {

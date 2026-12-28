@@ -12,5 +12,7 @@ export const MISSIONS = {
 } as const
 /** Letters that mix the missions' ideas. It has an address and notes like a mission, but no building and no report. */
 export const POST = { title: 'Halden’s morning post', notes: 'Post' } as const
+/** Each bag of letters has a line of its own in the notes. No name here may begin with another. */
+export const BAG_NOTES = [POST, { title: `${POST.title}, harder letters`, notes: 'Harder post' }] as const
 export type MissionPage = keyof typeof MISSIONS
 export const MISSION_PAGES = Object.keys(MISSIONS) as MissionPage[]

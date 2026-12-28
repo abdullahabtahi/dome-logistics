@@ -2,6 +2,7 @@ import type { PlaceId } from '../campus/layout'
 import { chapterSave } from '../game/save'
 import type { Name } from '../ui/Portrait'
 import type { Line } from '../ui/Speech'
+import { SECOND } from './second'
 
 export const HELPERS = ['ines', 'juno', 'mina', 'teo'] as const
 export type Helper = (typeof HELPERS)[number]
@@ -36,9 +37,14 @@ export type Letter = {
   idea: string
 }
 
-export const STEPS = ['Tea', 'Swim', 'Ferry'] as const
-export type LetterId = (typeof STEPS)[number]
-export const postSave = chapterSave('post', STEPS)
+export type LetterId = 'Tea' | 'Swim' | 'Ferry' | keyof typeof SECOND
+/** The post comes three letters at a time. Each bag remembers its own place, and ends with what its letters had in common. */
+type Bag = { steps: readonly [LetterId, ...LetterId[]]; title: string; lesson: string; says: string }
+export const BAGS: readonly Bag[] = [
+  { steps: ['Tea', 'Swim', 'Ferry'], title: 'Three letters answered.', lesson: 'The letters never said which idea they needed. Real problems rarely do.', says: 'Three letters, three thank-yous. And not one of them was about a parcel!' },
+  { steps: ['Inn', 'Rain', 'Alex'], title: 'Three harder ones answered.', lesson: 'The two letters from the inn looked alike. The room numbers told them apart.', says: 'I’d have given both inn letters to the same person. I’m glad I asked you.' },
+]
+export const postSaves = BAGS.map(({ steps }, n) => chapterSave<LetterId>(n ? `post-${n + 1}` : 'post', steps))
 
 /** Tea: what the window, the menu and the till say. The price is 3 now, and goes up to 4 later. */
 export const TEA = { places: ['Window', 'Menu', 'Till'], says: [2, 2, 3], now: 3, later: 4 } as const
@@ -149,6 +155,7 @@ export const LETTERS: Record<LetterId, Letter> = {
     thanks: 'Pip is learning the other thirty signs, and hasn’t complained once.',
     idea: 'A perfect score on things you’ve practised can’t tell you about new ones. It’s the idea from the Sorting Lab, and it’s as true of people as of machines.',
   },
+  ...SECOND,
 }
 
 export const tell = (letter: Letter, fix: string) => {
@@ -157,12 +164,15 @@ export const tell = (letter: Letter, fix: string) => {
 }
 
 const halden = (says: string): Line => ({ who: 'Halden', says })
-export const ARRIVES: Record<LetterId | 'Done', Line[]> = {
+export const ARRIVES: Record<LetterId, Line[]> = {
   Tea: [halden('Word gets round! People write to me with their problems now. Who should look at this one?')],
   Swim: [halden('Another one. Somebody might get two letters, and somebody might get none.')],
   Ferry: [halden('This one is about a ferry. I’ve no idea who to ask.')],
-  Done: [halden('Three letters, three thank-yous. And not one of them was about a parcel!')],
+  Inn: [halden('These three took me longer. Read the table before you pick anybody.')],
+  Rain: [halden('Never wrong? I like the sound of that!')],
+  Alex: [halden('The inn again! Who should have this one?')],
 }
+export const ENDS = (bag: number): Line[] => [halden(BAGS[bag]!.says)]
 export const EMPTY = { send: halden('Pick somebody first. They won’t mind if it’s not for them.'), fix: 'Pick one first. We can always change it.' }
 export const CHOSEN = halden('Send it when you’re ready, or try somebody else’s tray.')
 export const CARRY = halden('Carry it to somebody’s tray.')

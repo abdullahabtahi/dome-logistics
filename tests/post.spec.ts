@@ -71,6 +71,57 @@ test('answers all three letters, wrong turns included, and leaves the campus as 
   expect(errors).toEqual([])
 })
 
+test('three harder letters follow, and keep their own place', async ({ page }) => {
+  await played(page)
+  await page.addInitScript(() => localStorage.getItem('dome-logistics:post') ?? localStorage.setItem('dome-logistics:post', JSON.stringify({ version: 1, screen: 'Done', helped: false })))
+  await page.goto('/?post')
+  // Somebody who finished the first three is taken straight to the next.
+  await expect(page.getByText('One of my guests isn’t on the cook’s list')).toBeVisible()
+  await send(page, 'Ines')
+  await says(page, 'already making a breakfast for Room 2')
+  await send(page, 'Mina')
+  await fix(page, /^Add Peggy/)
+  await says(page, 'Room 2 got two breakfasts')
+  await fix(page, /^Take Margaret/)
+  await says(page, 'Peggy is still waiting')
+  await fix(page, /^Use one name/)
+  await expect(page.locator('.idea')).toContainText('The Archive')
+  await click(page, 'Next letter')
+
+  await send(page, 'Teo')
+  await fix(page, /^Hold the picnic/)
+  await expect(page.locator('.goals .unmet')).toHaveCount(2)
+  await fix(page, /^Read an older/)
+  await says(page, '60 out of 60 tells us nothing')
+  await fix(page, /^Test the rules/)
+  await says(page, '17 days out of 30')
+  await click(page, 'Next letter')
+
+  await page.reload()
+  await expect(page.getByText('Somebody has put Alex')).toBeVisible()
+  await send(page, 'Mina')
+  await says(page, 'two people with one name')
+  await send(page, 'Ines')
+  await fix(page, /^Cross out/)
+  await says(page, 'hungry guest')
+  await fix(page, /^Ask the cook/)
+  await says(page, 'sat in the kitchen')
+  await fix(page, /^Check the cook/)
+  await click(page, 'Finish')
+  await expect(heading(page)).toHaveText('Three harder ones answered.')
+  expect(await page.evaluate(() => localStorage.getItem('dome-logistics:campus'))).toBe(CAMPUS)
+  await click(page, 'Earlier letters')
+  await expect(heading(page)).toHaveText('Three letters answered.')
+  // Reading the first ones again doesn't hide the harder ones.
+  await click(page, 'Read them again')
+  await expect(page.getByText('A pot of tea has cost')).toBeVisible()
+  await page.reload()
+  await expect(heading(page)).toHaveText('Three harder ones answered.')
+  await page.getByRole('link', { name: 'Copy your notes' }).click()
+  const notes = page.getByRole('textbox', { name: 'Your notes' })
+  await expect(notes).toHaveValue(/Finished Halden’s morning post, harder letters: yes/)
+})
+
 test('help waits for two misses, and then shows the way', async ({ page }) => {
   await page.goto('/?post')
   const hint = (who: string) => page.getByRole('button', { name: `Ask ${who} for a hint` })
@@ -140,9 +191,14 @@ test('comes back to the same letter, and can start one again', async ({ page }) 
 for (const [width, height] of [[1280, 640], [1024, 600]] as const) {
   test(`every move is in reach at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    for (const screen of ['Tea', 'Swim', 'Ferry']) {
+    for (const screen of ['Tea', 'Swim', 'Ferry', 'Inn', 'Rain', 'Alex']) {
       await page.goto('/?post')
-      await page.evaluate((one) => localStorage.setItem('dome-logistics:post', JSON.stringify({ version: 1, screen: one, helped: false })), screen)
+      await page.evaluate((one) => {
+        const put = (key: string, at: string) => localStorage.setItem(`dome-logistics:${key}`, JSON.stringify({ version: 1, screen: at, helped: false }))
+        const first = ['Tea', 'Swim', 'Ferry'].includes(one)
+        put('post', first ? one : 'Done')
+        if (!first) put('post-2', one)
+      }, screen)
       await page.reload()
       const main = page.getByRole('button', { name: 'Send the letter' })
       await expect(main).toBeInViewport({ ratio: 1 })
@@ -151,9 +207,9 @@ for (const [width, height] of [[1280, 640], [1024, 600]] as const) {
       const [tile, button] = [(await last.boundingBox())!, (await main.boundingBox())!]
       expect(tile.y + tile.height, screen).toBeLessThanOrEqual(button.y + 2)
       // The second half too, right up to the idea at the end.
-      await send(page, { Tea: 'Juno', Swim: 'Ines', Ferry: 'Teo' }[screen]!)
+      await send(page, { Tea: 'Juno', Swim: 'Ines', Ferry: 'Teo', Inn: 'Mina', Rain: 'Teo', Alex: 'Ines' }[screen]!)
       await expect(page.getByRole('button', { name: 'Try it' })).toBeInViewport({ ratio: 1 })
-      await fix(page, { Tea: /^Keep/, Swim: /^Put every/, Ferry: /^Ask about ten/ }[screen]!)
+      await fix(page, { Tea: /^Keep/, Swim: /^Put every/, Ferry: /^Ask about ten/, Inn: /^Use one name/, Rain: /^Test the rules/, Alex: /^Check the cook/ }[screen]!)
       await expect(page.locator('.idea')).toBeInViewport({ ratio: 1 })
     }
   })
