@@ -13,9 +13,10 @@ export function StackScreen({ placed, onPlace, onSay, onNext }: { placed: readon
   if (!now)
     return (
       <>
-        <Task>You just drew a picture of last week.</Task>
+        {/* A task of its own, so the keyboard moves to it when the last bead's button goes. */}
+        <Task key="done">You just drew a picture of last week.</Task>
         <p className="idea">
-          <b>The tallest rods are the commonest waits.</b> Most parcels took three to five days. A few were quicker, and a few were slower.
+          <b>The tallest stacks are the commonest waits.</b> Share all 40 days out equally, and it’s four each: the average.
         </p>
         <Primary onClick={onNext}>Look at the sign</Primary>
       </>
@@ -104,10 +105,10 @@ export function NameScreen({ onNext }: { onNext: () => void }) {
         </div>
         <div>
           <dt>90th percentile</dt>
-          <dd>The number that nine in ten don’t go over. Here, it’s six days.</dd>
+          <dd>The smallest number that nine in ten don’t go over. Here, it’s six days.</dd>
         </div>
       </dl>
-      <p className="note">Ten parcels is a small week, so a real sign would count far more. A spreadsheet may say 6.1, because it fills in between parcels.</p>
+      <p className="note">Nine in ten is Bea’s choice, not a rule. Ten parcels is a small week, so a real sign would count far more.</p>
       <Primary onClick={onNext}>Next</Primary>
     </>
   )

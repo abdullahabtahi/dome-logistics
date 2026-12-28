@@ -5,7 +5,7 @@ import { inside, placeById, PLACES, REPORTS, START } from './layout'
 import { treeSpots } from './ground'
 import { untangle } from './signs'
 import { TOWARDS_CAMERA } from './stage'
-import { CHAPTERS, due, finishChapter, finishReview, ideasIn, isOpen, LESSONS, loadCampus, mended, NEW_CAMPUS, readCampus, showing, updateCampus } from './progress'
+import { CHAPTERS, due, finishChapter, finishReview, ideasIn, isOpen, LESSONS, loadCampus, mended, openParcel, NEW_CAMPUS, readCampus, showing, updateCampus } from './progress'
 import { ASK_IDS, askBy } from '../dispatch/puzzles'
 import { shareBy, WAY_IDS } from '../ledger/puzzles'
 import { beginBy, START_IDS } from '../procurement/puzzles'
@@ -233,6 +233,13 @@ describe('the other courses', () => {
     expect(loadCampus()).toMatchObject({ repaired: ['sc0'], news: 'sc0' })
     expect(ideasIn(loadCampus()).map(({ topic }) => topic)).toEqual(['Averages and spread'])
     expect(talkTo('bea', loadCampus()).actions?.map(({ does }) => does)).toEqual(['?sc0&review', '?sc0'])
+  })
+  it('never push the ending aside before it has been told', () => {
+    updateCampus(() => ({ ...nine, news: null }))
+    openParcel()
+    finishChapter('sc0')
+    expect(loadCampus()).toMatchObject({ news: 'hall', opened: true })
+    expect(loadCampus().repaired).toContain('sc0')
   })
   it('come back after a week, like everything else', () => {
     const save = { ...NEW_CAMPUS, repaired: ['sc0' as const], finished: { sc0: 0 } }

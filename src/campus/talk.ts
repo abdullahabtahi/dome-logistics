@@ -15,7 +15,7 @@ export type Talk = {
   actions?: readonly { label: string; does: Action; /** Possible, but not what they'd suggest. */ quiet?: boolean }[]
 }
 
-const OPENS_LATER = 'This course opens later. SC4x is open now, in the quarter to the east. Bea is waiting outside SC0x, too.'
+const OPENS_LATER = 'This course opens later. SC4x is open now, in the quarter to the east. SC0x has its first mission open, too.'
 
 const COUNTED = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'] as const
 

@@ -17,15 +17,18 @@ test('plays the whole mission, wrong answers included, and slides a row on the c
   await says(page, 'Count the nights')
   for (const days of ['3', '5', '4', '7']) await click(page, days)
   await expect(heading(page)).toHaveText('You just drew a picture of last week.')
+  await expect(heading(page)).toBeFocused()
   await click(page, 'Look at the sign')
 
   await click(page, 'Try this sign')
-  await says(page, 'The average really is 4 days. But 4 of 10 broke the promise.')
+  await says(page, 'The average really is 4 days, but 4 of 10 broke the promise.')
   await click(page, '7 days')
   await click(page, 'Try this sign')
   await says(page, 'Would a shorter sign')
   await board(page, '100%')
   await click(page, '6 days')
+  // It keeps what the last try did until there's a new one.
+  await board(page, '100%')
   await click(page, 'Try this sign')
   await board(page, '90%')
   await expect(page.locator('.goals .met')).toHaveCount(2)
@@ -50,11 +53,11 @@ test('plays the whole mission, wrong answers included, and slides a row on the c
   await click(page, 'Next')
 
   await click(page, 'Try this sign')
-  await says(page, 'The average really is 3 minutes.')
+  await says(page, 'The average really is 3 minutes, but 3 of 10')
   await click(page, '10 min')
   await click(page, 'Try this sign')
   await says(page, 'That covers everybody')
-  await click(page, '4 min')
+  await click(page, '5 min')
   await click(page, 'Try this sign')
   await click(page, 'Finish')
   await click(page, 'See what changed on campus')
@@ -99,11 +102,11 @@ test('someone who is lost everywhere is shown the way through', async ({ page })
 
 test('a week later, the promise runs the other way, and help waits for two misses', async ({ page }) => {
   await page.goto('/?sc0&review')
-  await says(page, 'The vans, this time.')
+  await says(page, 'The vans go 80 km')
   await expect(page.getByRole('button', { name: /hint/ })).toHaveCount(0)
   await board(page, '60%')
   await click(page, 'Try this sign')
-  await says(page, 'The average really is 80 km.')
+  await says(page, 'The average really is 80 km')
   await click(page, '50 km')
   await click(page, 'Try this sign')
   await says(page, 'Could we promise more')
@@ -130,9 +133,10 @@ test('beads and the sign can be moved in the room', async ({ page }) => {
     await page.mouse.move(to.x, to.y, { steps: 6 })
     await page.mouse.up()
   }
-  for (const [bead, days] of [['bead-b', 5], ['bead-a', 3], ['bead-d', 7], ['bead-c', 4]] as const) {
+  for (const [bead, days] of [['bead-a', 3], ['bead-b', 5], ['bead-c', 4], ['bead-d', 7]] as const) {
     await carry(await middle(bead), await middle(`at-${days}`))
     await expect(tag(bead)).toHaveCount(0)
+    await page.waitForTimeout(300)
   }
   await click(page, 'Look at the sign')
   await expect(tag('gate')).toHaveText('Sign: 4 days')

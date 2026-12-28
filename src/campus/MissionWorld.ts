@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { play } from '../game/sound'
-import { buildOne } from './buildings'
+import { buildOne, topRow, TO_SLIDE } from './buildings'
 import { Figure } from './figures'
 import { Kit } from './kit'
 import { placeById } from './layout'
@@ -77,6 +77,13 @@ export class MissionWorld {
       buildOne(site.place, walls, glass)
       this.lid.add(walls.mesh(this.paper), glass.mesh(this.paper))
     }
+    const top = new Kit()
+    topRow(top)
+    const row = top.mesh(this.paper)
+    row.position.x = TO_SLIDE
+    // It leaves with its own building. Without motion, that building is never there to begin with.
+    if (site.place !== 'sc0') this.scene.add(row)
+    else if (!calm) this.lid.add(row)
     this.board.mesh.position.set(...site.board.at)
     this.board.mesh.scale.setScalar(site.board.scale)
     this.board.jump(delivered)

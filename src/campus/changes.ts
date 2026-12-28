@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { topRow, TO_SLIDE } from './buildings'
 import { CHAPTERS } from './progress'
 import { Kit } from './kit'
 import { placeById, type PlaceId, type Spot } from './layout'
@@ -49,9 +50,8 @@ export class Changes {
     this.robot = robot.mesh(paper)
     this.robot.position.set(ROUND[0]![0], 0, ROUND[0]![1])
     this.robot.visible = false
-    const { area } = placeById('sc0')
     const top = new Kit()
-    for (let i = 0; i < 9; i++) top.cylinder(area.x - 10.6 + i * 1.75, 9.35, area.z + 4.5, 0.78, 1.25, '#8D6FA8', { sides: 14 })
+    topRow(top)
     this.row = { beads: top.mesh(paper), over: 0, goal: 0 }
     this.group.add(this.parcel, this.robot, this.row.beads)
   }
@@ -76,7 +76,7 @@ export class Changes {
       flag.cloth.rotation.y = calm ? 0 : Math.sin(time * 1.7 + flag.cloth.position.x) * 0.22
     })
     this.row.over = calm ? this.row.goal : THREE.MathUtils.damp(this.row.over, this.row.goal, 1.6, dt)
-    this.row.beads.position.x = (1 - this.row.over) * 6
+    this.row.beads.position.x = (1 - this.row.over) * TO_SLIDE
     if (!this.robot.visible || calm) return
     const [from, to] = [ROUND[this.leg]!, ROUND[(this.leg + 1) % ROUND.length]!]
     const length = Math.hypot(to[0] - from[0], to[1] - from[1])

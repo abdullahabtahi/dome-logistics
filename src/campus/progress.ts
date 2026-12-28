@@ -65,8 +65,8 @@ export function updateCampus(change: (save: CampusSave) => Partial<CampusSave>) 
   return next
 }
 
-/** Called when a chapter ends, wherever it was played from. */
-export const finishChapter = (id: PlaceId) => updateCampus(({ repaired, finished }) => (repaired.includes(id) ? {} : { repaired: [...repaired, id], news: id, finished: { ...finished, [id]: Date.now() } }))
+/** Called when a chapter ends, wherever it was played from. The ending is never pushed aside by other news. */
+export const finishChapter = (id: PlaceId) => updateCampus(({ repaired, finished, news }) => (repaired.includes(id) ? {} : { repaired: [...repaired, id], news: news === 'hall' ? news : id, finished: { ...finished, [id]: Date.now() } }))
 /** Order 104 is opened, so every order has arrived. The campus shows it as news. */
 export const openParcel = () => updateCampus(() => ({ opened: true, news: 'hall' }))
 /** Called when a week-later problem is solved. */

@@ -12,8 +12,8 @@ import { NameScreen, SignScreen, StackScreen, TrucksScreen } from './screens'
 import { beadsSave, CARRY, CHOSEN, ENTERING, HINTS, PLACED, REASONS, REVIEW, SIGNED, STEPS } from './script'
 import { signView, stackView, trucksView } from './view'
 
-type Work = { placed: readonly LooseId[]; /** Where the sign is, once it has been moved off the average. */ at: number | null; truck: TruckId | null; tried: boolean }
-const FRESH: Work = { placed: [], at: null, truck: null, tried: false }
+type Work = { placed: readonly LooseId[]; /** Where the sign is, once it has been moved off the average. */ at: number | null; truck: TruckId | null; tried: boolean; /** What the board said after the last try. It stays there while you think. */ share: number | null }
+const FRESH: Work = { placed: [], at: null, truck: null, tried: false, share: null }
 const shareOf = (sign: Sign, at: number) => judge(sign, at).share
 
 export function Beads() {
@@ -32,13 +32,8 @@ export function Beads() {
     return signView(WEEK, 6, judge(WEEK, 6), false)
   }, [screen, placed, truck, tried, signing, sign, at, judged])
 
-  /** The share of promises kept, for the sign or the carrier the player last tried. */
-  const kept =
-    screen === 'Stack' ? shareOf(WEEK, 4)
-    : signing ? shareOf(sign, tried ? at : averageOf(sign.amounts))
-    : screen === 'Why' ? shareInTime('northway')
-    : screen === 'Trucks' && tried && truck ? shareInTime(truck)
-    : shareOf(WEEK, 6)
+  /** What the board says when a step begins: how the sign or the carrier in use has done so far. */
+  const start = screen === 'Stack' ? shareOf(WEEK, 4) : signing ? shareOf(sign, averageOf(sign.amounts)) : screen === 'Why' ? shareInTime('northway') : shareOf(WEEK, 6)
 
   const place = (id: LooseId, days: number) => {
     const bead = LOOSE.find((one) => one.id === id)!
@@ -71,7 +66,7 @@ export function Beads() {
   }
   const trySign = () => {
     const now = judge(sign, at)
-    answer(now.verdict === 'correct', `sign at ${at} ${sign.unit} → ${now.kept} of ${now.of}, ${now.verdict}`, SIGNED[now.verdict](now, sign), { tried: true })
+    answer(now.verdict === 'correct', `sign at ${at} ${sign.unit} → ${now.kept} of ${now.of}, ${now.verdict}`, SIGNED[now.verdict](now, sign), { tried: true, share: now.share })
   }
 
   const desk = () => {
@@ -82,7 +77,7 @@ export function Beads() {
         return (
           <SignScreen
             sign={sign}
-            note="It says 4 days, the average. Slide it along the rods, or choose here."
+            note="It started at 4 days, the average. Slide it along the rods, or choose here."
             at={at}
             judged={judged}
             hints={HINTS.Sign}
@@ -102,9 +97,9 @@ export function Beads() {
       case 'Name':
         return <NameScreen onNext={() => goTo('Trucks')} />
       case 'Trucks':
-        return <TrucksScreen picked={truck} tried={tried} onPick={pick} onTry={() => answer(truck === 'northway', `sent with ${truck} → ${inTime(truck!)} of 5 by day 5`, CHOSEN[truck!], { tried: true })} onSay={say} onNext={() => goTo('Why')} />
+        return <TrucksScreen picked={truck} tried={tried} onPick={pick} onTry={() => answer(truck === 'northway', `sent with ${truck} → ${inTime(truck!)} of 5 by day 5`, CHOSEN[truck!], { tried: true, share: shareInTime(truck!) })} onSay={say} onNext={() => goTo('Why')} />
       case 'Why':
-        return <WhyScreen task="Both average four days. Why Northway?" reasons={REASONS} who="Bea" onSay={say} onNext={() => goTo('Alone')} />
+        return <WhyScreen task="Why did Northway get Ana’s parcel?" reasons={REASONS} who="Bea" onSay={say} onNext={() => goTo('Alone')} />
       case 'Alone':
         return (
           <SignScreen
@@ -122,7 +117,7 @@ export function Beads() {
                 </>
               ) : (
                 <>
-                  <b>One long wait moved the average, but not the sign.</b> Without it, the average is about 2. The sign would still say 4 minutes.
+                  <b>One long wait moved the average, but not the sign.</b> Without it, the average is about 2. The sign would still say 5 minutes.
                 </>
               )
             }
@@ -138,7 +133,7 @@ export function Beads() {
   }
 
   return (
-    <Mission {...shell} place="The Bead Room" delivered={kept} counts="of promises kept" site={BEAD_ROOM} view={view} onTouch={touch} onDrop={drop} goals={signing ? <Goals goals={sign.goals} met={judged && judged.goals} /> : null}>
+    <Mission {...shell} place="The Bead Room" delivered={work.share ?? start} counts="of promises kept" site={BEAD_ROOM} view={view} onTouch={touch} onDrop={drop} goals={signing ? <Goals goals={sign.goals} met={judged && judged.goals} /> : null}>
       <Fragment key={attempt}>{desk()}</Fragment>
     </Mission>
   )

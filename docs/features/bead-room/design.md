@@ -39,7 +39,7 @@ The Pokémon row is our own reading of the games, not research.
 
 ## Rules
 1. A bead is one parcel. Its rod is how many days it took.
-2. Four beads start loose. Each shows the day it was sent and the day it came. One is asked for at a time on the desk, and any can be carried in the room.
+2. Four beads start loose. Each shows the day it was sent and the day it came. One is asked for at a time, on the desk and in the room.
 3. A bead on the wrong rod goes back. Nothing is lost.
 4. The sign starts on the average. It can be tried there, and that is a real answer with a real result.
 5. A sign is right when nine in ten keep it **and** no closer sign would do as well.
@@ -54,7 +54,7 @@ The Pokémon row is our own reading of the games, not research.
 | Days last week | 1, 2, 3, 3, 4, 4, 5, 5, 6, 7 | Average 4. The sign belongs on 6 |
 | Kept, by sign | 3: 4 · 4: 6 · 5: 8 · 6: 9 · 7: 10 | Do players stop at 7, to please everyone? |
 | Northway and Ridge | 3, 4, 4, 4, 5 and 1, 2, 4, 6, 7 | Both average 4. By day 5: 5 of 5, and 3 of 5 |
-| Waiting, in minutes | 1, 1, 2, 2, 2, 2, 3, 3, 4, 10 | Average 3, or about 2 without the longest. The sign belongs on 4 |
+| Waiting, in minutes | 1, 1, 1, 1, 2, 2, 2, 5, 5, 10 | Average 3, or about 2 without the longest. The sign belongs on 5, and 4 does no better than 3 |
 | Van range, in km | 50, 60, 70, 70, 80, 80, 80, 90, 100, 120 | Average 80. "At least 60" is kept by 9 |
 
 ## What each mistake does
@@ -83,8 +83,8 @@ Bea's problem → the mission → a row slides across the abacus → a week late
 - The other courses keep their notice boards.
 
 ## Rigour
-- Ten parcels is a small week. The game says so.
-- Spreadsheets fill in between parcels, so Excel's `PERCENTILE.INC` gives 6.1 where the game says 6. The game says that too.
+- Ten parcels is a small week, and nine in ten is Bea's choice. The game says both.
+- Spreadsheets fill in between parcels, so Excel's `PERCENTILE.INC` gives 6.1 where the game says 6. That's left out of the game, because it only confuses a beginner.
 - Tests try every sign for every set of numbers.
 
 ## Edge cases
@@ -109,5 +109,6 @@ Standard deviation, the normal curve, medians by name, and a second SC0x mission
 Tests try every sign for all three sets of numbers, and each has one right answer that isn't the average. They also check that finishing this mission leaves the nine reports, the board, the queue and Halden's lines exactly as they were.
 
 ## History
+- 2026-12-28: changed after a code review and a beginner's review. New waiting times, because the solo step could be solved by pressing the next button along. **Why** no longer rules out its own wrong answers. The game says why the target is nine in ten.
 - 2026-12-28: built. The sign's name moved to its near post, because it covered the beads. The row of beads waits for the camera.
 - 2026-12-28: designed.

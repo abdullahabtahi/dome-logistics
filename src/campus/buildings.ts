@@ -54,6 +54,14 @@ const wings: Build = (k, g) => {
   })
 }
 
+/** The abacus's top row. It slides across when you finish a mission, so it's a mesh of its own. */
+export function topRow(k: Kit) {
+  const { area } = placeById('sc0')
+  for (let i = 0; i < 9; i++) k.cylinder(area.x - 10.6 + i * 1.75, 9.35, area.z + 4.5, 0.78, 1.25, '#8D6FA8', { sides: 14 })
+}
+/** How far it still has to go before you've finished one. */
+export const TO_SLIDE = 6
+
 /** SC0x: a frame of beads, like a giant abacus. */
 const sc0: Build = (k, g) => {
   k.block(0, -1.5, 26, 12, 10, '#E8E3D6', { roof: '#8FA3A8' })
@@ -61,7 +69,6 @@ const sc0: Build = (k, g) => {
   const beads = ['#E0705A', '#F2B25C', '#4E9BB0', '#7FB08F']
   for (let row = 0; row < 5; row++) {
     k.box(0, 2.3 + row * 1.9, 4.5, 24, 0.16, 0.16, '#5B6F76')
-    // The top row slides across when you finish a mission, so it's drawn with the other things that change.
     for (let i = 0; row < beads.length && i < 9; i++) {
       const slid = i < 3 + ((row * 2) % 5) ? 0 : 5.2
       k.cylinder(-10.6 + i * 1.75 + slid, 1.75 + row * 1.9, 4.5, 0.78, 1.25, beads[row]!, { sides: 14 })

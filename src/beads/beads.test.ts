@@ -3,7 +3,7 @@ import { REASONS, SIGNED } from './script'
 import { averageOf, bestFor, DUE, inTime, judge, LOOSE, shareInTime, STACKED, TRUCK_IDS, TRUCKS, VANS, WAITS, WEEK, type Sign } from './puzzles'
 import { signView, stackView, trucksView } from './view'
 
-const SIGNS: readonly (readonly [string, Sign, number, number])[] = [['the week', WEEK, 4, 6], ['the queue', WAITS, 3, 4], ['the vans', VANS, 80, 60]]
+const SIGNS: readonly (readonly [string, Sign, number, number])[] = [['the week', WEEK, 4, 6], ['the queue', WAITS, 3, 5], ['the vans', VANS, 80, 60]]
 
 describe.each(SIGNS)('the sign for %s', (_, sign, average, best) => {
   it('has the average it says it has, on a rod and among the choices', () => {
@@ -29,10 +29,16 @@ describe.each(SIGNS)('the sign for %s', (_, sign, average, best) => {
 })
 
 test('the counts in the design note are the real ones', () => expect(WEEK.choices.slice(0, 5).map((at) => judge(WEEK, at).kept)).toEqual([4, 6, 8, 9, 10]))
+test('the solo sign isn’t one step away from where it starts', () => expect(WAITS.choices.indexOf(5) - WAITS.choices.indexOf(3)).toBeGreaterThan(1))
+test('one long wait moves the average, and not the sign', () => {
+  const without = WAITS.amounts.filter((amount) => amount !== 10)
+  expect(Math.round(averageOf(without))).toBe(2)
+  expect(bestFor({ ...WAITS, amounts: without })).toBe(bestFor(WAITS))
+})
 test('trying to please everyone is its own mistake', () => {
   expect(judge(WEEK, 7).verdict).toBe('everyone')
   expect(judge(WAITS, 10).verdict).toBe('everyone')
-  expect(judge(WAITS, 5).verdict).toBe('loose')
+  expect(judge(WAITS, 6).verdict).toBe('loose')
   expect(judge(VANS, 50).verdict).toBe('everyone')
 })
 
@@ -64,9 +70,8 @@ describe('the two trucks', () => {
   })
   it('make every wrong reason really wrong', () => {
     expect(REASONS.filter(({ right }) => right)).toHaveLength(1)
-    // "Ridge never makes it by day 5" is false, and so is "Northway is faster on average".
-    expect(TRUCKS.ridge.days.some((day) => day <= DUE)).toBe(true)
-    expect(Math.min(...TRUCKS.ridge.days)).toBeLessThan(Math.min(...TRUCKS.northway.days))
+    // Neither is faster on average, as checked above. And Northway has only just made it, so "always" is too much to say.
+    expect(Math.max(...TRUCKS.northway.days)).toBe(DUE)
   })
 })
 
@@ -74,6 +79,11 @@ describe('the room', () => {
   const lateIn = (sign: Sign, at: number) => signView(sign, at, judge(sign, at), true).things.filter(({ id, tint }) => id.startsWith('bead') && tint === '#D9673A').length
   it('colours exactly the promises that were broken', () => SIGNS.forEach(([, sign]) => sign.choices.forEach((at) => expect(lateIn(sign, at)).toBe(judge(sign, at).missed.length))))
   it('gives nothing away before the sign is tried', () => expect(signView(WEEK, 4, null, true).things.some(({ alert, tint }) => alert || tint === '#D9673A')).toBe(false))
+  it('lets you change your mind after the wrong carrier, and not after the right one', () => {
+    const open = (picked: 'ridge' | 'northway') => trucksView(picked, true).things.filter(({ kind, touch }) => kind === 'sign' && touch).length
+    expect([open('ridge'), open('northway')]).toEqual([2, 0])
+  })
+  it('asks about one bead at a time', () => expect(stackView(['bead-a']).things.filter(({ touch }) => touch).map(({ id }) => id)).toEqual(['bead-b']))
   it('puts the sign on the side the promise fails', () => {
     const gate = (sign: Sign, at: number) => signView(sign, at, null, true).things.find(({ id }) => id === 'gate')!.at[0]
     const rod = (sign: Sign, at: number) => signView(sign, at, null, true).things.find(({ id }) => id === `rod-${at}`)!.at[0]

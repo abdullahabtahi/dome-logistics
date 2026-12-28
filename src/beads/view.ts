@@ -30,14 +30,15 @@ function beadsOn(rods: readonly number[], amounts: readonly number[], z: number,
 }
 const said = ({ amounts, unit }: Sign) => `${amounts.length} beads, at ${amounts.join(', ')} ${unit}.`
 
-/** Last week, with the loose beads waiting in front until each is on its day. */
+/** Last week, with the loose beads waiting in front. Only the one the desk asks about has its days on it. */
 export function stackView(placed: readonly LooseId[]): PlaceView {
   const { rods } = WEEK
   const done = placed.length === LOOSE.length
   const on = [...STACKED, ...LOOSE.filter(({ id }) => placed.includes(id)).map(({ days }) => days)]
   const fixed = beadsOn(rods, STACKED, ROW, BEAD)
   const added = LOOSE.filter(({ id }) => placed.includes(id)).map(({ id, days }, i, all): Thing => ({ id, kind: 'bead', tint: BEAD, at: [xOf(rods, days), ROW], level: STACKED.filter((one) => one === days).length + all.slice(0, i).filter((one) => one.days === days).length }))
-  const waiting = LOOSE.flatMap(({ id, short }, i): Thing[] => (placed.includes(id) ? [] : [{ id, kind: 'bead', tint: '#F2B25C', at: [-3 + i * 4, FRONT], label: short, touch: 'drag' }]))
+  const next = LOOSE.find(({ id }) => !placed.includes(id))?.id
+  const waiting = LOOSE.flatMap(({ id, short }, i): Thing[] => (placed.includes(id) ? [] : [{ id, kind: 'bead', tint: '#F2B25C', at: [-3 + i * 4, FRONT], ...(id === next ? { label: short, touch: 'drag' as const } : {}) }]))
   const landing = (amount: number): Partial<Thing> => (done ? {} : { pile: `rod-${amount}`, reach: [gapOf(rods) / 2, 3.4] })
   return { things: [...rodsAt(rods, ROW, '', landing), ...fixed, ...added, ...waiting], wires: [], cheer: done, says: `On the rods: ${on.toSorted((a, b) => a - b).join(', ')} days. ${waiting.length} still to place.` }
 }
@@ -56,9 +57,9 @@ const TRUCK_RODS = WEEK.rods.slice(0, 7)
 /** Two carriers, one line across both. */
 export function trucksView(picked: TruckId | null, tried: boolean): PlaceView {
   const rows = TRUCK_IDS.flatMap((id): Thing[] => [
-    { id: `name-${id}`, kind: 'sign', at: [-7.3, ROWS[id]], tint: TINT[id], label: TRUCKS[id].name, touch: tried ? undefined : 'click', picked: picked === id },
+    { id: `name-${id}`, kind: 'sign', at: [-7.3, ROWS[id]], tint: TINT[id], label: TRUCKS[id].name, touch: tried && picked === 'northway' ? undefined : 'click', picked: picked === id },
     ...rodsAt(TRUCK_RODS, ROWS[id], `-${id}`),
     ...beadsOn(TRUCK_RODS, TRUCKS[id].days, ROWS[id], TINT[id], (day) => tried && day > DUE, `-${id}`),
   ])
-  return { things: [...rows, { id: 'gate', kind: 'gate', at: [xOf(TRUCK_RODS, DUE) + gapOf(TRUCK_RODS) / 2, ROW], tint: '#F2B25C', front: POST + 0.9, label: `Needed by day ${DUE}` }], wires: [], cheer: tried && picked === 'northway', says: TRUCK_IDS.map((id) => `${TRUCKS[id].name}: ${TRUCKS[id].days.join(', ')} days.`).join(' ') }
+  return { things: [...rows, { id: 'gate', kind: 'gate', at: [xOf(TRUCK_RODS, DUE) + gapOf(TRUCK_RODS) / 2, ROW], tint: '#F2B25C', front: POST + 0.9, label: `Day ${DUE}` }], wires: [], cheer: tried && picked === 'northway', says: TRUCK_IDS.map((id) => `${TRUCKS[id].name}: ${TRUCKS[id].days.join(', ')} days.`).join(' ') }
 }
