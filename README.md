@@ -53,11 +53,14 @@ React and TypeScript, with [three.js](https://threejs.org) for the campus and [S
 ```
 src/
   campus/    the 3D campus, its people, and the rooms missions happen in
+  landing/   the title page and building previews
   yard/ intake/ archive/ lab/ ledger/
   dispatch/ procurement/ signal/ works/     one folder for each mission
   game/      shared rules: saving, sound, playtest notes
   ui/        shared pieces of the interface
+  pages/     About, playtest notes and plain-text views
   sql/       the practice database
+scripts/     helpers to render title-page cut-outs and the share image
 tests/       browser tests
 docs/        the design, the story, and why things are the way they are
 ```
