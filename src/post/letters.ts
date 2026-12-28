@@ -31,6 +31,8 @@ export type Letter = {
   /** For someone who has missed twice: one question while sending, and one while fixing. */
   hints: { send: string; fix: string }
   solved: string
+  /** What the writer sends back. */
+  thanks: string
   idea: string
 }
 
@@ -40,16 +42,17 @@ export const postSave = chapterSave('post', STEPS)
 
 /** Tea: what the window, the menu and the till say. The price is 3 now, and goes up to 4 later. */
 export const TEA = { places: ['Window', 'Menu', 'Till'], says: [2, 2, 3], now: 3, later: 4 } as const
-export function teaAfter(fix: string) {
+export function teaAfter(fix: string): { now: readonly number[]; later: readonly number[] } {
   const all = (price: number) => TEA.places.map(() => price)
   if (fix === 'once') return { now: all(TEA.now), later: all(TEA.later) }
   // Three copies to change by hand, and one gets forgotten.
   if (fix === 'each') return { now: all(TEA.now), later: TEA.places.map((place) => (place === 'Menu' ? TEA.now : TEA.later)) }
-  return { now: all(2), later: all(2) }
+  // Nothing changes but the till, which was right already.
+  return { now: TEA.says, later: TEA.places.map((place, i) => (place === 'Till' ? TEA.later : TEA.says[i]!)) }
 }
 const teaGoals = (fix: string) => [teaAfter(fix).now.every((price) => price === TEA.now), teaAfter(fix).later.every((price) => price === TEA.later)] as const
 
-/** Swim: who paid, and who teaches them. */
+/** Swim: who paid, and who teaches them. The driver’s list only has those with a teacher. */
 export const CHILDREN: readonly { child: string; teacher: string | null }[] = [
   { child: 'Lily', teacher: 'Kit' },
   { child: 'Sam', teacher: 'Kit' },
@@ -57,17 +60,14 @@ export const CHILDREN: readonly { child: string; teacher: string | null }[] = [
   { child: 'Tom', teacher: 'Jo' },
   { child: 'Ben', teacher: 'Jo' },
 ]
-export const TEACHERS = ['Kit', 'Jo', 'Wes'] as const
-export function listBy(fix: string): readonly { child: string | null; teacher: string | null }[] {
-  const matched = CHILDREN.filter(({ teacher }) => teacher)
+export function listBy(fix: string): typeof CHILDREN {
   if (fix === 'children') return CHILDREN
-  if (fix === 'teachers') return [...matched, ...TEACHERS.filter((name) => !matched.some(({ teacher }) => teacher === name)).map((teacher) => ({ child: null, teacher }))]
   if (fix === 'invent') return CHILDREN.map(({ child, teacher }) => ({ child, teacher: teacher ?? 'Kit' }))
-  return matched
+  return CHILDREN.filter(({ teacher }) => teacher)
 }
 const swimGoals = (fix: string) => {
   const list = listBy(fix)
-  return [CHILDREN.every(({ child }) => list.some((row) => row.child === child)), list.every((row) => !row.child || CHILDREN.some(({ child, teacher }) => child === row.child && teacher === row.teacher))] as const
+  return [CHILDREN.every(({ child }) => list.some((row) => row.child === child)), list.every((row) => CHILDREN.some(({ child, teacher }) => child === row.child && teacher === row.teacher))] as const
 }
 
 /** Ferry: how many signs Pip studied, was asked about, and will meet. */
@@ -82,45 +82,47 @@ export const LETTERS: Record<LetterId, Letter> = {
     to: 'juno',
     place: 'intake',
     sent: {
-      ines: 'Window, menu, till. Everything’s there. I can’t see what’s missing.',
-      juno: 'The same price, in three places! I’ve had one of these. What should Hana do?',
-      mina: 'Nothing is misspelled. Two of these numbers are just out of date.',
-      teo: 'There’s nothing to predict. Hana already knows the price.',
+      ines: 'I find what’s been left out. Window, menu, till: nothing has.',
+      juno: 'I’ve had one of these! Everybody had an answer, and the answers didn’t match. What should Hana do?',
+      mina: 'I fix names that were typed wrong. These were right once. Then the price changed, and two of them didn’t.',
+      teo: 'I test guesses. Hana isn’t guessing. The price is 3.',
     },
     task: 'What should Hana do?',
     fixes: [
-      { id: 'each', does: 'Change the window and the menu to 3', goals: teaGoals('each'), reply: 'All three said 3, for a while. Then the price went up to 4, and somebody forgot the menu.' },
+      { id: 'each', does: 'Change the window and the menu to 3', goals: teaGoals('each'), reply: 'All three said 3. Then the price went up to 4, and somebody forgot the menu.' },
       { id: 'once', does: 'Keep the price in one place, and have all three show it from there', goals: teaGoals('once'), reply: 'The price went up to 4. Hana changed it once, and all three were right.' },
-      { id: 'most', does: 'Go with 2, because two of the three say so', goals: teaGoals('most'), reply: 'Now they all agree, on the old price! Two copies of a mistake are still a mistake.' },
+      { id: 'till', does: 'Tell customers that the till is always right', goals: teaGoals('till'), reply: 'The window and the menu still say 2. That’s what people read first.' },
     ],
     goals: ['Right today', 'Still right after the next change'],
     hints: { send: 'How many places is the price written in?', fix: 'The price will change again one day. How many places would Hana have to remember?' },
     solved: 'One price, in one place.',
+    thanks: 'Nobody has argued about tea all week.',
     idea: 'When a fact is copied, every change means finding every copy. It’s the idea from Intake Hall: write each fact once, and point to it.',
   },
   Swim: {
     id: 'Swim',
     from: 'Priya, at the swimming club',
     body: 'Five children paid for Saturday’s trip. The driver’s list puts each child beside their teacher, and it only has four names. What happened?',
-    table: { name: 'Who paid', columns: ['Child', 'Teacher', 'On the list'], rows: CHILDREN.map(({ child, teacher }) => [child, teacher ?? 'not chosen yet', teacher ? 'yes' : 'no']) },
+    table: { name: 'Who paid', columns: ['Child', 'Teacher'], rows: CHILDREN.map(({ child, teacher }) => [child, teacher ?? 'not chosen yet']) },
     to: 'ines',
     place: 'yard',
     sent: {
-      ines: 'I’ve seen this before. One of them has nobody to stand beside. What kind of list do we need?',
-      juno: 'Each child is written down once. I can’t find two that disagree.',
-      mina: 'I read every name out loud. They’re all spelled the way they should be.',
-      teo: 'There’s nothing to test. We can already see who paid.',
+      ines: 'I’ve had one of these. Everybody told me the list was fine. What should we do about this one?',
+      juno: 'I look for old copies. Each child is written down once, so there’s nothing to go out of date.',
+      mina: 'I read every name out loud. None of them is spelled two ways.',
+      teo: 'I test guesses. Nobody’s guessing here. Five children paid.',
     },
-    task: 'Who should the list have?',
+    task: 'What should happen to the list?',
     fixes: [
-      { id: 'children', does: 'Every child, with a teacher or without', goals: swimGoals('children'), reply: 'Five names. Noor has no teacher yet, and now the list says so.' },
-      { id: 'teachers', does: 'Every teacher, with children or without', goals: swimGoals('teachers'), reply: 'Now Wes is on it, with nobody. Noor still isn’t.' },
-      { id: 'invent', does: 'The same list, with Noor put down under Kit', goals: swimGoals('invent'), reply: 'Five names, and one of them isn’t true. Nobody chose Kit for Noor. We made it up.' },
+      { id: 'children', does: 'Put every child on it, with a teacher or without', goals: swimGoals('children'), reply: 'Five names. Noor has no teacher yet, and now the list says so.' },
+      { id: 'wait', does: 'Leave it until every child has a teacher', goals: swimGoals('wait'), reply: 'Still four names. Noor paid too, and the bus goes on Saturday.' },
+      { id: 'invent', does: 'Put Noor down under Kit, so that all five show up', goals: swimGoals('invent'), reply: 'Five names, and one of them isn’t true. Nobody chose Kit for Noor. We made it up.' },
     ],
     goals: ['All five children are on it', 'Nothing on it is made up'],
-    hints: { send: 'Find the child who isn’t on the list. What’s different about their row?', fix: 'Who must never be left off: a child, or a teacher?' },
+    hints: { send: 'Which child’s row is different from the others?', fix: 'Does a child have to have a teacher before they can get on a bus?' },
     solved: 'Nobody gets left behind.',
-    idea: 'A list of matches drops whoever has no match. It’s the idea from Query Yard: LEFT JOIN keeps every row of the first table, matched or not.',
+    thanks: 'Five on the bus! Noor got the seat at the front.',
+    idea: 'A list of matches drops whoever has no match. It’s the idea from Query Yard: LEFT JOIN keeps every row of the first table, matched or not. Here, that’s the children.',
   },
   Ferry: {
     id: 'Ferry',
@@ -130,20 +132,21 @@ export const LETTERS: Record<LetterId, Letter> = {
     to: 'teo',
     place: 'lab',
     sent: {
-      ines: 'Ten signs, ten answers. Nobody’s been left out.',
-      juno: 'One sheet, and one answer for each sign. I can’t find two that disagree.',
-      mina: 'Every sign has its right name. I wouldn’t change a thing.',
-      teo: 'Ten out of ten, on the ones Pip had studied? I was fooled by that once. What should the captain do?',
+      ines: 'Thirty signs never made it onto that sheet. I can list them, but I can’t tell you if Pip knows them.',
+      juno: 'I look for old copies. There’s only one sheet, so nothing disagrees.',
+      mina: 'I can check how a sign is spelled. I can’t check what Pip knows.',
+      teo: 'Ten out of ten? I was fooled by a score like that once. What should the captain do first?',
     },
-    task: 'What should Captain Moss do?',
+    task: 'Can Pip go alone on Monday? What comes first?',
     fixes: [
       { id: 'again', does: 'Ask about the same ten signs once more', goals: [false, true], reply: 'Ten out of ten, again. We know exactly as much as we did before.' },
-      { id: 'trip', does: 'Let Pip take one trip, and see how it goes', goals: [true, false], reply: 'Pip met a new sign at the second bend. Everyone’s fine, but they’re sitting on a sandbank.' },
-      { id: 'fresh', does: 'Ask about ten signs that weren’t on the sheet', goals: [true, true], reply: `${SIGNS.fresh} out of 10. Pip had learned the sheet, not the river. Better to find out now!` },
+      { id: 'trip', does: 'Let Pip take Monday’s passengers, and see how it goes', goals: [true, false], reply: 'Pip met a new sign at the second bend. Everyone’s safe, but the ferry is stuck on a sandbank.' },
+      { id: 'fresh', does: 'Ask about ten signs that weren’t on the sheet', goals: [true, true], reply: `${SIGNS.fresh} out of 10. Pip had learned the sheet, not the river. So not on Monday!` },
     ],
-    goals: ['Pip meets signs that are new', 'Nobody is on board yet'],
+    goals: ['It shows how Pip does with new signs', 'Nobody is put at risk'],
     hints: { send: 'Look at which signs Pip studied, and which ones the captain asked about.', fix: 'Pip will meet 40 signs out there. How could you find out about the others, safely?' },
     solved: 'Now the score means something.',
+    thanks: 'Pip is learning the other thirty signs, and hasn’t complained once.',
     idea: 'A perfect score on things you’ve practised can’t tell you about new ones. It’s the idea from the Sorting Lab, and it’s as true of people as of machines.',
   },
 }
@@ -161,4 +164,5 @@ export const ARRIVES: Record<LetterId | 'Done', Line[]> = {
   Done: [halden('Three letters, three thank-yous. And not one of them was about a parcel!')],
 }
 export const EMPTY = { send: halden('Pick somebody first. They won’t mind if it’s not for them.'), fix: 'Pick one first. We can always change it.' }
+export const CHOSEN = halden('Send it when you’re ready, or try somebody else’s tray.')
 export const CARRY = halden('Carry it to somebody’s tray.')

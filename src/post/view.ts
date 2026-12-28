@@ -5,7 +5,6 @@ export type Desk = { letter: Letter; /** Who you've chosen, and whether they hav
 
 const TEAL = '#4E9BB0'
 const RED = '#C2410C'
-const GREY = '#9DB6BC'
 type At = readonly [number, number]
 export const TRAY_AT: Record<Helper, At> = { ines: [-4.4, -4.4], juno: [0.4, -4.4], mina: [5.2, -4.4], teo: [10, -4.4] }
 const COATS: Record<Helper, string> = { ines: '#5FA07A', juno: '#E58A6E', mina: '#C9A24B', teo: '#4E7D8C' }
@@ -17,10 +16,10 @@ const tea = (fix: string | null): Pick<PlaceView, 'things' | 'wires'> => {
   const lasts = after?.now.every((price) => price === TEA.now)
   const [prices, want] = after ? (lasts ? [after.later, TEA.later] : [after.now, TEA.now]) : [TEA.says, null]
   const at = (i: number): At => [0.4 + i * 4.4, 1.9]
-  const list: At = [4.8, 6.6]
+  const list: At = [-2.8, 5.8]
   const things = TEA.places.map((place, i): Thing => {
     const bad = want !== null && prices[i] !== want
-    return { id: place, kind: 'screen', at: at(i), tint: bad ? RED : TEAL, label: `${want === null ? '' : bad ? '✗ ' : '✓ '}${place}: ${prices[i]}`, alert: bad }
+    return { id: place, kind: 'screen', at: at(i), tint: bad ? RED : TEAL, label: `${want === null ? '' : bad ? '✗ ' : '✓ '}${place}: ${bad && lasts ? 'still ' : ''}${prices[i]}`, alert: bad }
   })
   if (fix !== 'once') return { things, wires: [] }
   return { things: [...things, { id: 'price-list', kind: 'book', at: list, tint: '#D99A45', label: `The price: ${TEA.later}` }], wires: TEA.places.map((_, i): Wire => ({ path: [list, at(i)], right: true })) }
@@ -28,17 +27,17 @@ const tea = (fix: string | null): Pick<PlaceView, 'things' | 'wires'> => {
 
 const LOOKS = ['Ada', 'Bo', 'Cy'] as const
 const swim = (fix: string | null): Pick<PlaceView, 'things' | 'wires'> => {
-  const list = listBy(fix ?? 'matched')
+  const list = listBy(fix ?? 'now')
   const things = CHILDREN.map(({ child, teacher }, i): Thing => {
     const row = list.find((one) => one.child === child)
     const made = Boolean(row?.teacher) && row!.teacher !== teacher
     const bad = !row || made
     const mark = fix ? (bad ? '✗ ' : '✓ ') : ''
-    // Whoever is on the list stands in line for the bus.
-    return { id: `${child}+${LOOKS[i % 3]}`, kind: 'person', at: row ? [-1.6 + i * 2.7, 2.4] : [-3.4, 5.8], tint: bad ? (fix ? RED : GREY) : TEAL, label: `${mark}${child}${row ? (fix ? `: ${row.teacher ?? 'no teacher yet'}` : '') : ': not on it'}`, alert: Boolean(fix) && bad }
+    // Until something is tried, nothing here says who is missing. That's for the player to work out.
+    const inLine = !fix || row
+    return { id: `${child}+${LOOKS[i % 3]}`, kind: 'person', at: [-1.6 + i * 2.7, inLine ? 2.2 : 5.4], tint: fix && bad ? RED : TEAL, label: `${mark}${child}${!fix || teacher ? '' : row ? `: ${row.teacher ?? 'no teacher yet'}` : ': not on it'}`, alert: Boolean(fix) && bad }
   })
-  const spare = list.filter(({ child }) => !child).map(({ teacher }): Thing => ({ id: `${teacher}+Bo`, kind: 'person', at: [1.6, 6], tint: GREY, label: `${teacher}: no children` }))
-  return { things: [...things, ...spare, { id: 'bus', kind: 'truck', at: [8.6, 6.2], tint: '#F2B25C', label: `The bus: ${list.filter(({ child }) => child).length} names` }], wires: [] }
+  return { things: [...things, { id: 'list', kind: 'card', at: [9, 6.6], tint: '#F2B25C', label: `The driver’s list: ${list.length} names` }], wires: [] }
 }
 
 const ferry = (fix: string | null): Pick<PlaceView, 'things' | 'wires'> => {
@@ -46,7 +45,7 @@ const ferry = (fix: string | null): Pick<PlaceView, 'things' | 'wires'> => {
   const aground = fix === 'trip'
   return {
     things: [
-      { id: 'signs', kind: 'sign', at: [0.6, 2], tint: fix === 'again' ? RED : TEAL, label: `${fix === 'again' ? '✗ ' : fix === 'fresh' ? '✓ ' : ''}${asked}`, alert: fix === 'again' },
+      { id: 'signs', kind: 'sign', at: [0.6, 2], tint: fix === 'again' ? RED : TEAL, label: `${fix === 'again' ? '✗ ' : ''}${asked}`, alert: fix === 'again' },
       { id: 'pip+Bo', kind: 'person', at: aground ? [5.4, 6] : [2.6, 5.4], tint: TEAL, label: 'Pip' },
       { id: 'ferry', kind: 'barge', at: [8.8, 3.6], tint: aground ? RED : '#E0705A', label: aground ? '✗ On a sandbank' : 'The ferry', alert: aground },
     ],
@@ -71,6 +70,6 @@ export function postView({ letter, to, sent, fix, tried }: Desk): PlaceView {
     things: [...trays, { id: 'letter', kind: 'letter', at: to ? TRAY_AT[to] : WAITING, tint: '#C2553B', label: to ? undefined : 'The letter', touch: home ? undefined : 'drag' }, ...model.things],
     wires: model.wires,
     cheer: done?.right,
-    says: `${to ? `The letter is in ${NAMES[to]}’s tray. ` : ''}${said}`,
+    says: `${sent && to ? `${NAMES[to]} has the letter. ` : ''}${said}`,
   }
 }

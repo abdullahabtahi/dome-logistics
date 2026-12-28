@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CAST } from '../campus/cast'
 import { PLACES } from '../campus/layout'
-import { CHILDREN, HELPERS, LETTERS, listBy, REMEMBER, SIGNS, teaAfter, tell, type Letter } from './letters'
+import { CHILDREN, HELPERS, LETTERS, listBy, REMEMBER, SIGNS, TEA, teaAfter, tell, type Letter } from './letters'
 import { postView } from './view'
 
 const all = Object.values(LETTERS)
@@ -14,27 +14,24 @@ describe.each(each)('%s', (_, letter) => {
     expect(letter.fixes).toHaveLength(3)
     expect(right).toHaveLength(1)
     expect(tell(letter, right[0]!.id).right).toBe(true)
-    // Every wrong fix gets something right, or it wouldn't tempt anyone, except going with the majority.
-    expect(letter.fixes.filter(({ goals }) => goals.some(Boolean)).length).toBeGreaterThanOrEqual(2)
   })
   it('gets an answer from everyone, and no two the same', () => {
     expect(new Set(HELPERS.map((id) => letter.sent[id])).size).toBe(HELPERS.length)
     expect(new Set(letter.fixes.map(({ reply }) => reply)).size).toBe(3)
   })
   it('never says where the idea came from until it is solved', () => {
-    const before = [letter.from, letter.body, letter.table.name, ...letter.table.columns, ...letter.table.rows.flat(), ...letter.goals].join(' ')
+    const before = [letter.from, letter.body, letter.table.name, ...letter.table.columns, ...letter.table.rows.flat(), ...letter.goals, letter.task, ...Object.values(letter.sent), ...Object.values(letter.hints), ...letter.fixes.flatMap(({ does, reply }) => [does, reply])].join(' ')
     ;[...CAST.map(({ name }) => name), ...PLACES.map(({ name }) => name), 'join', 'key', 'model', 'machine', 'data', 'overfit'].forEach((word) => expect(before).not.toMatch(new RegExp(`\\b${word}\\b`, 'i')))
     expect(letter.idea).toContain(PLACES.find(({ id }) => id === letter.place)!.name)
   })
   it('shares no telling word with the reminder it fits', () => {
-    const mine = words([letter.body, ...letter.table.columns].join(' '))
+    const mine = words([letter.body, ...letter.table.columns, ...letter.table.rows.flat()].join(' '))
     expect([...words(REMEMBER[letter.to])].filter((word) => mine.has(word))).toEqual([])
   })
   it('can be read in a moment', () => expect(letter.body.split(' ').length).toBeLessThanOrEqual(40))
 })
 
-it('keeps the right answer moving about, and one person without a letter', () => {
-  expect(new Set(all.map(({ to }) => to)).size).toBe(all.length)
+it('keeps the right answer moving about', () => {
   expect(new Set(all.map(({ fixes }) => fixes.findIndex(({ goals }) => goals.every(Boolean)))).size).toBe(all.length)
 })
 
@@ -43,19 +40,20 @@ describe('what each fix does', () => {
     expect(teaAfter('once')).toEqual({ now: [3, 3, 3], later: [4, 4, 4] })
     expect(teaAfter('each').now).toEqual([3, 3, 3])
     expect(teaAfter('each').later).toContain(3)
-    expect(new Set(teaAfter('most').now)).toEqual(new Set([2]))
+    // The window and the menu are what was wrong, and this leaves them alone.
+    expect(teaAfter('till').now).toEqual(TEA.says)
   })
   it('Swim: only a list of every child has every child, and nothing made up', () => {
-    const names = (list: ReturnType<typeof listBy>) => list.flatMap(({ child }) => child ?? [])
-    expect(names(listBy('matched'))).toHaveLength(4)
+    const names = (list: typeof CHILDREN) => list.map(({ child }) => child)
+    expect(names(listBy('wait'))).toHaveLength(4)
     expect(names(listBy('children'))).toEqual(CHILDREN.map(({ child }) => child))
-    expect(names(listBy('teachers'))).not.toContain('Noor')
-    expect(listBy('teachers')).toContainEqual({ child: null, teacher: 'Wes' })
+    expect(names(listBy('wait'))).not.toContain('Noor')
     expect(listBy('invent')).toContainEqual({ child: 'Noor', teacher: 'Kit' })
   })
   it('Ferry: the test had nothing on it that Pip hadn’t studied, and the river has', () => {
     expect(SIGNS.tested).toBe(SIGNS.studied)
-    expect(SIGNS.river).toBeGreaterThan(SIGNS.studied)
+    expect(SIGNS.river - SIGNS.studied).toBe(30)
+    expect(tell(LETTERS.Ferry, 'fresh').right).toBe(true)
   })
 })
 
@@ -83,6 +81,11 @@ describe('the hall', () => {
     const trays = things.filter(({ kind }) => kind === 'tray')
     expect(trays).toHaveLength(HELPERS.length)
     expect(trays.some(({ label, alert }) => alert || /[✓✗]/.test(label!))).toBe(false)
+  })
+  it('Swim doesn’t point at the missing child before anything is tried', () => {
+    const people = postView({ letter: LETTERS.Swim, to: 'ines', sent: true, fix: null, tried: false }).things.filter(({ kind }) => kind === 'person')
+    expect(people.map(({ label }) => label)).toEqual(CHILDREN.map(({ child }) => child))
+    expect(new Set(people.map(({ at: [, z], tint }) => `${z} ${tint}`)).size).toBe(1)
   })
   it.each(each)('%s can be carried until the right person has it', (_, letter) => {
     const hand = (to: Letter['to'] | null, sent: boolean) => postView({ letter, to, sent, fix: null, tried: false }).things.find(({ id }) => id === 'letter')!.touch

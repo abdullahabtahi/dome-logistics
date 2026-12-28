@@ -39,7 +39,7 @@ function Page() {
 
 const TITLES = { campus: '', mission: 'The fourth parcel', about: 'About', notes: 'Your playtest notes', post: POST.title }
 const title = PAGE in MISSIONS ? MISSIONS[PAGE as MissionPage].title : TITLES[PAGE as keyof typeof TITLES]
-document.title = [REVIEWING ? 'One new problem' : title, 'Dome Logistics'].filter(Boolean).join(' · ')
+document.title = [REVIEWING && PAGE !== 'post' ? 'One new problem' : title, 'Dome Logistics'].filter(Boolean).join(' · ')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

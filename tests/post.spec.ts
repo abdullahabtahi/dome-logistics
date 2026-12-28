@@ -26,7 +26,7 @@ test('answers all three letters, wrong turns included, and leaves the campus as 
   await click(page, 'Send the letter')
   await says(page, 'Pick somebody first')
   await send(page, 'Mina')
-  await says(page, 'Nothing is misspelled')
+  await says(page, 'I fix names that were typed wrong')
   await expect(heading(page)).toHaveText('Whose idea does this need?')
   await send(page, 'Juno')
   await expect(heading(page)).toHaveText('What should Hana do?')
@@ -34,7 +34,8 @@ test('answers all three letters, wrong turns included, and leaves the campus as 
   await expect(page.locator('.desk')).not.toContainText('Intake Hall')
   await click(page, 'Try it')
   await says(page, 'Pick one first')
-  await fix(page, /^Go with 2/)
+  await expect(page.locator('.goals')).toHaveCount(0)
+  await fix(page, /^Tell customers/)
   await expect(page.locator('.goals .unmet')).toHaveCount(2)
   await fix(page, /^Change the window/)
   await says(page, 'somebody forgot the menu')
@@ -45,11 +46,11 @@ test('answers all three letters, wrong turns included, and leaves the campus as 
   await click(page, 'Next letter')
 
   await send(page, 'Ines')
-  await fix(page, /^Every teacher/)
-  await says(page, 'Noor still isn’t')
-  await fix(page, /^The same list/)
+  await fix(page, /^Leave it until/)
+  await says(page, 'Still four names')
+  await fix(page, /^Put Noor down/)
   await says(page, 'We made it up')
-  await fix(page, /^Every child/)
+  await fix(page, /^Put every child/)
   await click(page, 'Next letter')
 
   await send(page, 'Teo')
@@ -74,6 +75,10 @@ test('help waits for two misses, and then shows the way', async ({ page }) => {
   await page.goto('/?post')
   const hint = (who: string) => page.getByRole('button', { name: `Ask ${who} for a hint` })
   await send(page, 'Ines')
+  // The same person again isn't another miss.
+  await click(page, 'Send it to Ines')
+  await people(page).getByRole('button', { name: /^Ines/ }).click()
+  await click(page, 'Send it to Ines')
   await expect(hint('Halden')).toHaveCount(0)
   await send(page, 'Teo')
   await hint('Halden').click()
@@ -81,7 +86,7 @@ test('help waits for two misses, and then shows the way', async ({ page }) => {
   await click(page, 'Show me')
   await click(page, 'Send it to Juno')
   await expect(hint('Juno')).toHaveCount(0)
-  await fix(page, /^Go with 2/)
+  await fix(page, /^Tell customers/)
   await fix(page, /^Change the window/)
   await hint('Juno').click()
   await click(page, 'Show me')
@@ -105,7 +110,7 @@ test('the letter can be carried to a tray, moved again, and is kept by the right
     await page.mouse.up()
   }
   await carry(await under('letter'), await under('mina'))
-  await says(page, 'Nothing is misspelled')
+  await says(page, 'I fix names that were typed wrong')
   await page.waitForTimeout(900)
   // Putting it back in the same tray isn't another try.
   const held = await under('mina')
@@ -113,9 +118,9 @@ test('the letter can be carried to a tray, moved again, and is kept by the right
   await expect(page.getByRole('button', { name: 'Ask Halden for a hint' })).toHaveCount(0)
   await page.waitForTimeout(600)
   await carry(await under('mina'), await under('juno'))
-  await says(page, 'The same price, in three places!')
+  await says(page, 'I’ve had one of these!')
   await expect(heading(page)).toHaveText('What should Hana do?')
-  await expect(page.locator('.tag[data-touch]')).toHaveCount(0)
+  await expect(page.locator('.tag[data-touch]')).toHaveCount(0) // The trays are closed. The letter's own lock is a unit test.
 })
 
 test('comes back to the same letter, and can start one again', async ({ page }) => {
@@ -145,6 +150,11 @@ for (const [width, height] of [[1280, 640], [1024, 600]] as const) {
       await page.locator('.desk').evaluate((desk) => desk.scrollTo(0, desk.scrollHeight))
       const [tile, button] = [(await last.boundingBox())!, (await main.boundingBox())!]
       expect(tile.y + tile.height, screen).toBeLessThanOrEqual(button.y + 2)
+      // The second half too, right up to the idea at the end.
+      await send(page, { Tea: 'Juno', Swim: 'Ines', Ferry: 'Teo' }[screen]!)
+      await expect(page.getByRole('button', { name: 'Try it' })).toBeInViewport({ ratio: 1 })
+      await fix(page, { Tea: /^Keep/, Swim: /^Put every/, Ferry: /^Ask about ten/ }[screen]!)
+      await expect(page.locator('.idea')).toBeInViewport({ ratio: 1 })
     }
   })
 }
