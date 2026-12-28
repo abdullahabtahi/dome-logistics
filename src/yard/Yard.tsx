@@ -4,7 +4,7 @@ import { CARRIERS, DOORS, ON_YOUR_OWN } from './briefs'
 import { assess, type Assessment, type Pair } from './judge'
 import { deliveredQuery, EVERY_TRUCK, FOURTH_PARCEL, orderQuery, type Puzzle } from './puzzles'
 import { link, PLAIN, REVIEWING } from '../game/mode'
-import { storeDraft } from '../game/draft'
+import { loadDraft, storeDraft } from '../game/draft'
 import { record } from '../game/notes'
 import { loadSave, moveTo, SCREENS, storeSave, type Save, type Screen } from './save'
 import { answerTo, voice } from './script'
@@ -102,9 +102,13 @@ export function Yard() {
   const brief = REVIEWING ? DOORS : save.helped ? ON_YOUR_OWN : CARRIERS
   const puzzle = REVIEWING || screen === 'Alone' ? brief.puzzle : screen === 'Swap' ? EVERY_TRUCK : screen === 'Fix' || (screen === 'Send' && checked) ? FOURTH_PARCEL : null
   const resetStep = () => {
-    storeDraft(brief.task, '')
-    storeDraft(`${brief.task} helped`, '')
-    storeDraft(`${brief.task} gaps`, '')
+    // Only the last step has a query to lose, and it asks before losing one.
+    if (REVIEWING || screen === 'Alone') {
+      if (loadDraft(brief.task).trim() && !confirm('Reset this step? The query you wrote will be cleared.')) return
+      storeDraft(brief.task, '')
+      storeDraft(`${brief.task} helped`, '')
+      storeDraft(`${brief.task} gaps`, '')
+    }
     record('reset')
     if (REVIEWING) {
       reset()

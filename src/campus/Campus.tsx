@@ -35,6 +35,7 @@ const NEWS: Partial<Record<Id, readonly [string, string]>> = {
 const before = (save: CampusSave): CampusSave => ({ ...save, repaired: save.repaired.filter((id) => id !== save.news), opened: save.opened && save.news !== 'hall' })
 
 /** Coming back from a mission, you hear the news straight away. The ending is told wherever you left it. */
+const touch = matchMedia('(pointer: coarse)').matches
 const tells = (save: CampusSave) => ARRIVING || save.news === 'hall'
 
 /** What was in order 104. */
@@ -213,7 +214,7 @@ export function Campus() {
 
   return (
     <main className="campus" data-view={view} data-ready={ready || flat}>
-      <div ref={stage} className="stage" tabIndex={-1} aria-label="Campus map. Open Places to visit anywhere without walking." role="application">
+      <div ref={stage} className="stage" {...(playing ? { tabIndex: -1, role: 'application', 'aria-label': 'Campus map. Open Places to visit anywhere without walking.' } : { 'aria-hidden': true })}>
         <canvas ref={canvas} aria-hidden="true" />
         <div className="signs" aria-hidden="true">
           {PLACES.map(({ id, kind, name, area, top }) => (
@@ -247,6 +248,7 @@ export function Campus() {
 
       {playing && (
         <>
+          <h1 className="visually-hidden">Dome Logistics campus</h1>
           <header className="hud">
             {goal && !news && (
               <p>
@@ -275,12 +277,6 @@ export function Campus() {
               <dd>{stillWaiting(seen)}</dd>
             </div>
           </dl>
-          {flat && <p className="hint">The 3D campus can’t run in this browser. You can still visit everyone from Places.</p>}
-          {!greeted && !flat && view === 'walk' && !panel && (
-            <p className="hint">
-              Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys, or click where you want to go. Scroll to zoom.
-            </p>
-          )}
           {view === 'overview' && (
             <div className={news === 'hall' ? 'caption ending' : 'caption'} role="status">
               {news ? (
@@ -306,23 +302,39 @@ export function Campus() {
               </button>
             </div>
           )}
-          {!talking && view === 'walk' && (
-            <nav className="toolbar" aria-label="Campus">
-              <button className="tile" aria-expanded={panel === 'places'} onClick={() => setPanel(panel === 'places' ? null : 'places')}>
-                Places
-              </button>
-              <button className="tile" aria-expanded={panel === 'ideas'} onClick={() => setPanel(panel === 'ideas' ? null : 'ideas')}>
-                Ideas
-              </button>
-              <button className="tile" aria-pressed={reports} onClick={() => setReports(!reports)}>
-                Report lines
-              </button>
-              <button className="tile" onClick={() => setView('overview')}>
-                Whole campus
-              </button>
-              <a href="?">Title page</a>
-              <SoundToggle />
-            </nav>
+          {view === 'walk' && (
+            <div className="foot">
+              {flat && <p className="hint">The 3D campus can’t run in this browser. You can still visit everyone from Places.</p>}
+              {!greeted && !flat && !panel && (
+                <p className="hint">
+                  {touch ? (
+                    'Tap where you want to go.'
+                  ) : (
+                    <>
+                      Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys, or click where you want to go. Scroll to zoom.
+                    </>
+                  )}
+                </p>
+              )}
+              {!talking && (
+                <nav className="toolbar" aria-label="Campus">
+                  <button className="tile" aria-expanded={panel === 'places'} onClick={() => setPanel(panel === 'places' ? null : 'places')}>
+                    Places
+                  </button>
+                  <button className="tile" aria-expanded={panel === 'ideas'} onClick={() => setPanel(panel === 'ideas' ? null : 'ideas')}>
+                    Ideas
+                  </button>
+                  <button className="tile" aria-pressed={reports} onClick={() => setReports(!reports)}>
+                    Report lines
+                  </button>
+                  <button className="tile" onClick={() => setView('overview')}>
+                    Whole campus
+                  </button>
+                  <a href="?">Title page</a>
+                  <SoundToggle />
+                </nav>
+              )}
+            </div>
           )}
           {panel === 'places' && <Places save={save} onGo={visit} onClose={walk} />}
           {panel === 'ideas' && <Ideas save={save} onClose={walk} />}

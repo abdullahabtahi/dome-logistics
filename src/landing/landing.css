@@ -45,6 +45,8 @@ body:has(.landing) { grid-template-columns: minmax(0, 1fr); }
 .code > span { display: inline-flex; align-items: center; gap: 0.42em; }
 /* It can be pressed, so it has thickness, like every button in the game. */
 .code button { position: relative; padding: 0 0 0.11em; border: 0; border-radius: 0.09em; background: #b06f1f; color: inherit; font: inherit; cursor: pointer; box-shadow: 0 0 0 0.045em #b06f1f; }
+/* The usual ring is dark, and so is this ground. */
+.code button:focus-visible { outline-color: #fff; outline-offset: 5px; }
 .code button:active { translate: 0 0.07em; padding-bottom: 0.04em; margin-bottom: 0.07em; }
 .flaps { display: inline-flex; gap: 0.04em; }
 .flaps i { display: grid; place-items: center; width: 0.82em; height: 1.2em; border-radius: 0.05em; background: linear-gradient(#ffd894 calc(50% - 0.015em), #b98a42 calc(50% - 0.015em) calc(50% + 0.015em), var(--amber) calc(50% + 0.015em)); color: var(--river-dark); font-style: normal; font-weight: 780; letter-spacing: 0; animation: flap-in 0.24s ease-out backwards; }

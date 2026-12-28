@@ -87,6 +87,6 @@ test('the About page is reached from the title, and credits the course', async (
   await expect(page.getByRole('link', { name: 'CC BY-NC-SA 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc-sa/4.0/')
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  await page.getByRole('link', { name: 'Back to the campus' }).click()
+  await page.getByRole('link', { name: 'Back to the title page' }).click()
   await expect(page.locator('h1')).toHaveText('Dome Logistics')
 })

@@ -146,7 +146,7 @@ export function Place({ site, view, delivered, round, linked, onLink, onTouch, o
       </div>
       {ready && !touched && view.things.some(({ touch }) => touch) && (
         <p className="handy" aria-hidden="true">
-          {view.things.some(({ touch }) => touch === 'drag') ? 'Pick things up in the room' : 'Click things in the room'}
+          {view.things.some(({ touch }) => touch === 'drag') ? 'Pick things up' : 'Click things'} in the {site.furnish ? 'room' : 'yard'}
         </p>
       )}
       {view.says && <p className="visually-hidden">{view.says}</p>}

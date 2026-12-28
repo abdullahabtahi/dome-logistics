@@ -298,3 +298,34 @@ for (const [width, height] of [[1280, 720], [1280, 640], [1440, 900]] as const) 
     expect(hidden).toEqual([])
   })
 }
+
+for (const [width, height] of [[390, 844], [360, 640], [683, 384], [768, 1024], [1280, 640]] as const) {
+  test(`the hint, the toolbar and the way to go keep clear of each other at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await ready(page)
+    await click(page, 'Play the game')
+    await expect(page.locator('.compass')).toBeVisible()
+    await page.waitForTimeout(1500)
+    const boxes = await Promise.all(['.hint', '.toolbar', '.compass', '.hud', '.tally'].map(async (name) => ({ name, box: (await page.locator(name).boundingBox())! })))
+    const clash = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.box.x < b.box.x + b.box.width && b.box.x < a.box.x + a.box.width && a.box.y < b.box.y + b.box.height && b.box.y < a.box.y + a.box.height).map((b) => `${a.name} ${b.name}`))
+    expect(clash).toEqual([])
+    expect(boxes.filter(({ box }) => box.x < 0 || box.x + box.width > width).map(({ name }) => name)).toEqual([])
+  })
+}
+
+test('a touch screen is told to tap', async ({ browser }) => {
+  const page = await (await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })).newPage()
+  await page.goto('/')
+  await ready(page)
+  await click(page, 'Play the game')
+  await expect(page.locator('.hint')).toHaveText('Tap where you want to go.')
+})
+
+test('the campus has a title to find it by, and Places follows the story', async ({ page }) => {
+  await page.goto('/?campus')
+  await ready(page)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dome Logistics campus')
+  await click(page, 'Places')
+  await expect(page.locator('.places:not(.queue)').first().locator('b')).toHaveText(['Query Yard', 'Intake Hall', 'The Archive', 'Sorting Lab', 'Ledger House', 'Dispatch Tower', 'Procurement Office', 'Signal Point', 'The Works'])
+})

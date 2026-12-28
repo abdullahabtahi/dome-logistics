@@ -337,6 +337,15 @@ test('Reset step starts any step again, without losing the others', async ({ pag
   await page.goto('/?play')
   await click(page, 'Write it yourself')
   await page.getByLabel('Your query').fill('SELECT nothing')
+  // It asks before it clears a query. Resetting another step leaves the query alone.
+  page.once('dialog', (ask) => void ask.dismiss())
+  await click(page, 'Reset step')
+  await expect(page.getByLabel('Your query')).toHaveValue('SELECT nothing')
+  await click(page, 'Open Match again')
+  await click(page, 'Reset step')
+  await click(page, 'Open Alone again')
+  await expect(page.getByLabel('Your query')).toHaveValue('SELECT nothing')
+  page.once('dialog', (ask) => void ask.accept())
   await click(page, 'Reset step')
   await expect(page.getByLabel('Your query')).toHaveCount(0)
   await expect(button(page, 'Write it yourself')).toBeVisible()
@@ -360,6 +369,7 @@ test('Reset step works in the week-later problem', async ({ page }) => {
   await click(page, 'Write it yourself')
   await page.getByLabel('Your query').fill('SELECT door_name FROM doors')
   await click(page, 'Run your query')
+  page.once('dialog', (ask) => void ask.accept())
   await click(page, 'Reset step')
   await expect(page.getByLabel('Your query')).toHaveCount(0)
   await expect(button(page, 'Write it yourself')).toBeVisible()
@@ -378,3 +388,15 @@ test('the gaps survive a refresh, and can be carried into writing it yourself', 
   await click(page, 'Run your query')
   await says(page, 'Ridge has room')
 })
+
+for (const width of [390, 320]) {
+  for (const screen of ['Match', 'Fix', 'Swap', 'Alone']) {
+    test(`${screen} stays on the desk at ${width} wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 })
+      await resumeAt(page, screen)
+      await page.goto('/?play')
+      await expect(heading(page)).toBeVisible()
+      expect(await page.locator('.desk').evaluate((desk) => desk.scrollWidth - desk.clientWidth)).toBeLessThanOrEqual(0)
+    })
+  }
+}

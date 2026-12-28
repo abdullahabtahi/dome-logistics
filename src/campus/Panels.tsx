@@ -34,7 +34,7 @@ function status({ id, kind }: Place, save: CampusSave) {
 export function Places({ save, onGo, onClose }: { save: CampusSave; onGo: (id: Target['id']) => void; onClose: () => void }) {
   const queue = CUSTOMERS.filter(({ arrives }) => !save.repaired.includes(arrives))
   const groups = [
-    ['SC4x Technology and Systems', PLACES.filter(({ kind }) => kind === 'building')],
+    ['SC4x Technology and Systems', CHAPTERS.map(({ place }) => placeById(place))],
     ['Around the campus', PLACES.filter(({ kind }) => kind !== 'building')],
   ] as const
   return (

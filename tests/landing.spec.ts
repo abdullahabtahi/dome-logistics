@@ -100,6 +100,18 @@ for (const [width, height] of [[1920, 1080], [1366, 768], [1280, 400], [1024, 60
   })
 }
 
+test('the word you can change shows when the keyboard is on it', async ({ page }) => {
+  await page.goto('/')
+  await ready(page)
+  // The map behind the words is only a picture here.
+  await expect(page.getByRole('application')).toHaveCount(0)
+  const word = page.getByRole('button', { name: /^INNER/ })
+  await page.keyboard.press('Tab')
+  for (let i = 0; i < 5 && !(await word.evaluate((one) => one === document.activeElement)); i++) await page.keyboard.press('Tab')
+  await expect(word).toBeFocused()
+  await expect(word).toHaveCSS('outline-color', 'rgb(255, 255, 255)')
+})
+
 test('pressing a building opens it, and leaving puts you back where you were', async ({ page }) => {
   await page.goto('/')
   await ready(page)

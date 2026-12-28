@@ -33,7 +33,7 @@ export function AboutPage() {
       <p>The game runs SQLite. The course teaches MySQL, which differs in small ways: for example, MySQL has no FULL JOIN.</p>
 
       <a className="back" href="?">
-        Back to the campus
+        Back to the title page
       </a>
     </main>
   )

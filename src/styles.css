@@ -177,7 +177,7 @@ h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
 .offers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .offers .tile { display: flex; flex-direction: column; gap: 3px; padding: 9px 10px 8px; text-align: left; line-height: 1.3; }
 .offers small { font-size: 0.75rem; }
-.offers small[data-has='no'] { color: var(--alert); font-weight: 700; }
+.offers small[data-has='no'] { color: var(--alert-ink); font-weight: 700; }
 .offers .tile[aria-pressed='true'], .wishes .tile[aria-pressed='true'] { --face: var(--water-light); --edge: var(--river); }
 .wishes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .wishes .tile { padding: 8px 10px 7px; text-align: left; line-height: 1.3; }
@@ -368,9 +368,12 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1.5px s
 .tally { position: absolute; right: 20px; top: 20px; display: flex; gap: 22px; padding: 10px 16px 11px; border-radius: 3px; background: var(--river-dark); color: #fff; }
 .tally dt { font-size: 0.8125rem; }
 .tally dd { font-size: 1.25rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.hint, .toolbar, .caption, .dialogue { position: absolute; left: 50%; translate: -50% 0; }
-.hint { bottom: 92px; width: max-content; max-width: calc(100% - 40px); padding: 9px 16px; border-radius: 3px; background: var(--river-dark); color: #fff; }
-.toolbar { bottom: 20px; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 6px; background: var(--sheet); }
+.foot, .caption, .dialogue { position: absolute; left: 50%; translate: -50% 0; }
+/* The hint sits on top of the toolbar, however tall the toolbar gets. */
+.foot { bottom: 20px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; width: 100%; pointer-events: none; }
+.foot > * { pointer-events: auto; }
+.hint { width: max-content; max-width: calc(100% - 40px); padding: 9px 16px; border-radius: 3px; background: var(--river-dark); color: #fff; }
+.toolbar { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 6px; background: var(--sheet); }
 .toolbar .tile { font-weight: 700; white-space: nowrap; }
 .toolbar .tile[aria-pressed='true'], .toolbar .tile[aria-expanded='true'] { --face: var(--water-light); --edge: var(--river); }
 .toolbar .tile:active { margin-top: 0; translate: 0 2px; border-bottom-width: 6px; }
@@ -496,13 +499,17 @@ td.wrong { background: var(--alert-tint); color: var(--alert-ink); font-weight: 
   .tally { right: 10px; top: 10px; gap: 14px; padding: 7px 12px 8px; }
   .tally dt { font-size: 0.75rem; }
   .tally dd { font-size: 1rem; }
-  .toolbar { bottom: 10px; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: calc(100% - 20px); padding: 6px; }
+  .foot { bottom: 10px; }
+  .toolbar { flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: calc(100% - 20px); padding: 6px; }
   .toolbar .tile { padding: 5px 9px 4px; font-size: 0.9375rem; }
-  .hint { bottom: 76px; padding: 7px 12px; font-size: 0.9375rem; }
+  .hint { padding: 7px 12px; font-size: 0.9375rem; }
   .caption { bottom: 10px; flex-wrap: wrap; gap: 8px 20px; width: calc(100% - 20px); padding: 10px 14px; }
   .dialogue { bottom: 10px; grid-template-columns: 56px 1fr; gap: 12px; width: calc(100% - 20px); max-height: calc(100% - 20px); padding: 12px; }
   .face { width: 56px; height: 61px; }
   .panel { inset: 10px; width: auto; z-index: 1; }
+}
+@media (max-width: 480px) {
+  .two-tables, .blocks.meaning { grid-template-columns: 1fr; }
 }
 @media (max-width: 639px) {
   .tally { top: auto; right: 10px; left: 10px; bottom: auto; margin-top: 74px; justify-content: space-between; }

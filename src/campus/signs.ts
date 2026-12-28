@@ -30,6 +30,8 @@ export function untangle<T extends { x: number; y: number; width: number }>(name
 /** Moves the signs to follow the camera, without waking React sixty times a second. */
 export function placeSigns(signs: Map<string, HTMLElement>, project: Project, spotOf: (id: string) => Spot | null, stage: HTMLElement, crowded: boolean) {
   const { clientWidth: width, clientHeight: height } = stage
+  // Clear of the hint and the toolbar, which takes two lines on a phone.
+  const foot = width < 900 ? 200 : 160
   const names = [...signs].flatMap(([key, element]) => {
     if (key === 'near' || key === 'goal') {
       const spot = spotOf((element.dataset.near ?? element.dataset.goal)!)
@@ -41,7 +43,7 @@ export function placeSigns(signs: Map<string, HTMLElement>, project: Project, sp
       }
       // Someone out of view gets an arrow at the edge of the screen.
       const x = Math.min(Math.max(at.x, 90), width - 90)
-      const y = Math.min(Math.max(at.y, 120), height - 130)
+      const y = Math.min(Math.max(at.y, 120), height - foot)
       element.hidden = x === at.x && y === at.y
       element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
       element.style.setProperty('--turn', `${Math.atan2(at.y - y, at.x - x)}rad`)
