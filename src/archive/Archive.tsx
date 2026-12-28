@@ -1,7 +1,7 @@
 import { Fragment, useMemo } from 'react'
 import { REVIEWING } from '../game/mode'
 import { play } from '../game/sound'
-import { WhyScreen } from '../screens/WhyScreen'
+import { WhyScreen } from '../ui/WhyScreen'
 import { Goals } from '../ui/Goals'
 import { Mission } from '../ui/Mission'
 import { MissionDone } from '../ui/MissionDone'

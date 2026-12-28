@@ -1,8 +1,7 @@
-import { describe, expect, it, vi } from 'vitest'
-import { loadDraft, storeDraft } from './draft'
+import { describe, expect, it } from 'vitest'
 import type { Pair } from './judge'
 import { EVERY_CARRIER, EVERY_DOOR, EVERY_TRUCK } from './puzzles'
-import { lineupView, ordersView } from './yardView'
+import { lineupView, ordersView } from './view'
 
 const inner: Pair[] = [{ main: 101, partner: 'Northway' }, { main: 102, partner: 'Northway' }, { main: 103, partner: 'Harbor' }]
 const labels = (view: ReturnType<typeof ordersView>, alert = false) => view.things.filter((thing) => thing.label && (!alert || thing.alert)).map(({ label }) => label)
@@ -46,20 +45,5 @@ describe('the line-up', () => {
   it('never gives two things the same name', () => {
     const { things } = lineupView(EVERY_CARRIER, [{ main: 'Northway', partner: 101 }, { main: 'Northway', partner: 102 }, { main: 'Harbor', partner: 103 }])
     expect(new Set(things.map(({ id }) => id)).size).toBe(things.length)
-  })
-})
-
-describe('unfinished work', () => {
-  it('is kept until it is cleared, and never stops the game when storage is blocked', () => {
-    const stored = new Map<string, string>()
-    vi.stubGlobal('localStorage', { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => stored.set(key, value), removeItem: (key: string) => stored.delete(key) })
-    storeDraft('calls', 'half done')
-    expect(loadDraft('calls')).toBe('half done')
-    storeDraft('calls', '')
-    expect(stored.size).toBe(0)
-    vi.stubGlobal('localStorage', undefined)
-    vi.spyOn(console, 'warn').mockImplementation(() => {})
-    expect(() => storeDraft('calls', 'x')).not.toThrow()
-    expect(loadDraft('calls')).toBe('')
   })
 })

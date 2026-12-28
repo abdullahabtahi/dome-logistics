@@ -51,8 +51,3 @@ export function chapterSave<S extends string>(name: string, screens: readonly [S
   const move = (save: ChapterSave<S>, screen: S | 'Done', helped = save.helped): ChapterSave<S> => ({ ...save, screen, helped, furthest: place(screen) > place(save.furthest) ? screen : save.furthest })
   return { fresh, read, load, store, move }
 }
-
-export const SCREENS = ['Match', 'Send', 'Fix', 'Name', 'Why', 'Swap', 'Alone'] as const
-export type Screen = (typeof SCREENS)[number] | 'Done'
-export type Save = ChapterSave<(typeof SCREENS)[number]>
-export const { fresh: NEW_SAVE, read: readSave, load: loadSave, store: storeSave, move: moveTo } = chapterSave('fourth-parcel', SCREENS, { Log: 'Why', Open: 'Swap' })

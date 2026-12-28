@@ -1,8 +1,8 @@
 # The Works: Stamped for nobody
 
-**Status:** in progress · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [Story](../../story.md)
+**Status:** implemented · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [Story](../../story.md)
 
-The ninth mission. It covers understand, simplify, automate (R1), kinds of robot (R2) and software robots (R3) from the [concept map](../../sc4x-concept-map.md), pages 313 to 315. It keeps the shape the user liked: short steps, all clicking, done by hand before anything is named. It has five steps instead of six, because there's no **Why** question.
+The ninth mission. It covers understand, simplify, automate (R1), kinds of robot (R2) and software robots (R3) from the [concept map](../../sc4x-concept-map.md), pages 313 to 315. It keeps the shape the author liked: short steps, all clicking, done by hand before anything is named. It has five steps instead of six, because there's no **Why** question.
 
 ## Rules
 1. The player does the whole process by hand first, and learns who each step is for by doing it.

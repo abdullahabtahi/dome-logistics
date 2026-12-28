@@ -140,10 +140,10 @@ test('with reduced motion on, the campus holds still', async ({ browser }) => {
 })
 
 test('if part of the game fails to load, there is a way on', async ({ page }) => {
-  await page.route('**/App-*.js', (route) => route.abort())
+  await page.route('**/Yard-*.js', (route) => route.abort())
   await page.goto('/?play')
   await expect(page.getByRole('heading', { name: 'Something broke' })).toBeVisible()
-  await page.unroute('**/App-*.js')
+  await page.unroute('**/Yard-*.js')
   await click(page, 'Try again')
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('Who carries order 101?')
 })

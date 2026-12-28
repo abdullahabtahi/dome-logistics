@@ -2,7 +2,13 @@
   "name": "dome-logistics",
   "private": true,
   "version": "0.1.0",
+  "description": "A free, unofficial browser game about supply chain technology.",
+  "license": "(MIT AND CC-BY-NC-SA-4.0)",
   "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

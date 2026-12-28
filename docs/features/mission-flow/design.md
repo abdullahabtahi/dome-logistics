@@ -1,6 +1,6 @@
 # Mission flow
 
-**Status:** in progress · **Updated:** 2026-12-28 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-28 · [GDD](../../GDD.md)
 
 The player zooms in from the campus to a building to a single lesson, then back out to see what changed. The campus gives a reason to care (Cloud Quest), the lesson teaches by touch (Brilliant), and the solo step proves it. Serves all five pillars.
 
@@ -15,7 +15,7 @@ The player zooms in from the campus to a building to a single lesson, then back 
 The player walks to a building or picks it from Places. See the [campus](../campus-character/design.md).
 
 ## The teaching sequence
-Every mission assumes **no experience at all**, and moves through the same six stages. The idea of starting from zero comes from [CS50](https://cs50.harvard.edu/x/), which is written for people "with or without prior programming experience" and teaches problem solving "both with and without code". The order of the stages comes from our [literature review](../../../educational-games-literature-review.md): support that fades, naming after doing, and spaced practice.
+Every mission assumes **no experience at all**, and moves through the same six stages. The idea of starting from zero comes from [CS50](https://cs50.harvard.edu/x/), which is written for people "with or without prior programming experience" and teaches problem solving "both with and without code". The order of the stages comes from our [literature review](../../literature-review.md): support that fades, naming after doing, and spaced practice.
 
 | Stage | What the player does |
 |---|---|
@@ -132,12 +132,12 @@ Every mission assumes **no experience at all**, and moves through the same six s
 
 ## Sources
 - [Brilliant's assessments page](https://brilliant.org/assessments/): skill checks, unit checks with interleaving, reviews that ask for reasons, and prerequisite mapping.
-- Seven Brilliant screenshots supplied by the user.
+- Seven Brilliant screenshots supplied by the author.
 - [UX review by David Liao](https://medium.com/@liaoermos/ux-review-of-brilliant%E4%B8%A8turning-abstract-knowledge-into-a-hands-on-learning-experience-2ea33842de37): only the introduction was readable.
-- [Literature review](../../../educational-games-literature-review.md) for fading support, spacing and varied practice.
+- [Literature review](../../literature-review.md) for fading support, spacing and varied practice.
 
 ## Touching the room
-Tried first in The Archive. The user said it felt better, so every mission has it.
+Tried first in The Archive. The author said it felt better, so every mission has it.
 
 | Mission | Click | Carry |
 |---|---|---|

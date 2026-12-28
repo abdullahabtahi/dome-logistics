@@ -1,4 +1,4 @@
-import { BY_HAND, CARRIER_ROWS } from '../game/byHand'
+import { BY_HAND, CARRIER_ROWS } from './byHand'
 import { Primary } from '../ui/Primary'
 import { Grid } from '../ui/tables'
 import { Task } from '../ui/Task'

@@ -1,8 +1,8 @@
 # Dispatch Tower: The truck that never came
 
-**Status:** in progress · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [Story](../../story.md)
+**Status:** implemented · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [Story](../../story.md)
 
-The sixth mission. It covers the messages between shippers and carriers (D4), and plan, execute, monitor, reconcile (D3) from the [concept map](../../sc4x-concept-map.md), pages 297, 300 and 301. It keeps the shape the user liked: six short steps, all clicking, done by hand before anything is named.
+The sixth mission. It covers the messages between shippers and carriers (D4), and plan, execute, monitor, reconcile (D3) from the [concept map](../../sc4x-concept-map.md), pages 297, 300 and 301. It keeps the shape the author liked: six short steps, all clicking, done by hand before anything is named.
 
 ## Rules
 1. The player reads three replies in plain words before learning that they have numbers.

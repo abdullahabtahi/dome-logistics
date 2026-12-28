@@ -1,8 +1,8 @@
 # Procurement Office: The one with the fireworks
 
-**Status:** in progress · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [Story](../../story.md)
+**Status:** implemented · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [Story](../../story.md)
 
-The seventh mission. It covers needs before sellers (P2), total cost (P3) and ways to switch (P4) from the [concept map](../../sc4x-concept-map.md), pages 306 to 308. It keeps the shape the user liked: six short steps, all clicking, done by hand before anything is named.
+The seventh mission. It covers needs before sellers (P2), total cost (P3) and ways to switch (P4) from the [concept map](../../sc4x-concept-map.md), pages 306 to 308. It keeps the shape the author liked: six short steps, all clicking, done by hand before anything is named.
 
 ## Rules
 1. The first choice is a bet, made from demos alone. No answer is marked wrong, and the player can then try the others.

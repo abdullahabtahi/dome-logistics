@@ -1,5 +1,5 @@
-import type { Pair } from '../game/judge'
-import { FOURTH_PARCEL } from '../game/puzzles'
+import type { Pair } from './judge'
+import { FOURTH_PARCEL } from './puzzles'
 import type { Linking } from '../campus/Place'
 import { Primary } from '../ui/Primary'
 import { Value } from '../ui/tables'

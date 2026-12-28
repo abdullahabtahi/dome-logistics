@@ -1,4 +1,4 @@
-import { JOINS, type Join } from '../game/puzzles'
+import { JOINS, type Join } from './puzzles'
 
 export type Gaps = { first: string | null; join: Join | null; second: string | null }
 export const EMPTY: Gaps = { first: null, join: null, second: null }

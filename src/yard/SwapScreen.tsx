@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { EVERY_TRUCK, rosterQuery } from '../game/puzzles'
+import { EVERY_TRUCK, rosterQuery } from './puzzles'
 import { Beside } from '../ui/Beside'
 import { Primary } from '../ui/Primary'
 import { List, Sources } from '../ui/tables'

@@ -1,6 +1,6 @@
 # Intake Hall: The wrong number
 
-**Status:** in progress · **Updated:** 2026-12-27 · [GDD](../../GDD.md) · [Story](../../story.md)
+**Status:** implemented · **Updated:** 2026-12-27 · [GDD](../../GDD.md) · [Story](../../story.md)
 
 The second full mission, and the first without SQL. The player sorts a messy sheet into cards, links them with keys, and learns why each fact should be written once. It covers I2 and I3 in the [concept map](../../sc4x-concept-map.md), from pages 273 and 274 of the course document.
 

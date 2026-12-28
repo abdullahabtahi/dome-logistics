@@ -1,6 +1,6 @@
-import { FOURTH_PARCEL, orderQuery } from '../game/puzzles'
+import { FOURTH_PARCEL, orderQuery } from './puzzles'
 import { Primary } from '../ui/Primary'
-import { Query } from '../ui/Query'
+import { Query } from './Query'
 import { List } from '../ui/tables'
 import { Task } from '../ui/Task'
 import type { ScreenProps } from './types'

@@ -1,6 +1,6 @@
 # Sorting Lab: The perfect score
 
-**Status:** in progress · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [Story](../../story.md)
+**Status:** implemented · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [Story](../../story.md)
 
 The fourth full mission. It covers overfitting (M2) and testing on unseen data (M3) from the [concept map](../../sc4x-concept-map.md), pages 288, 289 and 292 of the course document. Labels (M1) are named, but unsupervised learning isn't covered. Everything is clicking.
 
@@ -39,5 +39,5 @@ Clustering (M4), sensitivity and specificity (M5), and the names of algorithms.
 - A kept-back set of two is small. The game asks for two so the step stays short; real tests need many more.
 
 ## History
-- 2026-12-28: a fair test now needs both kinds, after the [outside review](../../reviews/antigravity-qa.md) got through with two fresh crates.
+- 2026-12-28: a fair test now needs both kinds, after the [outside review](../../history/outside-review.md) got through with two fresh crates.
 - 2026-12-28: designed and built.

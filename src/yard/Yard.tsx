@@ -1,31 +1,31 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { finishChapter, finishReview } from './campus/progress'
-import { CARRIERS, DOORS, ON_YOUR_OWN } from './game/briefs'
-import { assess, type Assessment, type Pair } from './game/judge'
-import { deliveredQuery, EVERY_TRUCK, FOURTH_PARCEL, orderQuery, type Puzzle } from './game/puzzles'
-import { link, PLAIN, REVIEWING } from './game/mode'
-import { storeDraft } from './game/draft'
-import { record } from './game/notes'
-import { loadSave, moveTo, SCREENS, storeSave, type Save, type Screen } from './game/save'
-import { answerTo, voice } from './game/script'
-import { YARD } from './campus/sites'
-import { lineupView, ordersView, matchView, TRUCK_CARRIER } from './game/yardView'
-import { play } from './game/sound'
-import { AloneScreen } from './screens/AloneScreen'
-import { DoneScreen } from './screens/DoneScreen'
-import { FixScreen } from './screens/FixScreen'
-import { WhyScreen } from './screens/WhyScreen'
-import { BY_HAND } from './game/byHand'
-import { MatchScreen } from './screens/MatchScreen'
-import { NameScreen } from './screens/NameScreen'
-import { SendScreen } from './screens/SendScreen'
-import { SwapScreen } from './screens/SwapScreen'
-import { runQuery } from './sql/client'
-import type { Cell } from './sql/engine'
-import { Goals } from './ui/Goals'
-import { Primary } from './ui/Primary'
-import { Mission } from './ui/Mission'
-import type { Line } from './ui/Speech'
+import { finishChapter, finishReview } from '../campus/progress'
+import { CARRIERS, DOORS, ON_YOUR_OWN } from './briefs'
+import { assess, type Assessment, type Pair } from './judge'
+import { deliveredQuery, EVERY_TRUCK, FOURTH_PARCEL, orderQuery, type Puzzle } from './puzzles'
+import { link, PLAIN, REVIEWING } from '../game/mode'
+import { storeDraft } from '../game/draft'
+import { record } from '../game/notes'
+import { loadSave, moveTo, SCREENS, storeSave, type Save, type Screen } from './save'
+import { answerTo, voice } from './script'
+import { YARD } from '../campus/sites'
+import { lineupView, ordersView, matchView, TRUCK_CARRIER } from './view'
+import { play } from '../game/sound'
+import { AloneScreen } from './AloneScreen'
+import { DoneScreen } from './DoneScreen'
+import { FixScreen } from './FixScreen'
+import { WhyScreen } from '../ui/WhyScreen'
+import { BY_HAND } from './byHand'
+import { MatchScreen } from './MatchScreen'
+import { NameScreen } from './NameScreen'
+import { SendScreen } from './SendScreen'
+import { SwapScreen } from './SwapScreen'
+import { runQuery } from '../sql/client'
+import type { Cell } from '../sql/engine'
+import { Goals } from '../ui/Goals'
+import { Primary } from '../ui/Primary'
+import { Mission } from '../ui/Mission'
+import type { Line } from '../ui/Speech'
 
 type Facts = { inner: Pair[]; left: Pair[]; before: number; after: number }
 
@@ -39,7 +39,7 @@ async function loadFacts(): Promise<Facts> {
   return { inner: await pairs('INNER JOIN'), left: await pairs('LEFT JOIN'), before: await board('INNER JOIN'), after: await board('LEFT JOIN') }
 }
 
-export function App() {
+export function Yard() {
   const [facts, setFacts] = useState<Facts | null>(null)
   const [failed, setFailed] = useState(false)
   const [save, setSave] = useState<Save>(loadSave)

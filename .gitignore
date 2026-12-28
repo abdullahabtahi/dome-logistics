@@ -8,5 +8,11 @@ coverage/
 test-results/
 playwright-report/
 .DS_Store
-.claude/settings.local.json
 playwright/.cache/
+.vscode/
+.idea/
+
+# AI tools: other people's skills, and private working notes
+.agents/
+.claude/
+.impeccable/

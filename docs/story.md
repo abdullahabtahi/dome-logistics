@@ -9,7 +9,7 @@ A big board under the old dome says **100% delivered**. Yet people keep turning 
 
 ## Why this story
 - **The clues are the data.** Players learn what happened by running queries, not by watching scenes. The story can't be solved without the course idea.
-- **It stays short.** In a large meta-analysis, games with no story or a thin one taught better than games with a medium, evolving plot. Other experiments found that story neither helped nor hurt. The evidence is in [finding 10 of the review](../educational-games-literature-review.md#10-keep-the-story-thin-and-useful).
+- **It stays short.** In a large meta-analysis, games with no story or a thin one taught better than games with a medium, evolving plot. Other experiments found that story neither helped nor hurt. The evidence is in [finding 10 of the review](literature-review.md#10-keep-the-story-thin-and-useful).
 - **Explaining is part of the job.** Adding an in-game worksheet to a story game improved explanations and transfer. Here, the player answers one question: what do we tell Halden?
 
 Whether this story makes *our* game more fun or more effective is untested. M1 will compare it with a plain version.

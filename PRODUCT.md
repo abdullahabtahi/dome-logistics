@@ -21,14 +21,14 @@ Dome Logistics is an unofficial learning game for MITx CTL.SC4x (Supply Chain Te
 Players work through supply chain technology problems on one connected campus, and the campus acts out their exact decision, right or wrong. When the topic is data, they work on a real database.
 
 ## Operating Context
-The user is taking the January 2027 SC4x run (6 January to 26 March). Missions follow the course, using the September 2026 key concepts document.
+The author is taking the January 2027 SC4x run (6 January to 26 March). Missions follow the course, using the September 2026 key concepts document.
 
 ## Capabilities and Constraints
 - Portfolio project: unofficial and non-commercial.
 - v1 covers SC4x only. Other courses appear as closed buildings.
-- Mission 1 supports laptops only.
+- Made for laptops. Small windows work, but phones aren't a target yet.
 - No accounts, AI tutor, streaks or leaderboards in v1.
-- Undecided: phone support after mission 1.
+- Undecided: full phone support.
 
 ## Brand Commitments
 - Name: Dome Logistics.
@@ -37,7 +37,7 @@ The user is taking the January 2027 SC4x run (6 January to 26 March). Missions f
 - Story: "The Honest Number". See [story](docs/story.md).
 
 ## Evidence on Hand
-- [Literature review](educational-games-literature-review.md)
+- [Literature review](docs/literature-review.md)
 - [SC4x concept map](docs/sc4x-concept-map.md), with known errors in the course document
 - No player tests, testimonials or learning results exist yet. Never imply that they do.
 

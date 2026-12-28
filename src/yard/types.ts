@@ -1,5 +1,5 @@
-import type { Assessment } from '../game/judge'
-import type { Puzzle } from '../game/puzzles'
+import type { Assessment } from './judge'
+import type { Puzzle } from './puzzles'
 import type { Linking } from '../campus/Place'
 import type { Line } from '../ui/Speech'
 

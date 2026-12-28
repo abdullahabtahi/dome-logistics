@@ -1,5 +1,5 @@
 import { chapterSave } from '../game/save'
-import type { Reason } from '../screens/WhyScreen'
+import type { Reason } from '../ui/WhyScreen'
 import type { Line } from '../ui/Speech'
 import { ALONE, DESKS, type Desk, START, type Way } from './puzzles'
 

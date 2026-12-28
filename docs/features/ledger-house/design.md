@@ -1,8 +1,8 @@
 # Ledger House: Three different numbers
 
-**Status:** in progress · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [Story](../../story.md)
+**Status:** implemented · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [Story](../../story.md)
 
-The fifth mission. It covers shared data instead of silos (E1), master and transaction data (E2), and how a mistake spreads (E3) from the [concept map](../../sc4x-concept-map.md), pages 295 and 296. It keeps the shape the user liked: six short steps, all clicking, done by hand before anything is named.
+The fifth mission. It covers shared data instead of silos (E1), master and transaction data (E2), and how a mistake spreads (E3) from the [concept map](../../sc4x-concept-map.md), pages 295 and 296. It keeps the shape the author liked: six short steps, all clicking, done by hand before anything is named.
 
 ## Rules
 1. Three desks each wrote down only what they did. Every number is honest, and every one is wrong.

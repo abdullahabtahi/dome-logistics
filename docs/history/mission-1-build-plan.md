@@ -2,7 +2,7 @@
 
 > **Since this plan:** the mission now happens in the real Query Yard on the 3D campus, not in an SVG scene (D-024). A by-hand first screen, **Match**, now comes before screen 1 (D-027). **Log** became **Why**, and **Open** was cut (D-030). The other screens, puzzles and answers are unchanged.
 
-**Updated:** 2026-12-27 · **Status:** all seven screens built, ready for the user to play · [Design](GDD.md) · [Mission flow](features/mission-flow/design.md) · [Story](story.md) · [Product](../PRODUCT.md)
+**Updated:** 2026-12-27 · **Status:** all seven screens built, ready for the author to play · [Design](../GDD.md) · [Mission flow](../features/mission-flow/design.md) · [Story](../story.md) · [Product](../../PRODUCT.md)
 
 ## Built so far (2026-12-27)
 All seven screens can be played from start to finish. Run it with `pnpm dev`, and test it with `pnpm test` and `pnpm e2e`.
@@ -19,7 +19,7 @@ All seven screens can be played from start to finish. Run it with `pnpm dev`, an
 ## What we're building
 One complete mission that teaches `LEFT JOIN`, playable on a laptop in 5–10 minutes. It must answer one question: **does watching your own query play out teach you why a row went missing?**
 
-**Done when** five classmates who are new to joins finish it, and at least four can explain why order 104 was missing. Ask them **before screen 3**, because that screen gives the answer. The steps are in the [playtest guide](playtest-guide.md).
+**Done when** five classmates who are new to joins finish it, and at least four can explain why order 104 was missing. Ask them **before screen 3**, because that screen gives the answer. The steps are in the [playtest guide](../playtest-guide.md).
 
 **Not in this build:** campus map, building path, walking character, other missions, phones, accounts, music, AI and analytics.
 
@@ -135,7 +135,7 @@ Each step ends with something you can check. Logic steps start with failing test
 
 ## Playtest
 - **Who:** five SC4x classmates who are new to joins.
-- **How:** follow the [playtest guide](playtest-guide.md). Watch without helping, and ask "Why was 104 missing?" before screen 3.
+- **How:** follow the [playtest guide](../playtest-guide.md). Watch without helping, and ask "Why was 104 missing?" before screen 3.
 - **Story or plain:** three play with the story and two without. This can show problems, but it can't prove which is better.
 - **A week later:** send the `?review` link.
 - **Privacy:** nothing is sent anywhere. Testers choose whether to paste you their notes.

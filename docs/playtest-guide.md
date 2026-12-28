@@ -1,8 +1,8 @@
 # Playtest guide: mission 1
 
-> This guide tests **Query Yard** on its own, and is still right for that. All nine missions now exist. For a test of the whole game, start people at `http://localhost:5173/` and ask the same three questions at the end. If time is short, prefer `?archive` and `?lab`, which the user enjoyed most so far.
+> This guide tests **Query Yard** on its own, and is still right for that. All nine missions now exist. For a test of the whole game, start people at `http://localhost:5173/` and ask the same three questions at the end. If time is short, prefer `?archive` and `?lab`, which are the gentlest.
 
-**Updated:** 2026-12-27 · [Plan](mission-1-build-plan.md) · [Design](GDD.md)
+**Updated:** 2026-12-27 · [Plan](history/mission-1-build-plan.md) · [Design](GDD.md)
 
 Five people, about 25 minutes each, then 5 minutes a week later. The question: **does watching your own query play out teach you why a row went missing?**
 

@@ -1,4 +1,4 @@
-import type { Join } from '../game/puzzles'
+import type { Join } from './puzzles'
 
 /** What each line does, for someone who has never seen a query. */
 const PLAINLY = ['Show these two columns', 'Start with the orders table', 'Match each order with a carrier', 'Where the two numbers are the same'] as const

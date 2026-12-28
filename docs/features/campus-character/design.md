@@ -1,8 +1,8 @@
 # Campus and character
 
-**Status:** in progress · **Updated:** 2026-12-28 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-28 · [GDD](../../GDD.md)
 
-The campus is the front door and the hub of the game. You walk it with the keys or by clicking, talk to the people who run it, and enter their buildings. What you do there changes the campus. It replaces the earlier tap-to-walk design, because the user asked for a character that moves freely and interacts.
+The campus is the front door and the hub of the game. You walk it with the keys or by clicking, talk to the people who run it, and enter their buildings. What you do there changes the campus. It replaces the earlier tap-to-walk design, because the author asked for a character that moves freely and interacts.
 
 ## How it fits together
 1. **Title:** the live campus, seen from above. About and credits are linked here and nowhere else in play.
@@ -66,7 +66,7 @@ Combat, random encounters, character customisation, currencies, and walking insi
 - Does walking add anything after the fifth visit? AWS Cloud Quest added teleporting, which is why Places exists.
 
 ## History
-- 2026-12-28: the queue, the flags and the return from a mission added, after the user chose to let the campus show their progress.
+- 2026-12-28: the queue, the flags and the return from a mission added, after the author chose to let the campus show their progress.
 - 2026-12-28: walk-in problems removed, because every building now has a mission. The ending was added.
-- 2026-12-27: rebuilt as a full 3D campus with free walking, after the user asked for the whole campus and a character who can interact.
+- 2026-12-27: rebuilt as a full 3D campus with free walking, after the author asked for the whole campus and a character who can interact.
 - 2026-12-27: tap-to-walk designed, inspired by [LennyRPG](https://www.lennysnewsletter.com/p/how-i-built-lennyrpg).

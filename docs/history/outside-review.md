@@ -1,5 +1,7 @@
 # Dome Logistics — QA, Game Design & Product Review
 
+> **A snapshot, kept for the record.** Another AI tool wrote this on 28 December 2026, when there were four missions. File paths and scores are from that day. Its three blockers and most other findings were fixed soon after, and all nine buildings now have a mission.
+
 **Reviewed:** 2026-12-28 · **Commit base:** Working tree (including uncommitted Sorting Lab & Archive changes) · **Environment:** macOS Apple Silicon, Chrome (Metal GPU), Node v22.23.5, Vite 8.4.6, `three@0.188.0`, `sql.js@1.17.0`
 
 ---

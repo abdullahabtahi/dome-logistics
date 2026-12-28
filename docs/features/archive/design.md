@@ -1,6 +1,6 @@
 # The Archive: One town, three names
 
-**Status:** in progress · **Updated:** 2026-12-27 · [GDD](../../GDD.md) · [Story](../../story.md)
+**Status:** implemented · **Updated:** 2026-12-27 · [GDD](../../GDD.md) · [Story](../../story.md)
 
 The third full mission. It covers cleaning data (A5) and what an index gives and costs (A1, A2) from the [concept map](../../sc4x-concept-map.md), pages 274, 283 and 284 of the course document. It is built to be easy: every step is clicking, and nothing needs typing.
 
@@ -39,5 +39,5 @@ Transaction and analysis databases (A3), NoSQL (A4), and writing `CREATE INDEX`.
 - Does "list" carry over to "index" a week later?
 
 ## History
-- 2026-12-28: the room made touchable, after the user chose that as the first way to improve the feel. It's a trial before the other missions.
-- 2026-12-27: designed and built, after the user asked for easier early missions.
+- 2026-12-28: the room made touchable, after the author chose that as the first way to improve the feel. It's a trial before the other missions.
+- 2026-12-27: designed and built, after the author asked for easier early missions.

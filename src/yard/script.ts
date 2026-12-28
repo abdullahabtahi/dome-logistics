@@ -1,6 +1,6 @@
 import type { Line } from '../ui/Speech'
 import type { Assessment, Verdict } from './judge'
-import { PLAIN } from './mode'
+import { PLAIN } from '../game/mode'
 import type { Puzzle } from './puzzles'
 import type { Screen } from './save'
 

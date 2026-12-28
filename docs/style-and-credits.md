@@ -66,7 +66,7 @@ Default: draw it in code. Use Magnific only where code is weak, and check the pr
 | SVG generation | 375 credits | Skip. Code gives better consistency |
 | Stock vectors | 40 credits, or 150 for premium | Skip for game art, for the reasons below |
 
-- **Budget:** 300 credits for M1 [ASSUMPTION]. Ask the user before going over it.
+- **Budget:** 300 credits for M1 [ASSUMPTION]. Don't go over it without a decision.
 - **Stock limits:** in games, stock must be a [secondary element](https://www.magnific.com/ai/docs/usage-rights-digital), not something players interact with directly. Original or edited source files must never be shared, so keep them out of a public repository.
 - **Generated content:** its terms weren't checked. Check them before shipping any generated sound or image.
 - **Records:** list every outside asset in the table at the bottom, with its source and licence.
@@ -77,7 +77,7 @@ The [SCM Key Concepts PDF](https://scx-static-assets.s3.amazonaws.com/SCx%20Key%
 
 - **Credit** it, link the licence and say what changed.
 - **No commercial use:** no ads, sales or paid access.
-- **Share alike:** mission text adapted from it carries the same licence. The code can have its own.
+- **Share alike:** mission text adapted from it carries the same licence. The code has its own: see the [content licence](../LICENSE-CONTENT.md).
 - **Never use** graded questions, exam material, videos or slides.
 
 ### Wording for the About page

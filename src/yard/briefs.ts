@@ -1,4 +1,4 @@
-import type { Brief } from '../screens/AloneScreen'
+import type { Brief } from './AloneScreen'
 import { EVERY_CARRIER, EVERY_DOOR, EVERY_DRIVER } from './puzzles'
 
 export const CARRIERS: Brief = {

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { record } from '../game/notes'
 import { play } from '../game/sound'
-import { Primary } from '../ui/Primary'
-import type { Line } from '../ui/Speech'
-import { Task } from '../ui/Task'
+import { Primary } from './Primary'
+import type { Line } from './Speech'
+import { Task } from './Task'
 
 export type Reason = { text: string; right: boolean; reply: string }
 type Props = { task: string; reasons: readonly Reason[]; who: Line['who']; onSay: (...lines: Line[]) => void; onNext: () => void }

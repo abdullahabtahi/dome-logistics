@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { insertWord } from '../game/editing'
+import { insertWord } from './editing'
 
 const WORDS = ['SELECT', 'FROM', 'INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'ON', ',', '=']
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Assessment } from '../game/judge'
+import type { Assessment } from '../yard/judge'
 import type { Linking } from '../campus/Place'
 import { runQuery } from '../sql/client'
 import type { Cell, Table } from '../sql/engine'
