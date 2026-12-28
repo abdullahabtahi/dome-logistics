@@ -8,6 +8,7 @@ export const MISSIONS = {
   procurement: { title: 'The one with the fireworks', notes: 'Procurement' },
   signal: { title: 'It says it’s here', notes: 'Signal' },
   works: { title: 'Stamped for nobody', notes: 'Works' },
+  sc0: { title: 'The four-day promise', notes: 'Beads' },
 } as const
 export type MissionPage = keyof typeof MISSIONS
 export const MISSION_PAGES = Object.keys(MISSIONS) as MissionPage[]

@@ -58,10 +58,11 @@ const wings: Build = (k, g) => {
 const sc0: Build = (k, g) => {
   k.block(0, -1.5, 26, 12, 10, '#E8E3D6', { roof: '#8FA3A8' })
   g.box(0, 1.2, 3.55, 24, 9.8, 0.2, '#6F9AA8')
-  const beads = ['#E0705A', '#F2B25C', '#4E9BB0', '#7FB08F', '#8D6FA8']
+  const beads = ['#E0705A', '#F2B25C', '#4E9BB0', '#7FB08F']
   for (let row = 0; row < 5; row++) {
     k.box(0, 2.3 + row * 1.9, 4.5, 24, 0.16, 0.16, '#5B6F76')
-    for (let i = 0; i < 9; i++) {
+    // The top row slides across when you finish a mission, so it's drawn with the other things that change.
+    for (let i = 0; row < beads.length && i < 9; i++) {
       const slid = i < 3 + ((row * 2) % 5) ? 0 : 5.2
       k.cylinder(-10.6 + i * 1.75 + slid, 1.75 + row * 1.9, 4.5, 0.78, 1.25, beads[row]!, { sides: 14 })
     }

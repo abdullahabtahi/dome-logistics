@@ -5,6 +5,8 @@ import { Kit } from './kit'
 import type { Thing, Wire } from './view'
 
 const DASH = 0.62
+/** How tall a bead is, and so how far apart they stack. */
+export const BEAD = 0.95
 
 export const BUILD: Record<Thing['kind'], (k: Kit, tint: string) => void> = {
   stand(k, tint) {
@@ -55,6 +57,16 @@ export const BUILD: Record<Thing['kind'], (k: Kit, tint: string) => void> = {
     k.box(0, 1, 0, 2.3, 0.18, 1.5, '#D6AF7C')
     k.box(0, 1.18, -0.2, 0.9, 0.6, 0.8, tint)
     k.box(0, 1.78, -0.2, 0.5, 0.24, 0.4, '#33505C')
+  },
+  rod(k, tint) {
+    k.cylinder(0, 0, 0, 0.95, 0.16, '#CDBFA3', { sides: 20 })
+    k.cylinder(0, 0.16, 0, 0.13, 4.7, tint, { sides: 10 })
+    k.cylinder(0, 4.86, 0, 0.26, 0.26, '#FBF6EA', { sides: 12 })
+  },
+  bead(k, tint) {
+    k.cylinder(0, 0.18, 0, 0.56, 0.2, tint, { top: 0.74, sides: 22 })
+    k.cylinder(0, 0.38, 0, 0.74, 0.46, tint, { sides: 22 })
+    k.cylinder(0, 0.84, 0, 0.74, 0.2, tint, { top: 0.56, sides: 22 })
   },
   /** Only a place to put things. */
   spot: () => {},
@@ -115,7 +127,7 @@ function cabinet(k: Kit, tint: string, out: number) {
 }
 
 /** How high each kind's label floats. */
-export const LABEL_AT: Record<Thing['kind'], number> = { stand: 2.35, parcel: 1.7, card: 2.75, booth: 4.1, house: 3.6, truck: 2.9, flatbed: 2.4, person: 2.8, door: 4.2, drawer: 2.5, drawerOpen: 2.7, crate: 1.75, sign: 2.6, gate: 0.9, chair: 2.3, station: 2.3, robot: 2.4, screen: 2.1, spot: 0.3, tray: 1.1, barge: 2.2, book: 1.9 }
+export const LABEL_AT: Record<Thing['kind'], number> = { stand: 2.35, parcel: 1.7, card: 2.75, booth: 4.1, house: 3.6, truck: 2.9, flatbed: 2.4, person: 2.8, door: 4.2, drawer: 2.5, drawerOpen: 2.7, crate: 1.75, sign: 2.6, gate: 0.9, chair: 2.3, station: 2.3, robot: 2.4, screen: 2.1, spot: 0.3, tray: 1.1, barge: 2.2, book: 1.9, rod: 5.3, bead: 1.35 }
 
 const DRIVERS: Record<string, Look> = {
   Ada: { coat: '#4E9BB0', legs: '#26424C', skin: '#7A4B32', hair: '#2B2422' },

@@ -11,7 +11,7 @@ export class Scoreboard {
   /** Called on every flap, so the sound keeps time with the picture. */
   onFlap = () => {}
 
-  constructor(paper: THREE.Material) {
+  constructor(paper: THREE.Material, private title = 'Delivered') {
     // Drawn at twice its working size, because the title page opens with the board filling the window.
     this.canvas.width = 2048
     this.canvas.height = 880
@@ -56,7 +56,7 @@ export class Scoreboard {
     pen.fillStyle = '#FFFFFF'
     pen.font = "700 76px 'Atkinson Hyperlegible Next Variable', sans-serif"
     pen.textAlign = 'left'
-    pen.fillText('Delivered', 42, 92)
+    pen.fillText(this.title, 42, 92)
     const flaps = [...String(this.shown).padStart(3, ' '), '%']
     pen.textAlign = 'center'
     flaps.forEach((flap, i) => {

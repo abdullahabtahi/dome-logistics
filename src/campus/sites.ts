@@ -13,7 +13,7 @@ export type Site = {
   furnish?: (k: Kit) => void
   /** What the camera has to keep in view. */
   bounds: { x: readonly [number, number]; z: readonly [number, number]; top: number }
-  board: { at: readonly [number, number, number]; scale: number }
+  board: { at: readonly [number, number, number]; scale: number; /** What its number counts, when it isn't deliveries. */ title?: string }
   people: readonly { look: Look; at: readonly [number, number]; facing: readonly [number, number] }[]
 }
 

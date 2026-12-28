@@ -6,7 +6,7 @@ import { CUSTOMERS, customer } from './customers'
 import { Dialogue } from './Dialogue'
 import { PLACES, placeById, REPORTS } from './layout'
 import { Ideas, Places } from './Panels'
-import { due, loadCampus, NEW_CAMPUS, openParcel, showing, updateCampus, type CampusSave } from './progress'
+import { due, isLesson, loadCampus, mended as mendedIn, NEW_CAMPUS, openParcel, showing, updateCampus, type CampusSave } from './progress'
 import { placeSigns } from './signs'
 import { talkTo, type Action } from './talk'
 import { Landing } from '../landing/Landing'
@@ -17,7 +17,7 @@ const nameOf = (id: Id) => CAST.find((one) => one.id === id)?.name ?? customer(i
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** What is waiting for you where a mission is open. */
-const MISSIONS: Partial<Record<Id, string>> = { ines: 'A parcel is missing from the list.', juno: 'The wrong people keep answering the phone.', mina: 'The board can only find half of one town’s orders.', teo: 'Somebody wants to switch on a machine that is never wrong.', imre: 'Three desks counted the same chairs, and got three numbers.', odell: 'Three trucks are booked, and the yard is empty.', sol: 'Somebody is about to buy software because of the fireworks.', rafi: 'A parcel has arrived, and it isn’t there.', nell: 'Somebody is building a robot to stamp forms.', halden: 'All nine reports are mended, and a parcel has come for you.' }
+const MISSIONS: Partial<Record<Id, string>> = { ines: 'A parcel is missing from the list.', juno: 'The wrong people keep answering the phone.', mina: 'The board can only find half of one town’s orders.', teo: 'Somebody wants to switch on a machine that is never wrong.', imre: 'Three desks counted the same chairs, and got three numbers.', odell: 'Three trucks are booked, and the yard is empty.', sol: 'Somebody is about to buy software because of the fireworks.', rafi: 'A parcel has arrived, and it isn’t there.', nell: 'Somebody is building a robot to stamp forms.', bea: 'A sign keeps making promises that nobody can keep.', halden: 'All nine reports are mended, and a parcel has come for you.' }
 const NEWS: Partial<Record<Id, readonly [string, string]>> = {
   hall: ['Inside was a badge that says “Systems analyst”.', 'That was the last order.'],
   yard: ['Query Yard’s report now counts every order.', 'One parcel had never left.'],
@@ -28,6 +28,7 @@ const NEWS: Partial<Record<Id, readonly [string, string]>> = {
   dispatch: ['Dispatch Tower’s report now counts answers, not offers.', 'Lena has her cups. Order 105 is marked as delivered too.'],
   procurement: ['The Procurement Office’s report now lists what we need.', 'Order 106 has a label at last, and Gus has it.'],
   signal: ['Signal Point’s report now says how good each reading is.', 'Marta wasn’t mistaken. Order 105 was at the town gate.'],
+  sc0: ['Bea’s sign now says six days, and nine in ten parcels keep it.', 'A row of beads has slid across the front of SC0x.'],
   works: ['The Works’ report now leaves out work that was for nobody.', 'Marta and Omar have their parcels.'],
 }
 
@@ -135,11 +136,13 @@ export function Campus() {
     // board change, and whoever has a parcel now leaves the queue.
     setView('overview')
     const ending = news === 'hall'
+    // Another course's building only changes itself, so the camera goes there, stays, and then you see it happen.
+    const lesson = isLesson(news)
     if (ending) world.current?.showCourt()
-    else world.current?.showBuilding(news, save.repaired)
-    const arrive = ending || calm ? 0 : 2400
+    else world.current?.showBuilding(news, (lesson ? before(save) : save).repaired)
+    const arrive = ending || lesson || calm ? 0 : 2400
     const steps = [
-      setTimeout(() => world.current?.showCourt(), arrive),
+      ...(lesson ? [] : [setTimeout(() => world.current?.showCourt(), arrive)]),
       setTimeout(
         () => {
           world.current?.setProgress(showing(save), false)
@@ -209,7 +212,7 @@ export function Campus() {
   const waiting = goal && (again ? 'A week has passed. Do you still remember?' : MISSIONS[goal.id])
   const playing = view !== 'title'
   // What you've mended shows at once. Only the board waits for its moment.
-  const repaired = save.repaired.length
+  const repaired = mendedIn(save)
   const { reports: mended } = showing(save)
 
   return (
@@ -244,7 +247,7 @@ export function Campus() {
         )}
       </div>
 
-      {!playing && <Landing returning={save.spot !== null || repaired > 0} world={world} stage={stage} ready={ready} calm={calm} joined={joined} onJoin={setJoined} onStart={walk} />}
+      {!playing && <Landing returning={save.spot !== null || save.repaired.length > 0} world={world} stage={stage} ready={ready} calm={calm} joined={joined} onJoin={setJoined} onStart={walk} />}
 
       {playing && (
         <>
@@ -283,7 +286,7 @@ export function Campus() {
                 <>
                   {news === 'hall' && <Badge />}
                 <p>
-                  <b>{NEWS[news]?.[0] ?? `${placeById(news).name}’s report is repaired.`}</b> {told && `${NEWS[news]?.[1] ?? ''}${news === 'works' && !stillWaiting(save) ? ' Nobody is left in the queue.' : ''} The board now says ${showing(save).delivered}%.`}
+                  <b>{NEWS[news]?.[0] ?? `${placeById(news).name}’s report is repaired.`}</b> {told && `${NEWS[news]?.[1] ?? ''}${news === 'works' && !stillWaiting(save) ? ' Nobody is left in the queue.' : ''}${isLesson(news) ? '' : ` The board now says ${showing(save).delivered}%.`}`}
                 </p>
                 </>
               ) : (

@@ -28,6 +28,12 @@ You try something, and the place acts out your answer. A wrong answer isn't mark
 | **Signal Point** | "It says it's here" | Visibility and traceability |
 | **The Works** | Forms stamped for nobody | Simplify first, then automate |
 
+One mission from another course, SC0x (Supply Chain Analytics), is open too:
+
+| Building | The problem | What you learn |
+|---|---|---|
+| **The Bead Room** | A promise that's right on average | Averages, spread and percentiles |
+
 Every mission starts by doing the job by hand. The idea gets its name afterwards, and then you solve a new problem alone. A week later, one more turns up.
 
 ## Run it
@@ -57,7 +63,7 @@ src/
   campus/    the 3D campus, its people, and the rooms missions happen in
   landing/   the title page and building previews
   yard/ intake/ archive/ lab/ ledger/
-  dispatch/ procurement/ signal/ works/     one folder for each mission
+  dispatch/ procurement/ signal/ works/ beads/     one folder for each mission
   game/      shared rules: saving, sound, playtest notes
   ui/        shared pieces of the interface
   pages/     About, starting over, and playtest notes
@@ -80,7 +86,7 @@ Inside most mission folders, `puzzles.ts` holds the rules, `script.ts` the words
 
 - No study has shown that this game teaches better than anything else. It hasn't been tested with beginners yet.
 - It's tested in Chrome only. Safari, Firefox and real phones are unchecked.
-- It covers 21 of the 41 ideas mapped from the course.
+- It covers 21 of the 41 ideas mapped from SC4x, and one of the five planned for SC0x.
 
 ## Licence
 

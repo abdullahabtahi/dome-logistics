@@ -5,7 +5,7 @@ import { inside, placeById, PLACES, REPORTS, START } from './layout'
 import { treeSpots } from './ground'
 import { untangle } from './signs'
 import { TOWARDS_CAMERA } from './stage'
-import { CHAPTERS, due, finishChapter, finishReview, isOpen, loadCampus, NEW_CAMPUS, readCampus, showing, updateCampus } from './progress'
+import { CHAPTERS, due, finishChapter, finishReview, ideasIn, isOpen, LESSONS, loadCampus, mended, NEW_CAMPUS, readCampus, showing, updateCampus } from './progress'
 import { ASK_IDS, askBy } from '../dispatch/puzzles'
 import { shareBy, WAY_IDS } from '../ledger/puzzles'
 import { beginBy, START_IDS } from '../procurement/puzzles'
@@ -211,5 +211,34 @@ describe('the queue at Dome Hall', () => {
     ;[[], ...steps].flatMap((done) => Object.values(standing(arrivedBy(done)))).forEach((spot) => {
       for (let far = 0.5; far < 12; far += 0.5) expect(trees.some((tree) => 1.2 + y * far < 4 * tree.size && Math.hypot(tree.spot[0] - spot[0] - x * far, tree.spot[1] - spot[1] - z * far) < 1)).toBe(false)
     })
+  })
+})
+
+describe('the other courses', () => {
+  const nine = { ...NEW_CAMPUS, repaired: CHAPTERS.map(({ place }) => place) }
+  it('never touch the nine reports, the board, the queue or the ending', () => {
+    for (const save of [NEW_CAMPUS, nine]) {
+      const also = { ...save, repaired: [...save.repaired, ...LESSONS.map(({ place }) => place)] }
+      expect(mended(also)).toBe(mended(save))
+      const [with_, without] = [showing(also), showing(save)]
+      expect({ ...with_, repaired: null }).toEqual({ ...without, repaired: null })
+      expect(talkTo('halden', also)).toEqual(talkTo('halden', save))
+    }
+    expect(LESSONS.some(({ place }) => REPORTS.includes(place))).toBe(false)
+  })
+  it('are open from the first day, and remembered', () => {
+    LESSONS.forEach(({ place }) => expect(isOpen(place, NEW_CAMPUS)).toBe(true))
+    expect(talkTo('bea', NEW_CAMPUS).actions?.map(({ does }) => does)).toEqual(['?sc0'])
+    finishChapter('sc0')
+    expect(loadCampus()).toMatchObject({ repaired: ['sc0'], news: 'sc0' })
+    expect(ideasIn(loadCampus()).map(({ topic }) => topic)).toEqual(['Averages and spread'])
+    expect(talkTo('bea', loadCampus()).actions?.map(({ does }) => does)).toEqual(['?sc0&review', '?sc0'])
+  })
+  it('come back after a week, like everything else', () => {
+    const save = { ...NEW_CAMPUS, repaired: ['sc0' as const], finished: { sc0: 0 } }
+    const week = 7 * 24 * 60 * 60 * 1000
+    expect(due(save, week - 1)).toEqual([])
+    expect(due(save, week).map(({ who }) => who)).toEqual(['bea'])
+    expect(due({ ...save, reviewed: ['sc0'] }, week)).toEqual([])
   })
 })

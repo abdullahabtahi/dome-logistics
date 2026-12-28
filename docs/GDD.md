@@ -57,7 +57,7 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | Procurement Office | implemented | v1 | Buy software by needs and total cost, and start small | [design](features/procurement-office/design.md) |
 | Signal Point | implemented | v1 | Find a parcel that "has arrived", judge readings, and trace bad milk both ways | [design](features/signal-point/design.md) |
 | The Works | implemented | v1 | Cut a pointless process, then choose what robots should do | [design](features/the-works/design.md) |
-| Bead Room | designed | v2 | SC0x's first mission. Stack last week's parcels, and find a promise the sign can keep | [design](features/bead-room/design.md) |
+| Bead Room | implemented | v2 | SC0x's first mission. Stack last week's parcels, and find a promise the sign can keep | [design](features/bead-room/design.md) |
 | Ending | implemented | v1 | Order 104 arrives, and the board says 100% honestly | [story](story.md) |
 | Sound | implemented | v1 | Small sounds made in the browser, with a mute button | — |
 | Course stubs | implemented | v1 | Four closed course buildings with notice boards | [design](features/campus-character/design.md) |
@@ -143,7 +143,7 @@ Accounts, leaderboards, multiplayer, AI characters, certificates, and any graded
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
-**0.29 (2026-12-28):** SC0x mapped, and its first mission designed; D-053 and D-054 logged.
+**0.29 (2026-12-28):** SC0x mapped, and its first mission designed and built; D-053 and D-054 logged.
 **0.28 (2026-12-28):** online at [dome-logistics.pages.dev](https://dome-logistics.pages.dev), with the author's name and links at the foot of the title page.
 **0.27 (2026-12-28):** a third outside review checked in the game. On phones, the campus controls and Query Yard's desk now fit; the keyboard shows on the title page's word; Places follows the story; Reset asks before it clears a query.
 **0.26 (2026-12-28):** later missions can be played first, and there is a way to start over; a second outside review checked and its real findings fixed; D-052 logged.

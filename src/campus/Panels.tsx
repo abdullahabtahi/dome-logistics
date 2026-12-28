@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { CAST } from './cast'
 import { CUSTOMERS } from './customers'
 import { placeById, PLACES, REPORTS, type Place } from './layout'
-import { CHAPTERS, due, isOpen, type CampusSave } from './progress'
+import { CHAPTERS, due, ideasIn, isLesson, isOpen, mended, type CampusSave } from './progress'
 import type { Target } from './world'
 
 function Panel({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -21,9 +21,10 @@ function Panel({ title, onClose, children }: { title: string; onClose: () => voi
   )
 }
 
-const targetOf = ({ id, kind }: Place): Target['id'] => (kind === 'course' ? id : CAST.find(({ place }) => place === id)!.id)
+const targetOf = ({ id, kind }: Place): Target['id'] => (kind === 'course' && !isLesson(id) ? id : CAST.find(({ place }) => place === id)!.id)
 
 function status({ id, kind }: Place, save: CampusSave) {
+  if (isLesson(id)) return save.repaired.includes(id) ? 'First row done' : 'Mission ready'
   if (kind === 'course') return 'Opens later'
   if (id === 'hall') return 'Open'
   if (save.repaired.includes(id)) return 'Report repaired'
@@ -39,7 +40,7 @@ export function Places({ save, onGo, onClose }: { save: CampusSave; onGo: (id: T
   ] as const
   return (
     <Panel title="Places" onClose={onClose}>
-      <p className="note">{`You’ve helped ${save.repaired.length} of ${REPORTS.length} people in the SC4x quarter.`}</p>
+      <p className="note">{`You’ve helped ${mended(save)} of ${REPORTS.length} people in the SC4x quarter.`}</p>
       {queue.length > 0 && (
         <div>
           <h3>Waiting at Dome Hall</h3>
@@ -76,18 +77,18 @@ export function Places({ save, onGo, onClose }: { save: CampusSave; onGo: (id: T
 
 /** For revising: what you've worked out, and where each idea is in the course notes. */
 export function Ideas({ save, onClose }: { save: CampusSave; onClose: () => void }) {
-  const chapters = CHAPTERS.filter(({ place }) => save.repaired.includes(place))
+  const chapters = ideasIn(save)
   const dueNow = new Set(due(save).map(({ place }) => place))
   return (
     <Panel title="Ideas to revise" onClose={onClose}>
-      <p className="note">{!chapters.length ? 'Help someone on campus, and the idea behind it is kept here for you to revise.' : 'What you’ve worked out so far. The pages are in the SC4x Key Concepts notes.'}</p>
+      <p className="note">{!chapters.length ? 'Help someone on campus, and the idea behind it is kept here for you to revise.' : 'What you’ve worked out so far. The pages are in the course’s Key Concepts notes.'}</p>
       <dl className="ideas">
         {chapters.map((one) => (
           <div key={one.topic}>
             <dt>{one.topic}</dt>
             <dd>{one.idea}</dd>
             <dd className="source">
-              {one.source.includes('and') ? 'Pages' : 'Page'} {one.source}
+              {/and|to/.test(one.source) ? 'Pages' : 'Page'} {one.source}
               <a href={one.review}>{dueNow.has(one.place) ? 'It’s been a week. Try a new problem' : 'Try a new problem'}</a>
             </dd>
           </div>

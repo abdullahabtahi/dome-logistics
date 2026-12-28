@@ -8,7 +8,7 @@ import { buildScenery } from './scenery'
 import { Scoreboard } from './scoreboard'
 import type { Site } from './sites'
 import { makeLight, makePaper, makeRenderer, Pace, SUN, TOWARDS_CAMERA } from './stage'
-import { BUILD, LABEL_AT, lookFor, wireMesh } from './things'
+import { BEAD, BUILD, LABEL_AT, lookFor, wireMesh } from './things'
 import { Traffic } from './traffic'
 import type { PlaceView, Thing } from './view'
 
@@ -33,7 +33,7 @@ export class MissionWorld {
   private pace: Pace
   private paper = makePaper()
   private ghost = Object.assign(makePaper(), { transparent: true, opacity: 0.35 })
-  private board = new Scoreboard(this.paper)
+  private board: Scoreboard
   private root = new THREE.Group()
   private lid = new THREE.Group()
   private people: Figure[]
@@ -53,6 +53,7 @@ export class MissionWorld {
 
   /** `frame` is the part of the window the place has to fit into. The campus fills the rest. */
   constructor(private canvas: HTMLCanvasElement, private frame: HTMLElement, private site: Site, delivered: number, private calm: boolean, private onLabels: (labels: Labels) => void) {
+    this.board = new Scoreboard(this.paper, site.board.title)
     this.renderer = makeRenderer(canvas)
     this.pace = new Pace(this.renderer, this.scene, () => this.placeLabels())
     this.arrived = calm ? 1 : 0
@@ -187,9 +188,9 @@ export class MissionWorld {
     return this.root.worldToLocal(spot)
   }
 
-  private labelAt(at: THREE.Vector3, { kind }: Thing) {
+  private labelAt(at: THREE.Vector3, { kind, front = 0 }: Thing) {
     const { clientWidth: width, clientHeight: height } = this.canvas.parentElement!
-    const spot = at.clone().setY(at.y + LABEL_AT[kind]).applyMatrix4(this.root.matrixWorld).project(this.camera)
+    const spot = new THREE.Vector3(at.x, at.y + LABEL_AT[kind], at.z + front).applyMatrix4(this.root.matrixWorld).project(this.camera)
     return { x: Math.round(((spot.x + 1) / 2) * width), y: Math.round(((1 - spot.y) / 2) * height) }
   }
 
@@ -262,7 +263,7 @@ export class MissionWorld {
   private targetOf({ thing }: Standing) {
     const ride = thing.on ? this.standing.get(thing.on) : undefined
     if (ride) return ride.group.position.clone().add(new THREE.Vector3(0, BED.y, BED.z + (thing.seat ?? 0) * SEAT))
-    return new THREE.Vector3(thing.at[0], 0, thing.at[1])
+    return new THREE.Vector3(thing.at[0], (thing.level ?? 0) * BEAD, thing.at[1])
   }
 
   private tick = () => {
@@ -335,7 +336,7 @@ export class MissionWorld {
     const labels = new Map<string, { x: number; y: number }>()
     this.standing.forEach((one, id) => {
       const ride = one.thing.on ? this.standing.get(one.thing.on) : undefined
-      labels.set(id, this.labelAt(ride ? new THREE.Vector3(ride.thing.at[0], BED.y, ride.thing.at[1] + BED.z + (one.thing.seat ?? 0) * SEAT) : new THREE.Vector3(one.thing.at[0], 0, one.thing.at[1]), one.thing))
+      labels.set(id, this.labelAt(ride ? new THREE.Vector3(ride.thing.at[0], BED.y, ride.thing.at[1] + BED.z + (one.thing.seat ?? 0) * SEAT) : this.targetOf(one), one.thing))
     })
     this.onLabels(labels)
   }

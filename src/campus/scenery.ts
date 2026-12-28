@@ -18,8 +18,8 @@ export function buildScenery(scene: THREE.Scene, paper: THREE.Material, { withou
 }
 
 function signs(k: Kit) {
-  // Notice boards outside the four courses that open later.
-  ;[[-62.6, -34.8], [-62.6, -0.3], [-6.6, -33.8], [-63.6, 27.7]].forEach(([x, z]) => {
+  // Notice boards outside the three courses that open later.
+  ;[[-62.6, -0.3], [-6.6, -33.8], [-63.6, 27.7]].forEach(([x, z]) => {
     ;[-0.8, 0.8].forEach((leg) => k.box(x! + leg, 0, z!, 0.14, 2.2, 0.14, '#8F7146'))
     k.box(x!, 1, z!, 2, 1.3, 0.12, '#20596B')
     k.box(x!, 1.12, z! + 0.08, 1.7, 1.05, 0.04, '#FCFDFD')

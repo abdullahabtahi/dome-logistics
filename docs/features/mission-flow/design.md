@@ -37,6 +37,7 @@ Every mission assumes **no experience at all**, and moves through the same six s
 | **Procurement Office** | Buy by the demo, and regret it | Needs, Start | Choose one, and how to begin | Tracking the vans |
 | **Signal Point** | Find order 105 from its scans | Judge, Trace | Ring everyone it reached | Faulty plugs |
 | **The Works** | Send one parcel, step by step | Cut, Robots | Stop it, a robot, or a person | The town gate |
+| **Bead Room** (SC0x) | Work out how long four parcels took | Sign, Trucks | Write a sign for the queue | How far a van can go |
 
 **Why** usually follows the name. It asks one question: could you explain this to somebody else?
 
@@ -150,6 +151,7 @@ Tried first in The Archive. The author said it felt better, so every mission has
 | Procurement Office | **Demo, Alone** | |
 | Signal Point | **Look, Trace, Alone** | |
 | The Works | **Do, Cut, Robots, Alone** | |
+| Bead Room | **Trucks** | **Stack:** a bead to its rod. **Sign, Alone:** the sign |
 
 - **Click** to choose something. **Carry** only when the idea is about where something belongs. Steps that gain nothing from it stay on the desk.
 - A thing that can be used grows a little under the pointer. Until the first touch, usable things stir gently, unless reduced motion is on.

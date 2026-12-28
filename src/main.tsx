@@ -21,6 +21,7 @@ const PAGES: Record<MissionPage, ComponentType> = {
   procurement: lazy(() => import('./procurement/Procurement').then(({ Procurement }) => ({ default: Procurement }))),
   signal: lazy(() => import('./signal/Signal').then(({ Signal }) => ({ default: Signal }))),
   works: lazy(() => import('./works/Works').then(({ Works }) => ({ default: Works }))),
+  sc0: lazy(() => import('./beads/Beads').then(({ Beads }) => ({ default: Beads }))),
 }
 
 function Page() {

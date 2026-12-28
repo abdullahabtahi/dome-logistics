@@ -18,6 +18,8 @@ export class Changes {
   private flags = new Map<PlaceId, { cloth: THREE.Mesh; up: number; goal: number }>()
   private parcel: THREE.Mesh
   private robot: THREE.Mesh
+  /** The top row of the abacus on SC0x. */
+  private row: { beads: THREE.Mesh; over: number; goal: number }
   private at = 0
   private leg = 0
 
@@ -47,7 +49,11 @@ export class Changes {
     this.robot = robot.mesh(paper)
     this.robot.position.set(ROUND[0]![0], 0, ROUND[0]![1])
     this.robot.visible = false
-    this.group.add(this.parcel, this.robot)
+    const { area } = placeById('sc0')
+    const top = new Kit()
+    for (let i = 0; i < 9; i++) top.cylinder(area.x - 10.6 + i * 1.75, 9.35, area.z + 4.5, 0.78, 1.25, '#8D6FA8', { sides: 14 })
+    this.row = { beads: top.mesh(paper), over: 0, goal: 0 }
+    this.group.add(this.parcel, this.robot, this.row.beads)
   }
 
   set(repaired: readonly PlaceId[], jump: boolean) {
@@ -58,6 +64,8 @@ export class Changes {
     // Parcel 104 stays by the dock until somebody notices it.
     this.parcel.visible = !repaired.includes('yard')
     this.robot.visible = repaired.includes('works')
+    this.row.goal = Number(repaired.includes('sc0'))
+    if (jump) this.row.over = this.row.goal
   }
 
   update(dt: number, time: number, calm: boolean) {
@@ -67,6 +75,8 @@ export class Changes {
       flag.cloth.position.y = 2.2 + (TOP - 2.2) * flag.up
       flag.cloth.rotation.y = calm ? 0 : Math.sin(time * 1.7 + flag.cloth.position.x) * 0.22
     })
+    this.row.over = calm ? this.row.goal : THREE.MathUtils.damp(this.row.over, this.row.goal, 1.6, dt)
+    this.row.beads.position.x = (1 - this.row.over) * 6
     if (!this.robot.visible || calm) return
     const [from, to] = [ROUND[this.leg]!, ROUND[(this.leg + 1) % ROUND.length]!]
     const length = Math.hypot(to[0] - from[0], to[1] - from[1])

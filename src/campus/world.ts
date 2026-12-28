@@ -7,6 +7,7 @@ import { Figure } from './figures'
 import { parcel } from './ground'
 import { Kit } from './kit'
 import { PLACES, type PlaceId, REPORTS, type Spot, START } from './layout'
+import { isLesson } from './progress'
 import { Reports, type ReportState } from './reports'
 import { buildScenery } from './scenery'
 import { Scoreboard } from './scoreboard'
@@ -35,7 +36,7 @@ const AWAY = 220
 
 const TARGETS: readonly Target[] = [
   ...CAST.map(({ id, spot }) => ({ id, spot, height: 3.3 })),
-  ...PLACES.filter(({ kind }) => kind === 'course').map(({ id, door }) => ({ id, spot: door, height: 2.6 })),
+  ...PLACES.filter(({ id, kind }) => kind === 'course' && !isLesson(id)).map(({ id, door }) => ({ id, spot: door, height: 2.6 })),
 ]
 
 /** Where you stop to talk: in front of most people, and to the side of someone in a queue. */

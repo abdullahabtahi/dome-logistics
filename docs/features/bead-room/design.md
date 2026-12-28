@@ -1,6 +1,6 @@
 # The Bead Room: The four-day promise
 
-**Status:** designed · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [SC0x map](../../sc0x-concept-map.md) · [Mission flow](../mission-flow/design.md)
+**Status:** implemented · **Updated:** 2026-12-28 · [GDD](../../GDD.md) · [SC0x map](../../sc0x-concept-map.md) · [Mission flow](../mission-flow/design.md)
 
 The first mission outside SC4x. Bea's sign promises parcels in four days, because four is the average. Four people in ten wait longer. The player stacks last week's parcels on a giant abacus, sees the shape of a week, and moves the sign to somewhere it can be trusted. Serves pillars 1, 2 and 3.
 
@@ -30,6 +30,7 @@ The average is explained as a **fair share**: forty days, shared equally between
 | From | Idea | Here | Left behind |
 |---|---|---|---|
 | **Brilliant** | Touch the thing before you meet its name | The chart is something you stack. "Percentile" arrives after you've found one | Its look and its lessons |
+| **Brilliant's [assessments](https://brilliant.org/assessments/)** | A miss may come from an earlier idea. Find which one | In **Alone**, each wrong sign has its own reply, and the notes record which mistake it was | An adaptive map of skills. It needs far more missions than we have |
 | **Duolingo** | [Mistakes come back](https://blog.duolingo.com/ways-to-practice-in-duolingo) | The trap from **Sign** is set again in **Alone**, and once more a week later, in new clothes | Streaks, hearts and leagues (D-007) |
 | **AWS Cloud Quest** | A person's problem, then a visible upgrade | Bea at the door, then a row of beads slides across the building | Long text before you act |
 | **Pokémon** | Each gym has a leader with one speciality, and leaves you something to show for it | One building, one host, one idea, one row out of five | Grinding, and luck deciding who wins |
@@ -101,5 +102,12 @@ Standard deviation, the normal curve, medians by name, and a second SC0x mission
 - [ASSUMPTION] Ten is few enough to count, and enough to have a shape.
 - Does the van question feel like the same idea, or a trick?
 
+## Code
+`src/beads/`: `puzzles.ts` holds the rules, `script.ts` the words, `view.ts` the room, `screens.tsx` the desk. Its address is `?sc0`. Missions outside SC4x are listed in `LESSONS`, in `src/campus/progress.ts`.
+
+## Checked
+Tests try every sign for all three sets of numbers, and each has one right answer that isn't the average. They also check that finishing this mission leaves the nine reports, the board, the queue and Halden's lines exactly as they were.
+
 ## History
+- 2026-12-28: built. The sign's name moved to its near post, because it covered the beads. The row of beads waits for the camera.
 - 2026-12-28: designed.

@@ -2,7 +2,7 @@ import { customer, saying } from './customers'
 import { CAST, type PersonId, type Resident } from './cast'
 import { placeById, type PlaceId } from './layout'
 import { MISSIONS, type MissionPage } from '../game/missions'
-import { CHAPTERS, due, isOpen, type CampusSave } from './progress'
+import { CHAPTERS, due, isOpen, mended as mendedIn, type CampusSave } from './progress'
 import type { Target } from './world'
 
 /** An address to go to, or the overview of the reports. */
@@ -15,12 +15,12 @@ export type Talk = {
   actions?: readonly { label: string; does: Action; /** Possible, but not what they'd suggest. */ quiet?: boolean }[]
 }
 
-const OPENS_LATER = 'This course opens later. SC4x is open now, in the quarter to the east.'
+const OPENS_LATER = 'This course opens later. SC4x is open now, in the quarter to the east. Bea is waiting outside SC0x, too.'
 
 const COUNTED = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'] as const
 
 /** The people who run a mission: what's wrong, how they ask you in, who to see first, and how they feel afterwards. */
-const HOSTS: Partial<Record<PersonId, { page: MissionPage; place: string; lines: readonly string[]; open?: string; first: string; after: readonly string[] }>> = {
+const HOSTS: Partial<Record<PersonId, { page: MissionPage; place: string; lines: readonly string[]; open?: string; /** Who to see before them, if the story needs it. */ first?: string; after: readonly string[] }>> = {
   juno: {
     page: 'intake', place: 'Intake Hall',
     lines: ['I rang the number on file. Wrong person. Again.'],
@@ -76,6 +76,12 @@ const HOSTS: Partial<Record<PersonId, { page: MissionPage; place: string; lines:
     first: 'See Rafi at Signal Point first. Then come and see my robot.',
     after: ['The best robot I ever built was the one we didn’t need.'],
   },
+  bea: {
+    page: 'sc0', place: 'the Bead Room',
+    lines: ['The average is four days, so my sign promises four days. Why are people cross?'],
+    open: 'Come in and help me look.',
+    after: ['The sign says six days now, and people believe it.', 'It looked better before. It works better now.'],
+  },
 }
 
 /** What you hear depends on what you've already changed. */
@@ -105,14 +111,14 @@ export function talkTo(id: Target['id'], save: CampusSave): Talk {
     const { page, place, lines, open, first, after } = host
     const name = MISSIONS[page].title
     if (save.repaired.includes(page)) return { ...base, lines: after, actions: [{ label: 'Try one new problem', does: `?${page}&review` }, { label: `Play ${name[0]!.toLowerCase()}${name.slice(1)} again`, does: `?${page}` }] }
-    return isOpen(page, save) ? { ...base, lines: [...lines, ...(open ? [open] : [])], actions: [{ label: `Go into ${place}`, does: `?${page}` }] } : { ...base, lines: [...lines, first], actions: [{ label: 'Go in anyway', does: `?${page}`, quiet: true }] }
+    return isOpen(page, save) ? { ...base, lines: [...lines, ...(open ? [open] : [])], actions: [{ label: `Go into ${place}`, does: `?${page}` }] } : { ...base, lines: [...lines, ...(first ? [first] : [])], actions: [{ label: 'Go in anyway', does: `?${page}`, quiet: true }] }
   }
   if (id === 'halden') {
     if (save.opened) return { ...base, lines: ['One hundred per cent. And this time I went round and checked.', 'New orders come in tomorrow. I hope it goes down, so we know it’s working.'], actions: [{ label: 'Show me the nine reports', does: 'reports' }] }
     if (CHAPTERS.every(({ place }) => save.repaired.includes(place))) return { ...base, lines: ['Eighty-eight per cent, and every one of them is really there.', 'The last order came this morning. It’s number 104, and it has your name on it.'], actions: [{ label: 'Open your parcel', does: 'parcel' }] }
     // Follows the board, so the two always agree, even if someone opened a mission by its address.
     const mended = CHAPTERS.findLastIndex(({ place }) => save.repaired.includes(place)) + 1
-    const count = save.repaired.length
+    const count = mendedIn(save)
     const [number, feeling] = [
       ['100% delivered! Nine reports feed that board, one from every building in the quarter.', 'Although people do keep asking me where their parcels are.'],
       ['The board went down to 75%, and people keep thanking me for it.', 'I used to like that number.'],
