@@ -15,6 +15,8 @@ export type Thing = {
   pile?: string
   /** How far its landing area stretches each way, if it is bigger than the thing itself. */
   reach?: readonly [x: number, z: number]
+  /** What something carried is called while it's held over this. */
+  called?: string
   /** Can only slide sideways when it's carried. */
   slides?: boolean
   /** The choice you've made so far. */

@@ -41,10 +41,10 @@ The Pokémon row is our own reading of the games, not research.
 1. A bead is one parcel. Its rod is how many days it took.
 2. Four beads start loose. Each shows the day it was sent and the day it came. One is asked for at a time, on the desk and in the room.
 3. A bead on the wrong rod goes back. Nothing is lost.
-4. The sign starts on the average. It can be tried there, and that is a real answer with a real result.
+4. The sign starts on the average. It can be tried there, and that is a real answer with a real result. It can stop at every rod, so nothing hints at which ones matter.
 5. A sign is right when nine in ten keep it **and** no closer sign would do as well.
 6. Nothing says which beads are late until the sign has been tried.
-7. The room's board shows the share of promises kept, never deliveries.
+7. The room's board shows the share of promises kept, never deliveries. It stays blank until something has been tried, and then keeps the last result.
 8. **Trucks** is a choice of two, so **Why** follows it to catch a guess.
 9. Hints as in every mission: gentlest first, then "Show me". A week later they wait for two misses.
 
@@ -70,6 +70,7 @@ The Pokémon row is our own reading of the games, not research.
 Inside the abacus: tall rods in a row, a number at the foot of each, and beads that drop onto them. The sign is a gate that slides along the rods. In **Trucks**, there are two rows with one line across both.
 
 - **Feedback stays small:** a click as a bead lands, orange with a changed label for late ones, one chime at the end. No shaking, no confetti. With reduced motion, beads are simply where they belong.
+- **Pointing at a rod means that rod**, anywhere along it, and its number lights up. The sign goes to the nearest stop, and its name changes on the way.
 - **Every move is on the desk too**, for keyboards, small screens and browsers without 3D.
 - **Colour is never alone:** late beads are also past the sign, and the count is written down.
 
@@ -97,7 +98,7 @@ Bea's problem → the mission → a row slides across the abacus → a week late
 Standard deviation, the normal curve, medians by name, and a second SC0x mission.
 
 ## Open questions
-- Is working out Monday to Thursday a warm-up, or a stumble?
+- Is working out Monday to Thursday a warm-up, or a stumble? If people sigh at the third parcel, cut it.
 - Do players read a row of beads as a chart without being told?
 - [ASSUMPTION] Ten is few enough to count, and enough to have a shape.
 - Does the van question feel like the same idea, or a trick?
@@ -109,6 +110,7 @@ Standard deviation, the normal curve, medians by name, and a second SC0x mission
 Tests try every sign for all three sets of numbers, and each has one right answer that isn't the average. They also check that finishing this mission leaves the nine reports, the board, the queue and Halden's lines exactly as they were.
 
 ## History
+- 2026-12-28: changed after an outside product and game review, with its bugs reproduced first. A bead dropped halfway up a rod used to land on the next one, and the game called it a wrong answer. The board no longer shows the average's score before it has been tried. The other four rows on the building now wait together on the right.
 - 2026-12-28: changed after a code review and a beginner's review. New waiting times, because the solo step could be solved by pressing the next button along. **Why** no longer rules out its own wrong answers. The game says why the target is nine in ten.
 - 2026-12-28: built. The sign's name moved to its near post, because it covered the beads. The row of beads waits for the camera.
 - 2026-12-28: designed.

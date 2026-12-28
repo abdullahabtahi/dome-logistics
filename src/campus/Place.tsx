@@ -16,7 +16,7 @@ const small = matchMedia('(max-width: 899px)')
 export type Linking = { linked: Cell; onLink: (value: Cell) => void }
 /** What happens when you use something in the room. The desk always offers the same moves as buttons. */
 export type Hands = { onTouch?: (id: string) => void; onDrop?: (id: string, onto: string) => void }
-type Props = Linking & Hands & { site: Site; view: PlaceView; delivered: number; /** Goes up on every reset, which also empties your hand. */ round: number }
+type Props = Linking & Hands & { site: Site; view: PlaceView; delivered: number | null; /** Goes up on every reset, which also empties your hand. */ round: number }
 
 /** The campus behind a mission. The desk says everything again, so nothing depends on seeing this. */
 export function Place({ site, view, delivered, round, linked, onLink, onTouch, onDrop }: Props) {
@@ -139,7 +139,7 @@ export function Place({ site, view, delivered, round, linked, onLink, onTouch, o
                 onLink(null)
                 if (!press.current) world.current?.point(null)
               }}>
-              {label}
+              {(held === id && over && view.things.find((one) => one.pile === over && one.called)?.called) || label}
             </span>
           )
         })}

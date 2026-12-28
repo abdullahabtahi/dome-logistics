@@ -6,7 +6,7 @@ import { Mission } from '../ui/Mission'
 import { MissionDone } from '../ui/MissionDone'
 import { useMission } from '../ui/useMission'
 import { WhyScreen } from '../ui/WhyScreen'
-import { averageOf, inTime, judge, LOOSE, shareInTime, VANS, WAITS, WEEK, type LooseId, type Sign, type TruckId } from './puzzles'
+import { averageOf, inTime, judge, LOOSE, shareInTime, VANS, WAITS, WEEK, type LooseId, type TruckId } from './puzzles'
 import { BEAD_ROOM } from './room'
 import { NameScreen, SignScreen, StackScreen, TrucksScreen } from './screens'
 import { beadsSave, CARRY, CHOSEN, ENTERING, HINTS, PLACED, REASONS, REVIEW, SIGNED, STEPS } from './script'
@@ -14,7 +14,9 @@ import { signView, stackView, trucksView } from './view'
 
 type Work = { placed: readonly LooseId[]; /** Where the sign is, once it has been moved off the average. */ at: number | null; truck: TruckId | null; tried: boolean; /** What the board said after the last try. It stays there while you think. */ share: number | null }
 const FRESH: Work = { placed: [], at: null, truck: null, tried: false, share: null }
-const shareOf = (sign: Sign, at: number) => judge(sign, at).share
+
+/** A rod, its number and its stop all end in how much they stand for. */
+const amountOf = (id: string) => Number(id.split('-').at(-1))
 
 export function Beads() {
   const { screen, work, change, say, goTo, answer, helped, endReview, attempt, shell } = useMission({ page: 'sc0', steps: STEPS, save: beadsSave, entering: ENTERING, review: { screen: 'Alone', lines: REVIEW }, fresh: FRESH })
@@ -32,8 +34,8 @@ export function Beads() {
     return signView(WEEK, 6, judge(WEEK, 6), false)
   }, [screen, placed, truck, tried, signing, sign, at, judged])
 
-  /** What the board says when a step begins: how the sign or the carrier in use has done so far. */
-  const start = screen === 'Stack' ? shareOf(WEEK, 4) : signing ? shareOf(sign, averageOf(sign.amounts)) : screen === 'Why' ? shareInTime('northway') : shareOf(WEEK, 6)
+  /** Blank until something has been tried. Then it keeps the last answer while you think. */
+  const share = work.share ?? (screen === 'Why' ? shareInTime('northway') : screen === 'Name' || screen === 'Done' ? judge(WEEK, 6).share : null)
 
   const place = (id: LooseId, days: number) => {
     const bead = LOOSE.find((one) => one.id === id)!
@@ -57,11 +59,11 @@ export function Beads() {
       return pick(id.replace('name-', '') as TruckId)
     }
     if (id === 'gate') return say(CARRY)
-    slide(Number(id.replace('at-', '')))
+    slide(amountOf(id))
   }
   const drop = (id: string, onto: string) => {
-    if (screen === 'Stack') return place(id as LooseId, Number(onto.replace('rod-', '')))
-    const to = Number(onto.replace('sign-', ''))
+    if (screen === 'Stack') return place(id as LooseId, amountOf(onto))
+    const to = amountOf(onto)
     if (to !== at) slide(to)
   }
   const trySign = () => {
@@ -133,7 +135,7 @@ export function Beads() {
   }
 
   return (
-    <Mission {...shell} place="The Bead Room" delivered={work.share ?? start} counts="of promises kept" site={BEAD_ROOM} view={view} onTouch={touch} onDrop={drop} goals={signing ? <Goals goals={sign.goals} met={judged && judged.goals} /> : null}>
+    <Mission {...shell} place="The Bead Room" delivered={share} counts="of promises kept" site={BEAD_ROOM} view={view} onTouch={touch} onDrop={drop} goals={signing ? <Goals goals={sign.goals} met={judged && judged.goals} /> : null}>
       <Fragment key={attempt}>{desk()}</Fragment>
     </Mission>
   )

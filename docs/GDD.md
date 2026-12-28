@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.29 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [SC4x map](sc4x-concept-map.md) · [SC0x map](sc0x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
+**Version:** 0.30 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [SC4x map](sc4x-concept-map.md) · [SC0x map](sc0x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -143,6 +143,7 @@ Accounts, leaderboards, multiplayer, AI characters, certificates, and any graded
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.30 (2026-12-28):** dragging in the Bead Room fixed after an outside review; its board starts blank, its building shows progress clearly, and the title page mentions it.
 **0.29 (2026-12-28):** SC0x mapped, and its first mission designed and built; D-053 and D-054 logged.
 **0.28 (2026-12-28):** online at [dome-logistics.pages.dev](https://dome-logistics.pages.dev), with the author's name and links at the foot of the title page.
 **0.27 (2026-12-28):** a third outside review checked in the game. On phones, the campus controls and Query Yard's desk now fit; the keyboard shows on the title page's word; Places follows the story; Reset asks before it clears a query.

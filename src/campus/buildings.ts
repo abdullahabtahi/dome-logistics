@@ -62,7 +62,7 @@ export function topRow(k: Kit) {
 /** How far it still has to go before you've finished one. */
 export const TO_SLIDE = 6
 
-/** SC0x: a frame of beads, like a giant abacus. */
+/** SC0x: a frame of beads, like a giant abacus. Every row waits on the right until its mission is done. */
 const sc0: Build = (k, g) => {
   k.block(0, -1.5, 26, 12, 10, '#E8E3D6', { roof: '#8FA3A8' })
   g.box(0, 1.2, 3.55, 24, 9.8, 0.2, '#6F9AA8')
@@ -70,8 +70,7 @@ const sc0: Build = (k, g) => {
   for (let row = 0; row < 5; row++) {
     k.box(0, 2.3 + row * 1.9, 4.5, 24, 0.16, 0.16, '#5B6F76')
     for (let i = 0; row < beads.length && i < 9; i++) {
-      const slid = i < 3 + ((row * 2) % 5) ? 0 : 5.2
-      k.cylinder(-10.6 + i * 1.75 + slid, 1.75 + row * 1.9, 4.5, 0.78, 1.25, beads[row]!, { sides: 14 })
+      k.cylinder(-10.6 + i * 1.75 + TO_SLIDE, 1.75 + row * 1.9, 4.5, 0.78, 1.25, beads[row]!, { sides: 14 })
     }
   }
   ;[-12.3, 12.3].forEach((x) => k.box(x, 0.9, 4.5, 0.7, 11, 0.9, TRIM))

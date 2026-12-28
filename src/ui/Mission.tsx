@@ -18,7 +18,8 @@ type Props = Linking & Hands & {
   screen: string
   /** What the picture shows, for anyone who can't see it. */
   place: string
-  delivered: number
+  /** Null leaves the board blank, before there's anything to say. */
+  delivered: number | null
   /** What the board's number counts, for anyone who can't see it. */
   counts?: string
   site: Site
@@ -52,7 +53,13 @@ export function Mission({ title, steps, furthest, onStep, onReset, screen, place
           <Place site={site} view={view} delivered={delivered} round={round} linked={linked} onLink={onLink} onTouch={onTouch} onDrop={onDrop} />
           {goals}
           <p className="visually-hidden" aria-live="polite">
-            The board says <span data-testid="board">{delivered}%</span> {counts}.
+            {delivered === null ? (
+              'The board is blank.'
+            ) : (
+              <>
+                The board says <span data-testid="board">{delivered}%</span> {counts}.
+              </>
+            )}
           </p>
           <Speech lines={lines} />
           <div id={BESIDE} />

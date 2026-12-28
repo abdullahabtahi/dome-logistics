@@ -20,7 +20,7 @@ export function StartOver() {
       {asking && (
         <div className="sure" role="group" aria-labelledby="sure">
           <p id="sure" role="alert">
-            This clears your progress in all nine missions. You can’t get it back.
+            This clears your progress in every mission. You can’t get it back.
           </p>
           <div className="actions">
             <button
