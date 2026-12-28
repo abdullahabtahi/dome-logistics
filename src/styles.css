@@ -361,6 +361,8 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1.5px s
 .hud { position: absolute; left: 20px; top: 20px; display: block; max-width: 330px; padding: 11px 16px 12px; border-radius: 3px; background: var(--sheet); }
 .hud b { display: block; font-size: 1.125rem; line-height: 1.25; }
 .hud span { color: var(--ink-soft); }
+/* With the whole campus in view, one line is enough. Two would cover a building's name. */
+[data-view='overview'] .hud span { display: none; }
 .tally { position: absolute; right: 20px; top: 20px; display: flex; gap: 22px; padding: 10px 16px 11px; border-radius: 3px; background: var(--river-dark); color: #fff; }
 .tally dt { font-size: 0.8125rem; }
 .tally dd { font-size: 1.25rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }

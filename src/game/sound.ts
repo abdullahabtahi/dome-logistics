@@ -35,6 +35,10 @@ export function setMuted(muted: boolean) {
   } catch {
     // Storage is blocked, so the choice lasts only as long as this page would remember it: not at all.
   }
+  if (!muted) return
+  // Whatever is still sounding stops too. The next sound starts afresh.
+  void context?.close()
+  context = null
 }
 
 /** Starting the sound system takes a moment, so it happens as a hand goes down, not as something lands. */

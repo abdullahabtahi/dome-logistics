@@ -1,3 +1,4 @@
+import { globSync, readFileSync } from 'node:fs'
 import { beforeAll, expect, test } from 'vitest'
 import { CUSTOMERS, saying } from '../campus/customers'
 import { CHAPTERS } from '../campus/progress'
@@ -24,4 +25,14 @@ test('Marta says on the title page what she says in the game', () => {
   // "One day the board says Marta's parcel has arrived. It hasn't."
   const later = CHAPTERS.slice(0, CHAPTERS.findIndex(({ place }) => place === 'dispatch') + 1).map(({ place }) => place)
   expect(saying(marta, later).join(' ')).toMatch(/^The board says mine has arrived\..*It hasn’t\.$/)
+})
+
+// The title page's styles are loaded on every page, so a name it shares would change something in the game.
+test('the title page’s own class names are used nowhere else', () => {
+  const own = new Set([...readFileSync('src/landing/landing.css', 'utf8').matchAll(/^\s*\.([a-z][a-z-]*)(?=[\s:{,>+])/gm)].map(([, name]) => name!))
+  expect(own.size).toBeGreaterThan(20)
+  const shared = globSync('src/**/*.tsx')
+    .filter((file) => !file.startsWith('src/landing/'))
+    .flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/className=(?:"[^"]*"|\{[^}]*\})/g)].flatMap(([names]) => [...names.matchAll(/["'`]([^"'`]*)["'`]/g)].flatMap(([, list]) => list!.split(' ')).filter((name) => own.has(name)).map((name) => `${file}: ${name}`)))
+  expect(shared).toEqual([])
 })

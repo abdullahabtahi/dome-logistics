@@ -54,6 +54,10 @@ test('at the very end, your own parcel arrives and the board says 100% again', a
   await click(page, 'Open your parcel')
   await expect(page.locator('.caption')).toContainText('Systems analyst')
   await expect(page.locator('.tally')).toContainText('100%')
+  // The card stays small, so the board can be seen saying it.
+  const card = (await page.locator('.caption').boundingBox())!
+  expect(card.height).toBeLessThan(200)
+  expect(card.y).toBeGreaterThan(400)
   await click(page, 'Carry on')
   await expect(page.getByText('Every order has arrived')).toBeVisible()
   await page.reload()
@@ -196,6 +200,27 @@ test('the keyboard stays on the main button from one press to the next', async (
   await expect(page.getByText('Two came back from a shop.')).toBeFocused()
 })
 
+test('muting stops a sound that is still playing', async ({ page }) => {
+  await page.addInitScript(() => {
+    const made: AudioContext[] = []
+    const Real = AudioContext
+    window.AudioContext = class extends Real {
+      constructor() {
+        super()
+        made.push(this)
+      }
+    }
+    Object.assign(window, { made })
+  })
+  const states = () => page.evaluate(() => (window as unknown as { made: AudioContext[] }).made.map(({ state }) => state))
+  await page.goto('/?lab')
+  await click(page, 'Mute')
+  await click(page, 'Turn sound on')
+  await expect.poll(states).toContain('running')
+  await click(page, 'Mute')
+  await expect.poll(async () => (await states()).every((state) => state === 'closed')).toBe(true)
+})
+
 test('the queue is made of real customers, who leave when their parcel comes', async ({ page }) => {
   await withSave(page, { repaired: ['yard', 'intake', 'archive', 'lab', 'ledger', 'dispatch'] })
   await page.goto('/?campus')
@@ -256,3 +281,20 @@ test('Escape skips the return, and the count of people waiting is beside the boa
   await expect(page.locator('.caption')).toHaveCount(0)
   await expect(page.getByText('Find Imre at Ledger House')).toBeVisible()
 })
+
+for (const [width, height] of [[1280, 720], [1280, 640], [1440, 900]] as const) {
+  test(`the whole campus keeps its names clear of the notes at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await withSave(page, { repaired: ['yard', 'intake', 'archive', 'lab', 'ledger', 'dispatch', 'procurement', 'signal', 'works'] })
+    await page.goto('/?campus')
+    await ready(page)
+    await click(page, 'Whole campus')
+    await page.waitForTimeout(2500)
+    const hidden = await page.evaluate(() => {
+      const box = (one: Element) => one.getBoundingClientRect()
+      const notes = [...document.querySelectorAll('.hud, .tally, .caption')].map(box)
+      return [...document.querySelectorAll('.sign[data-kind]')].filter((sign) => notes.some((note) => box(sign).left < note.right && note.left < box(sign).right && box(sign).top < note.bottom && note.top < box(sign).bottom)).map((sign) => sign.textContent)
+    })
+    expect(hidden).toEqual([])
+  })
+}

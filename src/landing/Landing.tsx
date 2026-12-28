@@ -187,7 +187,7 @@ export function Landing({ returning, world, stage, ready, calm, joined, onJoin, 
         {visiting && <Visit place={visiting} onGo={setVisiting} />}
       </section>
 
-      <section className="ending" aria-labelledby="ending-title">
+      <section className="still-waiting" aria-labelledby="ending-title">
         <img src="/cutouts/marta-again.webp" width="1600" height="1191" alt="" loading="lazy" />
         <div>
           <h2 id="ending-title">

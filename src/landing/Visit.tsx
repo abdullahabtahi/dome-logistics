@@ -65,7 +65,7 @@ export function Visit({ place, onGo }: Props) {
           <img className="house" src={`/cutouts/${place}.webp`} width="800" height="671" alt="" />
           <img className="host" src={`/cutouts/${id}.webp`} width="800" height="596" alt="" />
         </div>
-        <div className="words">
+        <div className="visit-words">
           <h2 id="visit-title">
             <span className="strip">{placeById(place).name}</span>
           </h2>
