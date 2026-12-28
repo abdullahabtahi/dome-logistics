@@ -51,8 +51,8 @@ export function SignScreen({ sign, note, at, judged, hints, helped, next, learne
     <>
       <Task>{sign.task}</Task>
       <p className="note">{note}</p>
-      <div className="blocks" role="group" aria-label={sign.least ? 'At least' : 'The sign says'}>
-        {sign.choices.map((one) => (
+      <div className="blocks four" role="group" aria-label={sign.least ? 'At least' : 'The sign says'}>
+        {sign.rods.map((one) => (
           <button key={one} className="tile" aria-pressed={at === one} disabled={solved} onClick={() => onSlide(one)}>
             {`${one} ${sign.short}`}
           </button>
@@ -138,7 +138,7 @@ export function TrucksScreen({ picked, tried, onPick, onTry, onSay, onNext }: { 
               Average <b>4 days</b>
             </span>
             <span>
-              By day 5 <b>{tried ? `${inTime(id)} of 5` : '?'}</b>
+              By day 5 <b>{tried && (solved || picked === id) ? `${inTime(id)} of 5` : '?'}</b>
             </span>
           </button>
         ))}

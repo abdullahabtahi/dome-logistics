@@ -27,6 +27,7 @@ The first thing anyone sees, and the page the author shows as a portfolio piece.
 - **Who works there**, beside their building, saying what they say at the door in the game. The words come from the same place, so they can't drift apart.
 - **How it starts** is the first thing you do in the mission. It never says what you'll find.
 - **The button always works.** An open mission plays. A later one says which to start with, because the missions tell one story in order, and has a quiet **Go in anyway** beside it.
+- **A line under the nine buildings** leads to the one mission from another course.
 - **Someone who has played before** sees **Continue**, and a small link to **Start over** on the About page, which asks before it clears anything.
 - Previous, Next and the arrow keys go through all nine. Escape, the cross or a press outside leaves, and puts you back where you were.
 

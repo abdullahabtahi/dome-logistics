@@ -8,7 +8,7 @@ What Supply Chain Analytics teaches, and which ideas would make a good mission. 
 - **[ASSUMPTION] "Easy mistake" is a design guess**, except where a source is given. Playtests should check it.
 
 ## Five rows of beads
-The SC0x building is a giant abacus with five rows. Each finished mission slides one row across, so the building itself shows how far you've got.
+The SC0x building is a giant abacus with five rows. Every row waits on the right. Each finished mission slides one across, so the building itself shows how far you've got.
 
 | Row | Mission | The question somebody got wrong | Easy mistake | What the player sees | Pages | State |
 |---|---|---|---|---|---|---|

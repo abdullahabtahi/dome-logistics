@@ -62,7 +62,7 @@ export function Campus() {
   const [talking, setTalking] = useState<Id | null>(null)
   const [panel, setPanel] = useState<'places' | 'ideas' | null>(null)
   const [reports, setReports] = useState(false)
-  const [greeted, setGreeted] = useState(save.repaired.length > 0)
+  const [greeted, setGreeted] = useState(mendedIn(save) > 0)
   const [news, setNews] = useState(tells(save) ? save.news : null)
   const [told, setTold] = useState(false)
   /** On the title page, INNER has been changed to LEFT. */

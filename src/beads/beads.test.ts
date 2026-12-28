@@ -6,30 +6,29 @@ import { signView, stackView, trucksView } from './view'
 const SIGNS: readonly (readonly [string, Sign, number, number])[] = [['the week', WEEK, 4, 6], ['the queue', WAITS, 3, 5], ['the vans', VANS, 80, 60]]
 
 describe.each(SIGNS)('the sign for %s', (_, sign, average, best) => {
-  it('has the average it says it has, on a rod and among the choices', () => {
+  it('has the average it says it has, on a rod', () => {
     expect(averageOf(sign.amounts)).toBe(average)
-    expect(sign.choices).toContain(average)
-    ;[...sign.amounts, ...sign.choices].forEach((amount) => expect(sign.rods).toContain(amount))
+    ;[...sign.amounts, average].forEach((amount) => expect(sign.rods).toContain(amount))
   })
   it('has evenly spaced rods, so the picture is fair', () => expect(new Set(sign.rods.slice(1).map((rod, i) => rod - sign.rods[i]!)).size).toBe(1))
   it('has one right answer, and it isn’t the average', () => {
-    expect(sign.choices.filter((at) => judge(sign, at).verdict === 'correct')).toEqual([best])
+    expect(sign.rods.filter((at) => judge(sign, at).verdict === 'correct')).toEqual([best])
     expect(bestFor(sign)).toBe(best)
     expect(judge(sign, average).verdict).toBe('average')
     expect(judge(sign, best)).toMatchObject({ kept: 9, share: 90, goals: [true, true] })
   })
   it('always says what is missing', () => {
-    sign.choices.forEach((at) => {
+    sign.rods.forEach((at) => {
       const { verdict, goals, kept, missed, of } = judge(sign, at)
       expect(goals.every(Boolean)).toBe(verdict === 'correct')
       expect(kept + missed.length).toBe(of)
     })
   })
-  it('answers every choice', () => sign.choices.forEach((at) => expect(SIGNED[judge(sign, at).verdict](judge(sign, at), sign).says.length).toBeGreaterThan(10)))
+  it('answers every choice', () => sign.rods.forEach((at) => expect(SIGNED[judge(sign, at).verdict](judge(sign, at), sign).says.length).toBeGreaterThan(10)))
 })
 
-test('the counts in the design note are the real ones', () => expect(WEEK.choices.slice(0, 5).map((at) => judge(WEEK, at).kept)).toEqual([4, 6, 8, 9, 10]))
-test('the solo sign isn’t one step away from where it starts', () => expect(WAITS.choices.indexOf(5) - WAITS.choices.indexOf(3)).toBeGreaterThan(1))
+test('the counts in the design note are the real ones', () => expect([3, 4, 5, 6, 7].map((at) => judge(WEEK, at).kept)).toEqual([4, 6, 8, 9, 10]))
+test('the solo sign isn’t one step away from where it starts', () => expect(WAITS.rods.indexOf(5) - WAITS.rods.indexOf(3)).toBeGreaterThan(1))
 test('one long wait moves the average, and not the sign', () => {
   const without = WAITS.amounts.filter((amount) => amount !== 10)
   expect(Math.round(averageOf(without))).toBe(2)
@@ -77,11 +76,20 @@ describe('the two trucks', () => {
 
 describe('the room', () => {
   const lateIn = (sign: Sign, at: number) => signView(sign, at, judge(sign, at), true).things.filter(({ id, tint }) => id.startsWith('bead') && tint === '#D9673A').length
-  it('colours exactly the promises that were broken', () => SIGNS.forEach(([, sign]) => sign.choices.forEach((at) => expect(lateIn(sign, at)).toBe(judge(sign, at).missed.length))))
+  it('colours exactly the promises that were broken', () => SIGNS.forEach(([, sign]) => sign.rods.forEach((at) => expect(lateIn(sign, at)).toBe(judge(sign, at).missed.length))))
   it('gives nothing away before the sign is tried', () => expect(signView(WEEK, 4, null, true).things.some(({ alert, tint }) => alert || tint === '#D9673A')).toBe(false))
   it('lets you change your mind after the wrong carrier, and not after the right one', () => {
     const open = (picked: 'ridge' | 'northway') => trucksView(picked, true).things.filter(({ kind, touch }) => kind === 'sign' && touch).length
     expect([open('ridge'), open('northway')]).toEqual([2, 0])
+  })
+  it('lets the sign stop at every rod, and says where it is on the way', () => {
+    SIGNS.forEach(([, sign, average]) => {
+      const { things } = signView(sign, average, null, true)
+      sign.rods.forEach((rod) => {
+        expect(things.find(({ id }) => id === `sign-${rod}`)?.called).toContain(` ${rod} `)
+        expect(things.find(({ id }) => id === `at-${rod}`)).toMatchObject({ touch: 'click', pile: `sign-${rod}` })
+      })
+    })
   })
   it('asks about one bead at a time', () => expect(stackView(['bead-a']).things.filter(({ touch }) => touch).map(({ id }) => id)).toEqual(['bead-b']))
   it('puts the sign on the side the promise fails', () => {

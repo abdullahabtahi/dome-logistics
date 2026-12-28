@@ -4,6 +4,7 @@ import { buildOne, topRow, TO_SLIDE } from './buildings'
 import { Figure } from './figures'
 import { Kit } from './kit'
 import { placeById } from './layout'
+import { loadCampus } from './progress'
 import { buildScenery } from './scenery'
 import { Scoreboard } from './scoreboard'
 import type { Site } from './sites'
@@ -19,6 +20,10 @@ const SEAT = 1.7
 /** How high a thing is held, and how close to another it has to be let go to land on it. */
 const HELD = 1.1
 const NEAR = 2.8
+/** How close to a rod counts as pointing at it, anywhere up its length. */
+const AIM = 0.9
+/** How far from the middle of a label still counts as on it, in pixels. A number is small, with others close by. */
+const wideOf = (label: string) => (label.length < 4 ? 12 : 44)
 
 type Standing = { thing: Thing; group: THREE.Group; figure: Figure | null; wait: number }
 /** Where each label goes, in pixels from the corner of the window. */
@@ -52,7 +57,7 @@ export class MissionWorld {
   private inviting = true
 
   /** `frame` is the part of the window the place has to fit into. The campus fills the rest. */
-  constructor(private canvas: HTMLCanvasElement, private frame: HTMLElement, private site: Site, delivered: number, private calm: boolean, private onLabels: (labels: Labels) => void) {
+  constructor(private canvas: HTMLCanvasElement, private frame: HTMLElement, private site: Site, delivered: number | null, private calm: boolean, private onLabels: (labels: Labels) => void) {
     this.board = new Scoreboard(this.paper, site.board.title)
     this.renderer = makeRenderer(canvas)
     this.pace = new Pace(this.renderer, this.scene, () => this.placeLabels())
@@ -80,7 +85,7 @@ export class MissionWorld {
     const top = new Kit()
     topRow(top)
     const row = top.mesh(this.paper)
-    row.position.x = TO_SLIDE
+    row.position.x = loadCampus().repaired.includes('sc0') ? 0 : TO_SLIDE
     // It leaves with its own building. Without motion, that building is never there to begin with.
     if (site.place !== 'sc0') this.scene.add(row)
     else if (!calm) this.lid.add(row)
@@ -105,7 +110,7 @@ export class MissionWorld {
     this.renderer.setAnimationLoop(this.tick)
   }
 
-  setDelivered(value: number) {
+  setDelivered(value: number | null) {
     if (this.calm) this.board.jump(value)
     else this.board.value = value
   }
@@ -163,11 +168,20 @@ export class MissionWorld {
         const within = (spot: THREE.Vector3) => Boolean(thing.reach) && Math.abs(ax - spot.x) < thing.reach![0] && Math.abs(az - spot.z) < thing.reach![1]
         const name = thing.label ? this.labelAt(new THREE.Vector3(ax, 0, az), thing) : null
         // It counts if the thing itself is there, or the hand is, or the hand is on the name.
-        const named = name !== null && Math.abs(name.x - (x - box.left)) < 44 && Math.abs(name.y - 12 - (y - box.top)) < 18
-        return { id: thing.id, in: within(at) || within(hand) || named, far: named ? 0 : Math.min(away(at), away(hand)) }
+        const wide = wideOf(thing.label ?? '')
+        const beside = name ? Math.abs(name.x - (x - box.left)) : Infinity
+        const named = name !== null && beside < wide && Math.abs(name.y - 12 - (y - box.top)) < 18
+        // A rod is tall, so people point at its middle. The floor behind that point belongs to another rod.
+        const aim = thing.kind === 'rod' ? this.fromRod(ax, az, x, y) : Infinity
+        const pointed = aim < (mine.slides ? AIM / 2 : AIM)
+        // Pointing right at something beats being near it: a name first, then a rod, and the closest of each.
+        const direct = named ? beside / wide - 2 : pointed ? aim - AIM : null
+        // Something that slides goes to the nearest stop along the way, wherever the hand is.
+        const near = mine.slides ? (thing.reach ? Math.abs(ax - at.x) : Infinity) : Math.min(away(at), away(hand))
+        return { id: thing.id, in: direct !== null || (!mine.slides && (within(at) || within(hand))), far: direct ?? near }
       })
       // It has to be nearer to the pile than to where it came from, so a small nudge never files anything.
-      .filter((one) => one.in || (one.far < NEAR && one.far < home))
+      .filter((one) => one.in || ((mine.slides || one.far < NEAR) && one.far < home))
       .toSorted((a, b) => a.far - b.far)
     this.held = { ...this.held, at, over: near?.id ?? null }
     return { label: this.labelAt(at, mine), pile: near ? this.standing.get(near.id)!.thing.pile! : null }
@@ -187,6 +201,12 @@ export class MissionWorld {
     const ray = new THREE.Raycaster()
     ray.setFromCamera(new THREE.Vector2(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2), this.camera)
     return ray
+  }
+
+  /** How far from a rod the pointer passes, in the room's own measure. */
+  private fromRod(rodX: number, rodZ: number, x: number, y: number) {
+    const [foot, tip] = [0, LABEL_AT.rod].map((up) => this.root.localToWorld(new THREE.Vector3(rodX, up, rodZ)))
+    return Math.sqrt(this.rayAt(x, y).ray.distanceSqToSegment(foot!, tip!)) / this.site.scale
   }
 
   private floorAt(x: number, y: number) {

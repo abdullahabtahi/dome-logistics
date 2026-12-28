@@ -17,7 +17,7 @@ const xOf = (rods: readonly number[], amount: number) => LEFT + rods.indexOf(amo
 const rodsAt = (rods: readonly number[], z: number, key = '', more: (amount: number) => Partial<Thing> = () => ({})): Thing[] =>
   rods.flatMap((amount) => [
     { id: `rod${key}-${amount}`, kind: 'rod', at: [xOf(rods, amount), z], tint: '#5B6F76', ...more(amount) },
-    { id: `at${key}-${amount}`, kind: 'spot', at: [xOf(rods, amount), z + 1.5], tint: '', label: String(amount) },
+    { id: `at${key}-${amount}`, kind: 'spot', at: [xOf(rods, amount), z + 1.5], tint: '', label: String(amount), pile: more(amount).pile },
   ])
 /** Beads on the same rod stand on each other. Only the top one says that they missed. */
 function beadsOn(rods: readonly number[], amounts: readonly number[], z: number, tint: string, missed: (amount: number) => boolean = () => false, key = ''): Thing[] {
@@ -45,11 +45,12 @@ export function stackView(placed: readonly LooseId[]): PlaceView {
 
 /** The sign slides along the rods. Who was let down only shows once it has been tried. */
 export function signView(sign: Sign, at: number, judged: Judged | null, open: boolean): PlaceView {
-  const { rods, amounts, choices, unit, least } = sign
+  const { rods, amounts, unit, least } = sign
   const half = (gapOf(rods) / 2) * (least ? -1 : 1)
-  const stops = choices.map((one): Thing => ({ id: `sign-${one}`, kind: 'spot', at: [xOf(rods, one) + half, ROW], tint: '', pile: `sign-${one}`, reach: [gapOf(rods) / 2, 30] }))
-  const gate: Thing = { id: 'gate', kind: 'gate', at: [xOf(rods, at) + half, ROW], tint: '#F2B25C', front: POST, label: `Sign: ${least ? 'at least ' : ''}${at} ${unit}`, ...(open ? { touch: 'drag', slides: true } : {}) }
-  const numbers = rodsAt(rods, ROW).map((thing): Thing => (open && thing.kind === 'spot' && choices.includes(Number(thing.label)) ? { ...thing, touch: 'click' } : thing))
+  const named = (one: number) => `Sign: ${least ? 'at least ' : ''}${one} ${one === 1 ? unit.replace(/s$/, '') : unit}`
+  const stops = rods.map((one): Thing => ({ id: `sign-${one}`, kind: 'spot', at: [xOf(rods, one) + half, ROW], tint: '', pile: `sign-${one}`, reach: [gapOf(rods) / 2, 30], called: named(one) }))
+  const gate: Thing = { id: 'gate', kind: 'gate', at: [xOf(rods, at) + half, ROW], tint: '#F2B25C', front: POST, label: named(at), ...(open ? { touch: 'drag', slides: true } : {}) }
+  const numbers = rodsAt(rods, ROW, '', (one) => (open ? { pile: `sign-${one}` } : {})).map((thing): Thing => (open && thing.kind === 'spot' ? { ...thing, touch: 'click' } : thing))
   return { things: [...numbers, ...beadsOn(rods, amounts, ROW, BEAD, (amount) => judged?.missed.includes(amount) ?? false), ...(open ? stops : []), gate], wires: [], cheer: judged?.verdict === 'correct', says: `${said(sign)} The sign says ${least ? 'at least ' : ''}${at} ${unit}.${judged ? ` ${judged.kept} of ${judged.of} kept it.` : ''}` }
 }
 
