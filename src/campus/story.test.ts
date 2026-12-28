@@ -143,22 +143,22 @@ describe('conversations', () => {
   })
   it('keep Juno waiting until Query Yard is done', () => {
     expect(isOpen('intake', NEW_CAMPUS)).toBe(false)
-    expect(talkTo('juno', NEW_CAMPUS).actions).toBeUndefined()
+    expect(talkTo('juno', NEW_CAMPUS).actions).toEqual([{ label: 'Go in anyway', does: '?intake', quiet: true }])
     expect(talkTo('juno', after).actions?.map(({ does }) => does)).toEqual(['?intake'])
     expect(talkTo('juno', { ...after, repaired: ['yard', 'intake'] }).actions?.map(({ does }) => does)).toEqual(['?intake&review', '?intake'])
   })
   it('keep Mina waiting until Intake Hall is done', () => {
-    expect(talkTo('mina', after).actions).toBeUndefined()
+    expect(talkTo('mina', after).actions).toEqual([{ label: 'Go in anyway', does: '?archive', quiet: true }])
     expect(talkTo('mina', { ...after, repaired: ['yard', 'intake'] }).actions?.map(({ does }) => does)).toEqual(['?archive'])
     expect(talkTo('mina', { ...after, repaired: ['yard', 'intake', 'archive'] }).actions?.map(({ does }) => does)).toEqual(['?archive&review', '?archive'])
   })
   it('keep Teo waiting until The Archive is done', () => {
-    expect(talkTo('teo', { ...after, repaired: ['yard', 'intake'] }).actions).toBeUndefined()
+    expect(talkTo('teo', { ...after, repaired: ['yard', 'intake'] }).actions).toEqual([{ label: 'Go in anyway', does: '?lab', quiet: true }])
     expect(talkTo('teo', { ...after, repaired: ['yard', 'intake', 'archive'] }).actions?.map(({ does }) => does)).toEqual(['?lab'])
     expect(talkTo('teo', { ...after, repaired: ['yard', 'intake', 'archive', 'lab'] }).actions?.map(({ does }) => does)).toEqual(['?lab&review', '?lab'])
   })
   it('keep Imre waiting until the Sorting Lab is done', () => {
-    expect(talkTo('imre', { ...after, repaired: ['yard', 'intake', 'archive'] }).actions).toBeUndefined()
+    expect(talkTo('imre', { ...after, repaired: ['yard', 'intake', 'archive'] }).actions).toEqual([{ label: 'Go in anyway', does: '?ledger', quiet: true }])
     expect(talkTo('imre', { ...after, repaired: ['yard', 'intake', 'archive', 'lab'] }).actions?.map(({ does }) => does)).toEqual(['?ledger'])
   })
   it('say what a closed course covers', () => expect(talkTo('sc1', NEW_CAMPUS).lines[0]).toContain('Forecasting'))

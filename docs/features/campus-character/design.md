@@ -7,7 +7,7 @@ The campus is the front door and the hub of the game. You walk it with the keys 
 ## How it fits together
 1. **Title:** a page of its own ([design](../title-page/design.md)). About and credits are linked at its foot, and nowhere else in play.
 2. **Walk:** nine SC4x buildings, each with a person who has a problem.
-3. **Mission:** every building has one. They open in order, because each story starts from the one before.
+3. **Mission:** every building has one. They open in order, because each story starts from the one before. Whoever is at a later door sends you to the right one first, but you can go in anyway.
 4. **Change:** all nine buildings send a report to the board on Dome Hall. A finished mission repairs its report, and the player watches the line and the board change.
 5. **The queue:** five customers wait outside Dome Hall. Each has a real order from the story, and leaves with a parcel only when that order truly arrives.
 6. **Ending:** once all nine are repaired, Halden has a parcel for you.

@@ -15,5 +15,7 @@ export const ARRIVING = asked.has('campus')
 
 /** An address in the same version of the game. */
 export const link = (page = '') => `?${[page, PLAIN && 'plain'].filter(Boolean).join('&')}`
+/** Everything the game keeps in the browser starts with this. */
+export const PREFIX = 'dome-logistics:'
 /** Each version keeps its own progress and notes. */
-export const storageKey = (name: string) => `dome-logistics:${name}${PLAIN ? ':plain' : ''}`
+export const storageKey = (name: string) => `${PREFIX}${name}${PLAIN ? ':plain' : ''}`

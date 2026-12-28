@@ -311,6 +311,8 @@ textarea::placeholder { color: var(--ink-soft); opacity: 1; font-family: var(--s
 .reading .back { margin-top: 14px; justify-self: start; }
 .reading .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .reading .primary { padding-inline: 28px; }
+.reading .tile { font-weight: 700; }
+.reading .sure { display: grid; gap: 12px; padding: 14px 18px 18px; border-radius: 3px; background: var(--alert-tint); }
 
 a { color: var(--river); font-weight: 700; text-underline-offset: 3px; }
 

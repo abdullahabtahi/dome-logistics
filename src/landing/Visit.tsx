@@ -89,7 +89,11 @@ export function Visit({ place, onGo }: Props) {
             <a className="tile primary" href={addressOf(open ? place : next)}>
               {open ? (save.repaired.includes(place) ? 'Play it again' : 'Play this mission') : `Start with ${placeById(next).name}`}
             </a>
-            {!open && <p>The missions tell one story, and this is number {at + 1}.</p>}
+            {!open && (
+              <p>
+                The missions tell one story, and this is number {at + 1}. <a href={addressOf(place)}>Go in anyway</a>
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.25 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
+**Version:** 0.26 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -122,6 +122,7 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | D-049 | 2026-12-28 | Code under the MIT License, words under CC BY-NC-SA 4.0 | one licence for everything | The course notes ask for adaptations to keep their licence. Code can be shared more freely | [content licence](../LICENSE-CONTENT.md) |
 | D-050 | 2026-12-28 | The title page is about one customer, Marta, and scrolls like a normal page | a map with cards on it; a story told by a camera that follows the scrollbar | A person waiting for a parcel is easier to care about than a list of features. The scroll-driven version put 17 windows between a visitor and the game | [title page](features/title-page/design.md) |
 | D-051 | 2026-12-28 | Use GSAP for two camera moves on the title page, and nothing else | GSAP on everything; no motion | The author asked for it, then found it overused. Two moves that each show something are enough | [title page](features/title-page/design.md) |
+| D-052 | 2026-12-28 | Keep the story order as the main path, but let anyone go into a later mission with a quiet "Go in anyway" | locked doors; no order at all | The game is for people learning the whole course, who may only want this week's topic. The story still leads back to whatever comes first | [title page](features/title-page/design.md), [campus](features/campus-character/design.md) |
 
 Evidence for these choices is in the [literature review](literature-review.md).
 
@@ -138,6 +139,7 @@ Accounts, leaderboards, multiplayer, AI characters, certificates, and any graded
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.26 (2026-12-28):** later missions can be played first, and there is a way to start over; a second outside review checked and its real findings fixed; D-052 logged.
 **0.25 (2026-12-28):** ready to host on Cloudflare Pages: security headers, caching, a page for wrong addresses, the sql.js licence in the build, a message while a mission loads, and a share picture that matches the title page.
 **0.24 (2026-12-28):** a new title page, built around one customer ([design](features/title-page/design.md)); D-050 and D-051 logged.
 **0.23 (2026-12-28):** the repository prepared for the public: Query Yard has its own folder, code and words have separate licences, and early plans moved to [history](history/mission-1-build-plan.md); D-049 logged.

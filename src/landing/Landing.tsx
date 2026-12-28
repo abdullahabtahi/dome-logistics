@@ -124,7 +124,7 @@ export function Landing({ returning, world, stage, ready, calm, joined, onJoin, 
           <button className="tile primary" onClick={onStart}>
             {returning ? 'Continue' : 'Play the game'}
           </button>
-          <p>A free browser game about supply chain technology</p>
+          <p>{returning ? <a href="?about#start-over">Start over</a> : 'A free browser game about supply chain technology'}</p>
         </div>
       </section>
 

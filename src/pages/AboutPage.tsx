@@ -1,4 +1,5 @@
 import { link } from '../game/mode'
+import { StartOver } from './StartOver'
 
 export function AboutPage() {
   return (
@@ -21,6 +22,8 @@ export function AboutPage() {
       <p>
         Your progress and playtest notes stay in this browser. Nothing is sent anywhere. You can <a href={link('notes')}>read, copy or delete your notes</a>.
       </p>
+
+      <StartOver />
 
       <h2>Built with</h2>
       <p>

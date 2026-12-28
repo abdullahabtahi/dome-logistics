@@ -1,4 +1,17 @@
-import { storageKey } from './mode'
+import { PREFIX, storageKey } from './mode'
+
+/** Playtest notes have a button of their own, and the speaker is a setting. */
+const KEPT = ['notes', 'sound']
+/** Forgets every mission and the campus. */
+export function startOver() {
+  try {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith(PREFIX) && !KEPT.includes(key.split(':')[1]!))
+      .forEach((key) => localStorage.removeItem(key))
+  } catch (error) {
+    console.warn('Your progress could not be cleared:', error)
+  }
+}
 
 /** What every mission remembers: the screen you're on, and how far you've got. */
 export type ChapterSave<S extends string> = {

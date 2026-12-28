@@ -35,8 +35,8 @@ export function Dialogue({ talk: { person, title, lines, actions }, onAct, onClo
           ))}
         </div>
         <div className="dialogue-actions">
-          {actions?.map(({ label, does }, i) => (
-            <button key={does} className={i ? 'text' : 'tile primary'} onClick={() => onAct(does)}>
+          {actions?.map(({ label, does, quiet }, i) => (
+            <button key={does} className={i || quiet ? 'text' : 'tile primary'} onClick={() => onAct(does)}>
               {label}
             </button>
           ))}

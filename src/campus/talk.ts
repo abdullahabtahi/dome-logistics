@@ -12,7 +12,7 @@ export type Talk = {
   person?: Pick<Resident, 'name' | 'job' | 'look'>
   title: string
   lines: readonly string[]
-  actions?: readonly { label: string; does: Action }[]
+  actions?: readonly { label: string; does: Action; /** Possible, but not what they'd suggest. */ quiet?: boolean }[]
 }
 
 const OPENS_LATER = 'This course opens later. SC4x is open now, in the quarter to the east.'
@@ -105,7 +105,7 @@ export function talkTo(id: Target['id'], save: CampusSave): Talk {
     const { page, place, lines, open, first, after } = host
     const name = MISSIONS[page].title
     if (save.repaired.includes(page)) return { ...base, lines: after, actions: [{ label: 'Try one new problem', does: `?${page}&review` }, { label: `Play ${name[0]!.toLowerCase()}${name.slice(1)} again`, does: `?${page}` }] }
-    return isOpen(page, save) ? { ...base, lines: [...lines, ...(open ? [open] : [])], actions: [{ label: `Go into ${place}`, does: `?${page}` }] } : { ...base, lines: [...lines, first] }
+    return isOpen(page, save) ? { ...base, lines: [...lines, ...(open ? [open] : [])], actions: [{ label: `Go into ${place}`, does: `?${page}` }] } : { ...base, lines: [...lines, first], actions: [{ label: 'Go in anyway', does: `?${page}`, quiet: true }] }
   }
   if (id === 'halden') {
     if (save.opened) return { ...base, lines: ['One hundred per cent. And this time I went round and checked.', 'New orders come in tomorrow. I hope it goes down, so we know it’s working.'], actions: [{ label: 'Show me the nine reports', does: 'reports' }] }
