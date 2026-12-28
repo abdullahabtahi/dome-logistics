@@ -6,7 +6,8 @@ import { CUSTOMERS, customer } from './customers'
 import { Dialogue } from './Dialogue'
 import { PLACES, placeById, REPORTS } from './layout'
 import { Ideas, Places } from './Panels'
-import { due, isLesson, loadCampus, mended as mendedIn, NEW_CAMPUS, openParcel, showing, updateCampus, type CampusSave } from './progress'
+import { lettersWait, onDesk, withPost as showing } from '../post/bags'
+import { due, isLesson, loadCampus, mended as mendedIn, NEW_CAMPUS, openParcel, updateCampus, type CampusSave } from './progress'
 import { placeSigns } from './signs'
 import { talkTo, type Action } from './talk'
 import { Landing } from '../landing/Landing'
@@ -211,6 +212,8 @@ export function Campus() {
   const again = goal && due(seen).some(({ who }) => who === goal.id)
   const waiting = goal && (again ? 'A week has passed. Do you still remember?' : MISSIONS[goal.id])
   const playing = view !== 'title'
+  // Said once, on the way back from whatever brought them.
+  const letters = news !== null && news !== 'hall' && lettersWait(onDesk(save)) && !lettersWait(onDesk(before(save)))
   // What you've mended shows at once. Only the board waits for its moment.
   const repaired = mendedIn(save)
   const { reports: mended } = showing(save)
@@ -263,6 +266,7 @@ export function Campus() {
               <p>
                 <b>Every order has arrived</b>
                 <span>And you know how you know.</span>
+                {progress.letters && <span>There are letters on Halden’s desk, if you’d like more.</span>}
               </p>
             )}
           </header>
@@ -286,7 +290,7 @@ export function Campus() {
                 <>
                   {news === 'hall' && <Badge />}
                 <p>
-                  <b>{NEWS[news]?.[0] ?? `${placeById(news).name}’s report is repaired.`}</b> {told && `${NEWS[news]?.[1] ?? ''}${news === 'works' && !stillWaiting(save) ? ' Nobody is left in the queue.' : ''}${isLesson(news) ? '' : ` The board now says ${showing(save).delivered}%.`}`}
+                  <b>{NEWS[news]?.[0] ?? `${placeById(news).name}’s report is repaired.`}</b> {told && `${NEWS[news]?.[1] ?? ''}${news === 'works' && !stillWaiting(save) ? ' Nobody is left in the queue.' : ''}${isLesson(news) ? '' : ` The board now says ${showing(save).delivered}%.`}${letters ? (onDesk(save) === 'first' ? ' And people outside the campus have written to Halden, at Dome Hall. You could help to answer.' : ' And more letters have come for Halden, at Dome Hall.') : ''}`}
                 </p>
                 </>
               ) : (
@@ -344,7 +348,7 @@ export function Campus() {
           {talking && (
             <Dialogue
               key={talking}
-              talk={talkTo(talking, save)}
+              talk={talkTo(talking, save, onDesk(save))}
               onAct={act}
               onClose={walk}
             />

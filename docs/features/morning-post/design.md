@@ -70,6 +70,23 @@ Six letters in two bags of three. Each bag has its own four people behind the tr
 
 **Two pairs never share a bag, because both could be right:** Juno and Imre (one fact in one place, one record for everyone), and Rafi and Ines on what's missing. If a second person has a fair point, their reply says so.
 
+## On the campus
+Letters come to a desk beside Halden, at the foot of Dome Hall's steps.
+
+| Bag | Comes after | Why then |
+|---|---|---|
+| Tea, Swim, Ferry | Sorting Lab, the 4th mission | All four people in it have been helped |
+| Inn, Rain, Alex | Dispatch Tower, the 6th | Same four people, two missions later, so the ideas have had time to fade a little |
+| Washing, Posters, Jam | Your own parcel, at the very end | It needs four of the five later people |
+| Tin, Museum, Boat | The same | It needs Nell, whose mission is the last |
+
+- **A bag never needs somebody you haven't helped.** Their mission is where you'd have learned the idea. A test checks this for every bag.
+- **How you find out:** one sentence when you come back from the mission that brought them, a small amber marker over Halden, letters on the desk, and "Letters to answer" at the top of Places.
+- **It never becomes the goal.** The big pin and the arrow stay with the next mission. At the end, your own parcel comes before any post.
+- **A direct link still works.** `?post` opens the bag that's due. A tester can go on to the next one early, from the note for testers.
+- **The desk is always there,** bare until something comes. Clicking it means talking to Halden, who says something different for the first letters, for more, and for ones you've begun.
+- **At the end:** the story keeps its last line, and the letters are offered below it.
+
 ## Borrowed ideas
 | From | Idea | Left behind |
 |---|---|---|
@@ -82,9 +99,9 @@ Six letters in two bags of three. Each bag has its own four people behind the tr
 
 ## Stages
 1. **Three letters, at `?post`.** Done. The author said to go on.
-2. **More letters.** Twelve built of about 30, in batches of six. The author said yes to the harder three, and is trying the next six. ← here
+2. **More letters.** Twelve built of about 30, in batches of six. The author has said to go on after each batch. The rest wait until beginners have tried these.
 3. What comes back, and when.
-4. Halden's desk on the campus.
+4. **Halden's desk on the campus.** Built, ahead of stage 3, because nobody could find the post without it. ← here
 5. Reviews and polish.
 
 ## Numbers
@@ -99,7 +116,9 @@ Six letters in two bags of three. Each bag has its own four people behind the tr
 ## Edge cases
 - Leaving in the middle: the same letter is there when you come back. Each bag of three keeps its own place, and the first unfinished bag opens.
 - No 3D: the desk has every move and every fact.
-- Someone who hasn't finished the missions: only a direct link gets there for now. The first two bags need the first four missions, and the next two need the other five. Stage 4 decides when each bag opens.
+- Missions done out of order: each bag looks at who has been helped, not at how many. What Halden offers and what opens come from the same rule, and a test tries every order.
+- The plain version has no campus, so every bag is open there.
+- Someone who finished the game before the post existed: letters are waiting when they come back.
 
 ## Non-goals
 Scores, a timer, an exam at the end of the game, and a letter written by AI.
@@ -113,9 +132,10 @@ Scores, a timer, an exam at the end of the game, and a letter written by AI.
 - Does Juno's fair point in Inn feel like being told off for a good idea?
 
 ## Code
-`src/post/`: `letters.ts` holds the first letters and what each answer does, `second.ts`, `third.ts` and `fourth.ts` the bags after them, `models.ts` what the newest six look like in the hall, `view.ts` the hall, `room.ts` its furniture, `Post.tsx` the desk.
+`src/post/`: `bags.ts` says when each bag comes and what the campus shows, `letters.ts` holds the first letters and what each answer does, `second.ts`, `third.ts` and `fourth.ts` the bags after them, `models.ts` what the newest six look like in the hall, `view.ts` the hall, `room.ts` its furniture, `Post.tsx` the desk.
 
 ## History
+- 2026-12-28: Halden's desk added to the campus.
 - 2026-12-28: the six new letters changed after a beginner's review. What a fix needs from the letter is now in the table's name, because the letter is put away by then. Jam's answers are names, so the table has to be read. Museum no longer repeats Nell's own story.
 - 2026-12-28: six letters added for the people from the later missions, in two bags.
 - 2026-12-28: the harder letters changed after a beginner's review. The table now says that each room has one guest, so the rooms settle it. Rain's rule misses eleven days at first, because two special rules couldn't explain a fall from 30 to 17. The right people no longer give the fix away.

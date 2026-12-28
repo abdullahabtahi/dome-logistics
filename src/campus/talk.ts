@@ -3,6 +3,7 @@ import { CAST, type PersonId, type Resident } from './cast'
 import { placeById, type PlaceId } from './layout'
 import { MISSIONS, type MissionPage } from '../game/missions'
 import { CHAPTERS, due, isOpen, mended as mendedIn, type CampusSave } from './progress'
+import { lettersWait, type OnDesk } from '../post/bags'
 import type { Target } from './world'
 
 /** An address to go to, or the overview of the reports. */
@@ -85,7 +86,7 @@ const HOSTS: Partial<Record<PersonId, { page: MissionPage; place: string; lines:
 }
 
 /** What you hear depends on what you've already changed. */
-export function talkTo(id: Target['id'], save: CampusSave): Talk {
+export function talkTo(id: Target['id'], save: CampusSave, desk: OnDesk = null): Talk {
   const buyer = customer(id)
   if (buyer) {
     const has = save.repaired.includes(buyer.arrives)
@@ -114,7 +115,11 @@ export function talkTo(id: Target['id'], save: CampusSave): Talk {
     return isOpen(page, save) ? { ...base, lines: [...lines, ...(open ? [open] : [])], actions: [{ label: `Go into ${place}`, does: `?${page}` }] } : { ...base, lines: [...lines, ...(first ? [first] : [])], actions: [{ label: 'Go in anyway', does: `?${page}`, quiet: true }] }
   }
   if (id === 'halden') {
-    if (save.opened) return { ...base, lines: ['One hundred per cent. And this time I went round and checked.', 'New orders come in tomorrow. I hope it goes down, so we know it’s working.'], actions: [{ label: 'Show me the nine reports', does: 'reports' }] }
+    const reports = { label: 'Show me the nine reports', does: 'reports' } as const
+    // The post is never the only thing to do here, and it never replaces what the board says.
+    const post = desk ? { first: ['People outside the campus write to me now. Will you help me answer them?'], more: ['More letters have come. Shall we look?'], begun: ['There are still letters to answer. Shall we carry on?'], read: [] }[desk] : []
+    const actions = lettersWait(desk) ? [{ label: 'Open the letters', does: '?post' as const }, reports] : desk ? [reports, { label: 'Look back at the letters', does: '?post' as const }] : [reports]
+    if (save.opened) return { ...base, lines: ['One hundred per cent. And this time I went round and checked.', 'New orders come in tomorrow. I hope it goes down, so we know it’s working.', ...post], actions }
     if (CHAPTERS.every(({ place }) => save.repaired.includes(place))) return { ...base, lines: ['Eighty-eight per cent, and every one of them is really there.', 'The last order came this morning. It’s number 104, and it has your name on it.'], actions: [{ label: 'Open your parcel', does: 'parcel' }] }
     // Follows the board, so the two always agree, even if someone opened a mission by its address.
     const mended = CHAPTERS.findLastIndex(({ place }) => save.repaired.includes(place)) + 1
@@ -133,8 +138,8 @@ export function talkTo(id: Target['id'], save: CampusSave): Talk {
     ][mended]!
     return {
       ...base,
-      lines: [number!, count ? `${COUNTED[count - 1]} ${count > 1 ? 'reports' : 'report'} mended. ${feeling}` : feeling!],
-      actions: [{ label: 'Show me the nine reports', does: 'reports' }],
+      lines: [number!, count ? `${COUNTED[count - 1]} ${count > 1 ? 'reports' : 'report'} mended. ${feeling}` : feeling!, ...post],
+      actions,
     }
   }
   return { ...base, lines: [`${person.job}.`] }

@@ -12,7 +12,8 @@ import type { Line } from '../ui/Speech'
 import { Grid } from '../ui/tables'
 import { Task } from '../ui/Task'
 import { Ways } from '../ui/Ways'
-import { ARRIVES, BAGS, CARRY, CHOSEN, EMPTY, ENDS, LETTERS, NAMES, postSaves, REMEMBER, tell, type Helper, type Letter, type LetterId } from './letters'
+import { BAGS, bagToOpen, comingBag, isRead, NAMES, nextBag, postSaves, type Helper, type LetterId } from './bags'
+import { ARRIVES, CARRY, CHOSEN, EMPTY, ENDS, LETTERS, REMEMBER, tell, type Letter } from './letters'
 import { HALLS } from './room'
 import { postView } from './view'
 
@@ -26,11 +27,7 @@ const noted = (bag: number, screen: string) => `${BAG_NOTES[bag]!.notes} ${scree
 
 /** Not a mission: letters that could need anybody's idea. It keeps its own place, and never touches the campus. */
 export function Post() {
-  // The first bag that was never finished, or the last one. Reading old letters again doesn't hide the new ones.
-  const [bag, setBag] = useState(() => {
-    const waiting = postSaves.findIndex((one) => one.load().furthest !== 'Done')
-    return waiting < 0 ? BAGS.length - 1 : waiting
-  })
+  const [bag, setBag] = useState(() => bagToOpen(loadCampus()))
   useEffect(() => record('open', noted(bag, postSaves[bag]!.load().screen)), [])
   const change = (next: number) => {
     record('enter', noted(next, postSaves[next]!.load().screen))
@@ -95,6 +92,11 @@ function Letters({ bag, onBag }: { bag: number; onBag: (bag: number) => void }) 
   }
 
   const next = steps[steps.indexOf(letter.id) + 1] ?? 'Done'
+  /** On the last page: the next letters, if they're here, or else when they'll come. */
+  const campus = loadCampus()
+  const due = nextBag(campus)
+  const ahead = due >= 0 ? due : isRead(bag + 1) ? bag + 1 : null
+  const later = ahead === null ? comingBag(campus) : null
   const aids = misses >= MISSES && !solved && (
     <div className="aids">
       {home ? (
@@ -117,18 +119,29 @@ function Letters({ bag, onBag }: { bag: number; onBag: (bag: number) => void }) 
             </li>
           ))}
         </ul>
+        {later && <p>{`More letters will come ${later.when}.`}</p>}
         <p className="note end">
           Playing as a tester? <a href={link('notes')}>Copy your notes</a>. They stay in this browser until you share them.
+          {later && (
+            <>
+              {' '}
+              You can also{' '}
+              <button className="text" onClick={() => onBag(later.bag)}>
+                open the next three early
+              </button>
+              .
+            </>
+          )}
         </p>
         <button className="text" onClick={() => open(steps[0])}>
-          Read them again
+          Answer them again
         </button>
-        {bag > 0 && (
+        {isRead(bag - 1) && (
           <button className="text" onClick={() => onBag(bag - 1)}>
             Earlier letters
           </button>
         )}
-        {bag < BAGS.length - 1 ? <Primary onClick={() => onBag(bag + 1)}>Open three more</Primary> : <Primary onClick={() => location.assign('?campus')}>Back to campus</Primary>}
+        {ahead !== null ? <Primary onClick={() => onBag(ahead)}>Open three more</Primary> : <Primary onClick={() => location.assign('?campus')}>Back to campus</Primary>}
       </>
     ) : (
       <>

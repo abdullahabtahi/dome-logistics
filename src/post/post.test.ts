@@ -1,9 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as THREE from 'three'
+import { Changes } from '../campus/changes'
 import { CAST } from '../campus/cast'
 import { CUSTOMERS } from '../campus/customers'
-import { PLACES } from '../campus/layout'
+import { talkTo } from '../campus/talk'
+import { CHAPTERS, loadCampus, NEW_CAMPUS, showing } from '../campus/progress'
+import { PLACES, type PlaceId } from '../campus/layout'
 import { BAG_NOTES, MISSIONS } from '../game/missions'
-import { BAGS, CHILDREN, helpersFor, LETTERS, listBy, REMEMBER, SIGNS, TEA, teaAfter, tell, type Letter } from './letters'
+import { BAGS, bagToOpen, comingBag, helpersFor, nextBag, onDesk, postSaves, stillToHelp, withPost } from './bags'
+import { CHILDREN, LETTERS, listBy, REMEMBER, SIGNS, TEA, teaAfter, tell, type Letter } from './letters'
 import { BOATS, closeUp, IN_TIN, ON_FRIDAY, tinAfter, yearOf } from './fourth'
 import { HALLS } from './room'
 import { INN, morning, RAIN } from './second'
@@ -212,5 +217,96 @@ describe('the hall', () => {
     const hand = (to: Letter['to'] | null, sent: boolean) => postView({ letter, to, sent, fix: null, tried: false }).things.find(({ id }) => id === 'letter')!.touch
     const wrong = helpersFor(letter.id).find((id) => id !== letter.to)!
     expect([hand(null, false), hand(wrong, true), hand(letter.to, true)]).toEqual(['drag', 'drag', undefined])
+  })
+})
+
+describe('on the campus', () => {
+  const upTo = (count: number, opened = false) => ({ ...NEW_CAMPUS, repaired: CHAPTERS.slice(0, count).map(({ place }) => place), opened })
+  const finish = (...bags: number[]) => bags.forEach((bag) => postSaves[bag]!.store(postSaves[bag]!.move(postSaves[bag]!.fresh, 'Done')))
+  beforeEach(() => {
+    const stored = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => stored.set(key, value) })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('never brings a letter that needs somebody you haven’t helped', () => {
+    BAGS.forEach(({ steps, helpers }, bag) => {
+      const opens = Array.from({ length: 10 }, (_, count) => count).find((count) => !stillToHelp(bag, upTo(count)).length)!
+      ;[...helpers, ...steps.map((id) => LETTERS[id].to)].forEach((who) => expect(upTo(opens).repaired, `bag ${bag}, ${who}`).toContain(CAST.find(({ id }) => id === who)!.place))
+    })
+    // The first after the Sorting Lab, the second two missions later, and the rest once all nine are done.
+    expect([3, 4, 5, 6, 8, 9].map((count) => BAGS.filter((_, bag) => !stillToHelp(bag, upTo(count)).length).length)).toEqual([0, 1, 1, 2, 2, 4])
+  })
+  it('has letters waiting until the open ones are read, and lets your own parcel come first', () => {
+    expect([onDesk(upTo(3)), onDesk(upTo(4))]).toEqual([null, 'first'])
+    postSaves[0]!.store(postSaves[0]!.move(postSaves[0]!.fresh, 'Swim'))
+    expect(onDesk(upTo(4))).toBe('begun')
+    finish(0)
+    expect([onDesk(upTo(4)), onDesk(upTo(5)), onDesk(upTo(6))]).toEqual(['read', 'read', 'more'])
+    expect([onDesk(upTo(9)), onDesk(upTo(9, true))]).toEqual([null, 'more'])
+    finish(1, 2, 3)
+    expect(onDesk(upTo(9, true))).toBe('read')
+  })
+  it('says when the next letters come, and it’s true', () => {
+    finish(0)
+    expect([comingBag(upTo(4)), comingBag(upTo(6))]).toEqual([{ bag: 1, when: 'once Dispatch Tower’s report is repaired' }, { bag: 2, when: 'once every order has arrived' }])
+    expect(comingBag(upTo(9))).toBeNull()
+    // Nobody is told to wait for letters they've already answered.
+    finish(1)
+    expect(comingBag(upTo(4))!.bag).toBe(2)
+  })
+  it('goes by who has been helped, not by how many, when missions are done out of order', () => {
+    const only = (...repaired: PlaceId[]) => ({ ...NEW_CAMPUS, repaired })
+    const third = only('ledger', 'dispatch', 'signal', 'works')
+    expect([nextBag(third), bagToOpen(third), onDesk(third)]).toEqual([2, 2, 'first'])
+    finish(0)
+    const fourth = only('yard', 'intake', 'archive', 'lab', 'ledger', 'procurement', 'works')
+    expect([nextBag(fourth), bagToOpen(fourth), onDesk(fourth)]).toEqual([3, 3, 'more'])
+  })
+  it('always opens the letters that Halden offers', () => {
+    const places = CHAPTERS.map(({ place }) => place)
+    // Every way of having done some of the nine missions, with none, some or all of the bags read.
+    for (const read of [[], [0], [0, 1], [2]]) {
+      finish(...read)
+      for (let set = 0; set < 2 ** places.length - 1; set++) {
+        const save = { ...NEW_CAMPUS, repaired: places.filter((_, i) => set & (1 << i)) }
+        const desk = onDesk(save)
+        if (desk === 'first' || desk === 'more') expect(stillToHelp(bagToOpen(save), save)).toEqual([])
+      }
+    }
+  })
+  it('puts letters on the desk and a marker over Halden, and never makes them the goal', () => {
+    const [before, after] = [withPost(upTo(3)), withPost(upTo(4))]
+    expect([before.letters, after.letters]).toEqual([false, true])
+    expect(before.waiting).not.toContain('halden')
+    expect(after.waiting).toContain('halden')
+    expect(after.goal).toBe('imre')
+    const changes = new Changes(new THREE.MeshBasicMaterial())
+    const seen = () => changes.group.children.filter(({ visible }) => visible).length
+    const bare = seen()
+    changes.setLetters(true)
+    expect(seen()).toBe(bare + 1)
+  })
+  it('opens at the bag that is due, and stays with one that somebody has begun', () => {
+    expect(bagToOpen(NEW_CAMPUS)).toBe(0)
+    finish(0)
+    expect([bagToOpen(upTo(4)), bagToOpen(upTo(6))]).toEqual([0, 1])
+    postSaves[1]!.store(postSaves[1]!.move(postSaves[1]!.fresh, 'Rain'))
+    expect(bagToOpen(upTo(4))).toBe(1)
+    finish(1, 2, 3)
+    expect(bagToOpen(upTo(9))).toBe(BAGS.length - 1)
+  })
+  it('is offered by Halden, and changes nothing else that Halden says or the board shows', () => {
+    const save = upTo(4)
+    const [without, waiting, read] = [null, 'more' as const, 'read' as const].map((desk) => talkTo('halden', save, desk))
+    expect(waiting!.lines.slice(0, 2)).toEqual(without!.lines)
+    expect(waiting!.actions!.map(({ does }) => does)).toEqual(['?post', 'reports'])
+    expect(read!.lines).toEqual(without!.lines)
+    expect(read!.actions!.map(({ does }) => does)).toEqual(['reports', '?post'])
+    const before = [showing(save), loadCampus()]
+    finish(0, 1)
+    expect([showing(save), loadCampus()]).toEqual(before)
+    // At the very end, the parcel is all there is to talk about.
+    expect(talkTo('halden', upTo(9), onDesk(upTo(9))).actions!.map(({ does }) => does)).toEqual(['parcel'])
   })
 })

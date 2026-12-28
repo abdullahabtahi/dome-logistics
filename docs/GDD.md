@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.33 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [SC4x map](sc4x-concept-map.md) · [SC0x map](sc0x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
+**Version:** 0.34 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [SC4x map](sc4x-concept-map.md) · [SC0x map](sc0x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -129,6 +129,7 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | D-053 | 2026-12-28 | Open SC0x with one mission, on averages and spread | all five at once; more SC4x | Most of SC0x and SC1x rests on it, and the format hasn't been tried on numbers | [SC0x map](sc0x-concept-map.md) |
 | D-054 | 2026-12-28 | A course building shows progress on itself, and never touches the nine reports or the ending | a tenth report; a new board | The SC4x story is finished and true. Another number on its board would break both | [Bead Room](features/bead-room/design.md) |
 | D-055 | 2026-12-28 | Mix the finished ideas in letters to Halden, before any second SC0x mission. Three letters first, for the author to try | a second SC0x mission now; more SC4x missions | Every mission gives its idea away by where it happens. This reuses what is built, needs no testers to start, and keeps D-053 | [Morning post](features/morning-post/design.md) |
+| D-056 | 2026-12-28 | Letters come to Halden's desk once everyone they need has been helped, and never become the goal | a new button in the toolbar; all twelve letters at once; making them part of the story's order | A letter is only fair if you've met its ideas. The nine missions stay the main path | [Morning post](features/morning-post/design.md) |
 
 Evidence for these choices is in the [literature review](literature-review.md).
 
@@ -145,6 +146,7 @@ Accounts, leaderboards, multiplayer, AI characters, certificates, and any graded
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.34 (2026-12-28):** the morning post is on the campus, at a desk beside Halden; D-056 logged.
 **0.33 (2026-12-28):** six more letters in the morning post, for the people from the five later missions.
 **0.32 (2026-12-28):** three harder letters in the morning post, two of them a pair that look alike and need different ideas.
 **0.31 (2026-12-28):** Halden's morning post designed, with three letters to try at `?post`; D-055 logged.

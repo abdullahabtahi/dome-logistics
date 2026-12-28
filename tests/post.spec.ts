@@ -12,9 +12,15 @@ const fix = async (page: Page, name: RegExp) => {
   await click(page, name)
   await click(page, 'Try it')
 }
-/** Somebody halfway through the story. */
-const CAMPUS = JSON.stringify({ version: 1, spot: null, repaired: ['yard', 'intake', 'archive', 'lab'], news: null, finished: { yard: 1, intake: 1, archive: 1, lab: 1 }, reviewed: [], opened: false })
-const played = (page: Page) => page.addInitScript((save) => localStorage.setItem('dome-logistics:campus', save), CAMPUS)
+const ORDER = ['yard', 'intake', 'archive', 'lab', 'ledger', 'dispatch', 'procurement', 'signal', 'works']
+/** Somebody who has finished this many missions, just now. */
+const campusAt = (count: number, more: object = {}) => {
+  const repaired = ORDER.slice(0, count)
+  return JSON.stringify({ version: 1, spot: null, repaired, news: null, finished: Object.fromEntries(repaired.map((id) => [id, Date.now()])), reviewed: [], opened: false, ...more })
+}
+const CAMPUS = campusAt(4)
+const ALL_NINE = campusAt(9, { opened: true })
+const played = (page: Page, save = CAMPUS) => page.addInitScript((stored) => localStorage.getItem('dome-logistics:campus') ?? localStorage.setItem('dome-logistics:campus', stored), save)
 
 test('answers all three letters, wrong turns included, and leaves the campus as it was', async ({ page }) => {
   const errors: string[] = []
@@ -72,7 +78,7 @@ test('answers all three letters, wrong turns included, and leaves the campus as 
 })
 
 test('three harder letters follow, and keep their own place', async ({ page }) => {
-  await played(page)
+  await played(page, ALL_NINE)
   await page.addInitScript(() => localStorage.getItem('dome-logistics:post') ?? localStorage.setItem('dome-logistics:post', JSON.stringify({ version: 1, screen: 'Done', helped: false })))
   await page.goto('/?post')
   // Somebody who finished the first three is taken straight to the next.
@@ -109,11 +115,11 @@ test('three harder letters follow, and keep their own place', async ({ page }) =
   await fix(page, /^Check the cook/)
   await click(page, 'Finish')
   await expect(heading(page)).toHaveText('Three harder ones answered.')
-  expect(await page.evaluate(() => localStorage.getItem('dome-logistics:campus'))).toBe(CAMPUS)
+  expect(await page.evaluate(() => localStorage.getItem('dome-logistics:campus'))).toBe(ALL_NINE)
   await click(page, 'Earlier letters')
   await expect(heading(page)).toHaveText('Three letters answered.')
   // Reading the first ones again doesn't hide the ones that were never opened.
-  await click(page, 'Read them again')
+  await click(page, 'Answer them again')
   await expect(page.getByText('A pot of tea has cost')).toBeVisible()
   await page.reload()
   await expect(page.getByText('My sheets have turned blue')).toBeVisible()
@@ -130,7 +136,7 @@ const skipTo = (page: Page, bag: number) =>
   }, bag - 1)
 
 test('the third bag brings new people, and one of them gets two letters', async ({ page }) => {
-  await played(page)
+  await played(page, ALL_NINE)
   await skipTo(page, 3)
   await page.goto('/?post')
   await expect(page.getByText('My sheets have turned blue')).toBeVisible()
@@ -163,13 +169,13 @@ test('the third bag brings new people, and one of them gets two letters', async 
   await fix(page, /^Tilda and Wes/)
   await click(page, 'Finish')
   await expect(heading(page)).toHaveText('Three more, and four new people.')
-  expect(await page.evaluate(() => localStorage.getItem('dome-logistics:campus'))).toBe(CAMPUS)
+  expect(await page.evaluate(() => localStorage.getItem('dome-logistics:campus'))).toBe(ALL_NINE)
   await click(page, 'Open three more')
   await expect(page.getByText('Our tin had 20 coins')).toBeVisible()
 })
 
 test('the fourth bag is about quick answers, and ends the post', async ({ page }) => {
-  await played(page)
+  await played(page, ALL_NINE)
   await skipTo(page, 4)
   await page.goto('/?post')
   await send(page, 'Teo')
@@ -200,9 +206,9 @@ test('the fourth bag is about quick answers, and ends the post', async ({ page }
   await fix(page, /^The Heron/)
   await expect(page.locator('.idea')).toContainText('Procurement Office')
   await click(page, 'Finish')
-  await expect(heading(page)).toHaveText('Twelve letters answered.')
+  await expect(heading(page)).toHaveText('Three quick answers, looked at twice.')
   await expect(page.getByRole('button', { name: 'Open three more' })).toHaveCount(0)
-  expect(await page.evaluate(() => localStorage.getItem('dome-logistics:campus'))).toBe(CAMPUS)
+  expect(await page.evaluate(() => localStorage.getItem('dome-logistics:campus'))).toBe(ALL_NINE)
   await page.getByRole('link', { name: 'Copy your notes' }).click()
   await expect(page.getByRole('textbox', { name: 'Your notes' })).toHaveValue(/Finished Halden’s morning post, quick answers: yes/)
 })
@@ -290,6 +296,7 @@ const RIGHT: Record<string, readonly [bag: number, to: string, fix: RegExp]> = {
 }
 for (const [width, height] of [[1280, 640], [1024, 600]] as const) {
   test(`every move is in reach at ${width}×${height}`, async ({ page }) => {
+    await played(page, ALL_NINE)
     await page.setViewportSize({ width, height })
     for (const [screen, [bag, to, right]] of Object.entries(RIGHT)) {
       await page.goto('/?post')
@@ -312,3 +319,57 @@ for (const [width, height] of [[1280, 640], [1024, 600]] as const) {
     }
   })
 }
+
+test('Halden has letters once the first four missions are done, and they lead there and back', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await played(page, campusAt(4, { news: 'lab' }))
+  await page.goto('/?campus')
+  await expect(page.locator('.caption')).toContainText('people outside the campus have written to Halden', { timeout: 20000 })
+  await click(page, 'Carry on')
+  // The next mission is still the goal.
+  await expect(page.getByText('Find Imre at Ledger House')).toBeVisible()
+  await click(page, 'Places')
+  await click(page, 'Halden')
+  await click(page, 'Open the letters')
+  await expect(page.getByText('A pot of tea has cost')).toBeVisible()
+  await send(page, 'Juno')
+  await fix(page, /^Keep the price/)
+  await click(page, 'Next letter')
+  await send(page, 'Ines')
+  await fix(page, /^Put every child/)
+  await click(page, 'Next letter')
+  await send(page, 'Teo')
+  await fix(page, /^Ask about ten/)
+  await click(page, 'Finish')
+  await expect(page.locator('.desk')).toContainText('More letters will come once Dispatch Tower’s report is repaired.')
+  await click(page, 'Back to campus')
+  await expect(page.locator('.campus')).toHaveAttribute('data-ready', 'true', { timeout: 15000 })
+  await expect(page.locator('.tally')).toContainText('50%')
+  await click(page, 'Places')
+  await click(page, /^Dome Hall/)
+  await click(page, 'Look back at the letters')
+  await expect(heading(page)).toHaveText('Three letters answered.')
+  // A tester can still go on.
+  await click(page, 'open the next three early')
+  await expect(page.getByText('One of my guests isn’t on the cook’s list')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('there are no letters before the people they need have been helped, and after the ending they wait for you', async ({ page }) => {
+  await played(page, campusAt(3))
+  await page.goto('/?campus')
+  await click(page, 'Places')
+  await click(page, /^Dome Hall/)
+  await expect(page.getByRole('button', { name: 'Show me the nine reports' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open the letters' })).toHaveCount(0)
+  await page.evaluate((save) => localStorage.setItem('dome-logistics:campus', save), ALL_NINE)
+  await page.goto('/?campus')
+  await expect(page.locator('.hud')).toContainText('There are letters on Halden’s desk')
+})
+
+test('the plain version has no campus to wait for', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('dome-logistics:post:plain', JSON.stringify({ version: 1, screen: 'Done', helped: false })))
+  await page.goto('/?post&plain')
+  await expect(page.getByText('One of my guests isn’t on the cook’s list')).toBeVisible()
+})

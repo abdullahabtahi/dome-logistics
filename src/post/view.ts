@@ -1,5 +1,6 @@
 import type { PlaceView, Thing, Wire } from '../campus/view'
-import { CHILDREN, helpersFor, listBy, NAMES, SIGNS, TEA, teaAfter, tell, type Helper, type Letter } from './letters'
+import { helpersFor, NAMES, type Helper } from './bags'
+import { CHILDREN, listBy, SIGNS, TEA, teaAfter, tell, type Letter } from './letters'
 import { LATER_MODELS } from './models'
 import { INN, morning, RAIN } from './second'
 

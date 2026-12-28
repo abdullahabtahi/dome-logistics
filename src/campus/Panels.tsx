@@ -3,6 +3,7 @@ import { CAST } from './cast'
 import { CUSTOMERS } from './customers'
 import { placeById, PLACES, REPORTS, type Place } from './layout'
 import { CHAPTERS, due, ideasIn, isLesson, isOpen, mended, type CampusSave } from './progress'
+import { lettersWait, onDesk } from '../post/bags'
 import type { Target } from './world'
 
 function Panel({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -41,6 +42,18 @@ export function Places({ save, onGo, onClose }: { save: CampusSave; onGo: (id: T
   return (
     <Panel title="Places" onClose={onClose}>
       <p className="note">{`You’ve helped ${mended(save)} of ${REPORTS.length} people in the SC4x quarter.`}</p>
+      {lettersWait(onDesk(save)) && (
+        <div>
+          <h3>Letters to answer</h3>
+          <ul className="places post">
+            <li>
+              <button onClick={() => onGo('halden')}>
+                <b>Halden</b>
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
       {queue.length > 0 && (
         <div>
           <h3>Waiting at Dome Hall</h3>

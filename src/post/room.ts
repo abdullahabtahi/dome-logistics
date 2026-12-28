@@ -2,7 +2,7 @@ import { CAST, PLAYER, type PersonId } from '../campus/cast'
 import type { Kit } from '../campus/kit'
 import { DEEP, desk, ROOM, shell, WIDE, windows } from '../campus/rooms'
 import type { Site } from '../campus/sites'
-import { BAGS } from './letters'
+import { BAGS } from './bags'
 import { TRAY_AT } from './view'
 
 const STONE = '#E3D9C3'

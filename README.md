@@ -36,6 +36,8 @@ One mission from another course, SC0x (Supply Chain Analytics), is open too:
 
 Every mission starts by doing the job by hand. The idea gets its name afterwards, and then you solve a new problem alone. A week later, one more turns up.
 
+Once you've finished the first four, people outside the campus start writing to Halden. Their letters never say which idea they need. That's for you to work out.
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 22.13 or newer, and [pnpm](https://pnpm.io).
