@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CHAPTERS } from '../campus/progress'
 import { ALL, CHORES, GATE, minutesOf, NEEDED, RETURNS, ROBOT, ROBOTS, runWith, shareOut, wrongJobs, type Job } from './puzzles'
-import { ENTERING, HINTS } from './script'
+import { ENTERING, HINTS, worksSave } from './script'
 import { cutView, jobsView, lineView } from './view'
 
 const everyPick = (jobs: readonly Job[]) => jobs.reduce<Record<string, string>[]>((all, { id, options }) => all.flatMap((one) => options.map(([value]) => ({ ...one, [id]: value }))), [{}])
@@ -42,4 +42,8 @@ describe('what the workshop shows', () => {
 it('keeps every line short', () => {
   Object.values(ENTERING).forEach((lines) => expect(lines.map(({ says }) => says).join(' ').split(' ').length).toBeLessThanOrEqual(26))
   Object.values(HINTS).flat().forEach(({ says }) => expect(says.split(' ').length).toBeLessThanOrEqual(26))
+})
+
+it('carries on at Robots for anyone who had saved on the old Why step', () => {
+  expect(worksSave.read(JSON.stringify({ version: 1, screen: 'Why', furthest: 'Why', helped: false }))).toMatchObject({ screen: 'Robots', furthest: 'Robots' })
 })

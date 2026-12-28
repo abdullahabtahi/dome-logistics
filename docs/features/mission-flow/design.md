@@ -38,7 +38,12 @@ Every mission assumes **no experience at all**, and moves through the same six s
 | **Signal Point** | Find order 105 from its scans | Judge, Trace | Ring everyone it reached | Faulty plugs |
 | **The Works** | Send one parcel, step by step | Cut, Robots | Stop it, a robot, or a person | The town gate |
 
-**Why** follows the name in every mission. It asks one question: could you explain this to somebody else?
+**Why** usually follows the name. It asks one question: could you explain this to somebody else?
+
+**Later missions can break the pattern.** The early ones keep the same steps, because a steady shape helps beginners. After that, a step has to earn its place:
+- Drop **Name** when the idea can be named at the moment the player gets it right (Signal Point).
+- Drop **Why** when **Alone** makes the player use the reason (The Works).
+- Never drop both, and never drop **Alone**.
 
 **Checks for a new mission**
 - Is what happens after each answer really true, if you think it through?
@@ -75,7 +80,7 @@ Every mission assumes **no experience at all**, and moves through the same six s
 
 **Rule for a missed question:** ask the same idea in a different case. If that is missed too, test the idea it depends on. Then add the weakest one to the path. This is a simple list of prerequisites, not AI.
 
-**Explain it:** the **Why** step asks for the reason after a correct answer, to catch lucky guesses.
+**Explain it:** the **Why** step asks for the reason after a correct answer, to catch lucky guesses. Where a mission has no **Why**, **Alone** has to catch them.
 
 ## Prerequisites for Query Yard
 
@@ -167,6 +172,7 @@ Tried first in The Archive. The user said it felt better, so every mission has i
 - Without 3D, the desk alone is enough to finish.
 
 ## History
+- 2026-12-28: later missions may drop **Name** or **Why** (D-048). Tried on Signal Point and The Works first.
 - 2026-12-27: rebuilt around the teaching sequence, with a by-hand opening for Query Yard (D-027). Missions work at 200% zoom (D-028).
 - 2026-12-27: missions moved onto the live campus, with the delivery run and sound (D-024 to D-026).
 - 2026-12-27: mission level built for mission 1, with goals in the yard and word tiles (D-017). Campus and building levels are still designs.

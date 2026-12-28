@@ -1,3 +1,4 @@
+import { toggle } from '../game/hands'
 import { play } from '../game/sound'
 import { Help } from '../ui/Help'
 import { Pairs, type Picks } from '../ui/Pairs'
@@ -29,6 +30,11 @@ export function DoScreen({ done, onDo, onNext }: { done: readonly string[]; onDo
 }
 
 export function CutScreen({ kept, solved, onKeep, onTry, onSay, onNext }: { kept: readonly string[]; solved: boolean; onKeep: (kept: readonly string[]) => void; onTry: () => void; onSay: Say; onNext: () => void }) {
+  /** One step at a time, so there's still something left to work out. */
+  const showOne = () => {
+    const next = ALL.find((id) => kept.includes(id) !== NEEDED.includes(id))
+    if (next) onKeep(toggle(kept, next))
+  }
   return (
     <>
       <Task>{solved ? 'Ten minutes gone, and nobody missed them.' : 'Which steps would you stop doing?'}</Task>
@@ -54,7 +60,7 @@ export function CutScreen({ kept, solved, onKeep, onTry, onSay, onNext }: { kept
       </div>
       {!solved && (
         <div className="aids">
-          <Help hints={HINTS.Cut} onSay={onSay} onShow={() => onKeep(NEEDED)} />
+          <Help hints={HINTS.Cut} onSay={onSay} onShow={showOne} />
           <span className="note">{`${minutesOf(kept)} minutes`}</span>
         </div>
       )}
@@ -89,7 +95,9 @@ export function NameScreen({ onNext }: { onNext: () => void }) {
       <dl className="meanings stacked">
         <div>
           <dt>The USA principle</dt>
-          <dd>Understand the process, simplify it, and only then automate it. You did the first two.</dd>
+          <dd>
+            {`Automate last. A robot that did all five steps would spend ${(minutesOf(ALL) - minutesOf(NEEDED)) * ROBOT} of its ${minutesOf(ALL) * ROBOT} minutes on nobody.`}
+          </dd>
         </div>
         <div>
           <dt>Automation</dt>

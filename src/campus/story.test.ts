@@ -207,8 +207,9 @@ describe('the queue at Dome Hall', () => {
   })
   it('isn’t hidden by a tree', () => {
     const { x, y, z } = TOWARDS_CAMERA
+    const trees = treeSpots()
     ;[[], ...steps].flatMap((done) => Object.values(standing(arrivedBy(done)))).forEach((spot) => {
-      for (let far = 0.5; far < 12; far += 0.5) expect(treeSpots().some((tree) => 1.2 + y * far < 4 * tree.size && Math.hypot(tree.spot[0] - spot[0] - x * far, tree.spot[1] - spot[1] - z * far) < 1)).toBe(false)
+      for (let far = 0.5; far < 12; far += 0.5) expect(trees.some((tree) => 1.2 + y * far < 4 * tree.size && Math.hypot(tree.spot[0] - spot[0] - x * far, tree.spot[1] - spot[1] - z * far) < 1)).toBe(false)
     })
   })
 })

@@ -10,7 +10,7 @@ import type { Picks } from '../ui/Pairs'
 import { boards, useMission } from '../ui/useMission'
 import { FOUND, HALT_AT, haltBy, MILK, misread, PLUGS, READINGS, ringRound, TRAIL, type Flaw, type Halt, type Stop } from './puzzles'
 import { SIGNAL } from './room'
-import { AloneScreen, JudgeScreen, LookScreen, NameScreen, TraceScreen } from './screens'
+import { AloneScreen, JudgeScreen, LookScreen, TraceScreen } from './screens'
 import { ENTERING, HALTED, HERE, JUDGED, NO_HALT, NO_STOP, REASONS, REVIEW, RUNG, signalSave, STEPS } from './script'
 import { milkView, readingView, ringView, trailView } from './view'
 
@@ -69,11 +69,9 @@ export function Signal() {
               answer(!first, `readings: ${READINGS.map(({ id }) => `${id} ${flaws[id]}`).join(', ')}`, first ? { who: 'Rafi', says: first.ifWrong } : JUDGED.right, { tried: true })
             }}
             onSay={say}
-            onNext={() => goTo('Name')}
+            onNext={() => goTo('Why')}
           />
         )
-      case 'Name':
-        return <NameScreen onNext={() => goTo('Why')} />
       case 'Why':
         return <WhyScreen task="Why did the board say 105 had arrived?" reasons={REASONS} who="Rafi" onSay={say} onNext={() => goTo('Trace')} />
       case 'Trace':
@@ -107,7 +105,7 @@ export function Signal() {
           />
         )
       case 'Done':
-        return <MissionDone page="signal" heading="Fewer readings, and you can trust them." able="You can now tell a good reading from a fresh one, and follow a problem back to its source and out to everyone it reached." onAgain={() => goTo('Look')} />
+        return <MissionDone page="signal" heading="Fewer readings, and you can trust them." able="You can now say what visibility needs, and follow a problem back to its source and out to everyone it reached." onAgain={() => goTo('Look')} />
     }
   }
 

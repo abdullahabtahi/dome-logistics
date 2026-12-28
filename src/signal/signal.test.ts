@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CHAPTERS } from '../campus/progress'
 import { FLAWS, FOUND, HALT_IDS, haltBy, MILK, misread, PLUGS, READINGS, ringRound, TRAIL, type Flaw } from './puzzles'
-import { ENTERING, HINTS, RUNG } from './script'
+import { ENTERING, HINTS, RUNG, signalSave } from './script'
 import { milkView, readingView, ringView, trailView } from './view'
 
 it('finds the parcel where it was scanned last, which is not the door', () => {
@@ -52,4 +52,9 @@ describe('what the room shows', () => {
 it('keeps every line short', () => {
   Object.values(ENTERING).forEach((lines) => expect(lines.map(({ says }) => says).join(' ').split(' ').length).toBeLessThanOrEqual(26))
   Object.values(HINTS).flat().forEach(({ says }) => expect(says.split(' ').length).toBeLessThanOrEqual(26))
+})
+
+it('carries on at Why for anyone who had saved on the old Name step', () => {
+  expect(signalSave.read(JSON.stringify({ version: 1, screen: 'Name', furthest: 'Name', helped: false }))).toMatchObject({ screen: 'Why', furthest: 'Why' })
+  expect(signalSave.read(JSON.stringify({ version: 1, screen: 'Name', furthest: 'Alone', helped: false }))).toMatchObject({ screen: 'Why', furthest: 'Alone' })
 })

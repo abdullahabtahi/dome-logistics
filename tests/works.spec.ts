@@ -35,9 +35,6 @@ test('plays the whole mission, wrong answers included, and changes the campus', 
   await click(page, 'Update the board')
   await expect(page.getByTestId('board')).toHaveText('88%')
   await click(page, 'Next')
-  await page.getByLabel('It would do the pointless steps').check()
-  await click(page, 'Check your reason')
-  await click(page, 'Next')
 
   await choose(page, 'Door to shelf', /Follows a line/)
   await choose(page, 'Across the yard', /Follows a line/)
@@ -75,12 +72,9 @@ test('someone who is lost everywhere is shown the way through', async ({ page })
   await page.goto('/?works')
   for (let i = 0; i < 5; i++) await page.locator('.desk .primary').click()
   await click(page, 'Next')
-  await shown(1, 1)
+  await shown(1, 3)
   await click(page, 'Send a parcel this way')
   await click(page, 'Update the board')
-  await click(page, 'Next')
-  await page.getByLabel('It would do the pointless steps').check()
-  await click(page, 'Check your reason')
   await click(page, 'Next')
   await shown(1, 3)
   await click(page, 'Switch them on')
@@ -91,7 +85,7 @@ test('someone who is lost everywhere is shown the way through', async ({ page })
   await expect(heading(page)).toHaveText('Half the work, and half a robot.')
 })
 
-for (const screen of ['Do', 'Cut', 'Name', 'Why', 'Robots', 'Alone', 'Done']) {
+for (const screen of ['Do', 'Cut', 'Name', 'Robots', 'Alone', 'Done']) {
   test(`Works ${screen} fits a small laptop without scrolling`, async ({ page }) => {
     await resumeAt(page, screen)
     await page.goto('/?works')
@@ -103,3 +97,12 @@ for (const screen of ['Do', 'Cut', 'Name', 'Why', 'Robots', 'Alone', 'Done']) {
     expect(Math.max(...over)).toBeLessThanOrEqual(0)
   })
 }
+
+test('the table of minutes stays clear of the words below it on a short window', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 })
+  await resumeAt(page, 'Name')
+  await page.goto('/?works')
+  const table = await page.locator('.desk table').boundingBox()
+  const words = await page.locator('.desk .meanings').boundingBox()
+  expect(table!.y + table!.height).toBeLessThanOrEqual(words!.y)
+})

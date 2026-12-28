@@ -2,7 +2,6 @@ import { Fragment, useMemo } from 'react'
 import { nextOf, toggle } from '../game/hands'
 import { REVIEWING } from '../game/mode'
 import { play } from '../game/sound'
-import { WhyScreen } from '../screens/WhyScreen'
 import { Goals } from '../ui/Goals'
 import { Mission } from '../ui/Mission'
 import { MissionDone } from '../ui/MissionDone'
@@ -11,7 +10,7 @@ import { boards, useMission } from '../ui/useMission'
 import { ALL, GATE, RETURNS, ROBOTS, runWith, shareOut, wrongJobs, type Job } from './puzzles'
 import { WORKS } from './room'
 import { CutScreen, DoScreen, JobsScreen, NameScreen, ROBOT_IDEA, SHARE_IDEA } from './screens'
-import { BUILT, CUT_RIGHT, DID, ENTERING, HINTS, REASONS, REVIEW, SHARED, STEPS, worksSave } from './script'
+import { BUILT, CUT_RIGHT, DID, ENTERING, HINTS, REVIEW, SHARED, STEPS, worksSave } from './script'
 import { cutView, jobsView, lineView, shortView } from './view'
 
 const BOARD = boards('works')
@@ -77,9 +76,7 @@ export function Works() {
           />
         )
       case 'Name':
-        return <NameScreen onNext={() => goTo('Why')} />
-      case 'Why':
-        return <WhyScreen task="What was wrong with a robot that did all five?" reasons={REASONS} who="Nell" onSay={say} onNext={() => goTo('Robots')} />
+        return <NameScreen onNext={() => goTo('Robots')} />
       case 'Robots':
         return (
           <JobsScreen

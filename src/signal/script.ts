@@ -3,9 +3,9 @@ import type { Reason } from '../screens/WhyScreen'
 import type { Line } from '../ui/Speech'
 import type { Halt, Recall, Rung } from './puzzles'
 
-export const STEPS = ['Look', 'Judge', 'Name', 'Why', 'Trace', 'Alone'] as const
+export const STEPS = ['Look', 'Judge', 'Why', 'Trace', 'Alone'] as const
 export type Screen = (typeof STEPS)[number] | 'Done'
-export const signalSave = chapterSave('signal', STEPS)
+export const signalSave = chapterSave('signal', STEPS, { Name: 'Why' })
 
 const rafi = (says: string): Line => ({ who: 'Rafi', says })
 const halden = (says: string): Line => ({ who: 'Halden', says })
@@ -13,8 +13,7 @@ const halden = (says: string): Line => ({ who: 'Halden', says })
 export const ENTERING: Record<Screen, Line[]> = {
   Look: [rafi('The board says 105 has arrived. The customer says it hasn’t. Every scan is here. Where is it?')],
   Judge: [rafi('So what else are my screens telling me? One thing is wrong with each of these.')],
-  Name: [halden('It went down!'), rafi('105 was at the town gate, not at the door. We’d counted it as delivered.')],
-  Why: [rafi('Nobody typed “delivered”. So why did the board say it?')],
+  Why: [halden('It went down!'), rafi('105 was at the town gate, not at the door. Nobody typed “delivered”, so why did the board say it?')],
   Trace: [rafi('Now something urgent. Two shops are selling sour milk.')],
   Alone: [rafi('We’ve stopped the farm. But some of that milk is already out there.')],
   Done: [rafi('I used to have a hundred readings. Now I have a few that I trust.')],
@@ -25,7 +24,7 @@ export const NO_STOP = rafi('Pick a place, and I’ll send somebody to look.')
 export const HERE = rafi('Found it! It’s been at the town gate since 11:20. The label won’t scan, so nobody sent it on.')
 export const JUDGED = {
   empty: rafi('Choose for all three first. There’s one of each.'),
-  right: rafi('One too old, one untrue, one half finished. And then there’s 105, which never arrived at all.'),
+  right: rafi('One too old, one untrue, one half finished. That’s not visibility. And 105 never arrived at all.'),
 }
 export const NO_HALT = rafi('Pick a place to stop it first.')
 export const HALTED: Record<Halt, Line> = {

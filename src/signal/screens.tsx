@@ -34,49 +34,19 @@ export function JudgeScreen({ picks, wrong, onPick, onTry, onSay, onNext }: { pi
   }
   return (
     <>
-      <Task>What’s wrong with each reading?</Task>
-      <Pairs items={READINGS.map(({ id, from, says, known }) => ({ id, label: from, says: <><b>{from}:</b> “{says}” {known}</>, options: FLAWS }))} picks={picks} wrong={wrong} locked={solved} onPick={onPick} />
+      <Task>{solved ? 'One thing was wrong with each.' : 'What’s wrong with each reading?'}</Task>
+      <Pairs items={READINGS.map(({ id, from, says, known, word }) => ({ id, label: from, says: <><b>{from}:</b> “{says}” {known} {solved && <b>Not {word}.</b>}</>, options: FLAWS }))} picks={picks} wrong={wrong} locked={solved} onPick={onPick} />
+      {solved && (
+        <p className="idea">
+          <b>Visibility</b> means timely, accurate and complete information, shared with everyone who has to act on it.
+        </p>
+      )}
       {!solved && (
         <div className="aids">
           <Help hints={HINTS.Judge} onSay={onSay} onShow={showOne} />
         </div>
       )}
       {solved ? <Primary onClick={onNext}>Update the board</Primary> : <Primary onClick={onTry}>Check the readings</Primary>}
-    </>
-  )
-}
-
-export function NameScreen({ onNext }: { onNext: () => void }) {
-  return (
-    <>
-      <Task>You can trust a reading that is all three.</Task>
-      <div className="list by-hand">
-        <table>
-          <caption>What each reading was not</caption>
-          <tbody>
-            {READINGS.map(({ id, from, word, flaw }) => (
-              <tr key={id}>
-                <td>{from}</td>
-                <td>{FLAWS.find(([one]) => one === flaw)![1]}</td>
-                <td>
-                  <b>not {word}</b>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <dl className="meanings stacked">
-        <div>
-          <dt>Visibility</dt>
-          <dd>Having timely, accurate and complete information, and sharing it with everyone who has to act on it.</dd>
-        </div>
-        <div>
-          <dt>Timely</dt>
-          <dd>Fresh enough for the job. A minute old for a fridge, a day old for a shelf.</dd>
-        </div>
-      </dl>
-      <Primary onClick={onNext}>Next</Primary>
     </>
   )
 }

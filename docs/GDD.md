@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.21 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](mission-1-build-plan.md)
+**Version:** 0.22 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -117,6 +117,7 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | D-045 | 2026-12-28 | Things in the room can be clicked and carried, tried first in The Archive | rooms that only act out the buttons; changing all nine at once | Doing it by hand should feel more like a game, and less like a form. One mission first, so the two can be compared | [mission flow](features/mission-flow/design.md), [Archive](features/archive/design.md) |
 | D-046 | 2026-12-28 | The touchable room goes to all nine missions. Click to choose, and carry only when the idea is about where something belongs | carrying everything; keeping it to one mission | The user tried The Archive and said it felt better | [mission flow](features/mission-flow/design.md) |
 | D-047 | 2026-12-28 | The queue at Dome Hall is made of the real customers behind the board's number. It gets shorter only when an order truly arrives | a crowd that shrinks after every mission | Marta still waiting while the board says "delivered" teaches the game's theme better than any line could | [campus](features/campus-character/design.md), [story](story.md) |
+| D-048 | 2026-12-28 | Later missions can drop **Name** or **Why** when play already does that job. Tried on Signal Point and The Works before any others | the same six or seven steps in all nine | By the fifth mission a player can feel what comes next. Early missions keep the pattern, because it helps beginners | [mission flow](features/mission-flow/design.md), [Signal Point](features/signal-point/design.md), [The Works](features/the-works/design.md) |
 
 Evidence for these choices is in the [literature review](../educational-games-literature-review.md).
 
@@ -133,6 +134,7 @@ Accounts, leaderboards, multiplayer, AI characters, certificates, and any graded
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.22 (2026-12-28):** Signal Point and The Works each lose a step, to break up the rhythm; D-048 logged.
 **0.21 (2026-12-28):** the campus shows your progress with a queue of real customers, flags and a closer return from each mission; D-047 logged.
 **0.20 (2026-12-28):** every mission's room can be used directly; D-046 logged.
 **0.19 (2026-12-28):** The Archive's room can be used directly, as a trial; D-045 logged.
