@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.29 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [SC4x map](sc4x-concept-map.md) · [SC0x map](sc0x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
+**Version:** 0.30 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [SC4x map](sc4x-concept-map.md) · [SC0x map](sc0x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -58,6 +58,7 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | Signal Point | implemented | v1 | Find a parcel that "has arrived", judge readings, and trace bad milk both ways | [design](features/signal-point/design.md) |
 | The Works | implemented | v1 | Cut a pointless process, then choose what robots should do | [design](features/the-works/design.md) |
 | Bead Room | implemented | v2 | SC0x's first mission. Stack last week's parcels, and find a promise the sign can keep | [design](features/bead-room/design.md) |
+| Morning post | in progress | v2 | Letters from outside the campus. Decide whose idea each one needs, then use it | [design](features/morning-post/design.md) |
 | Ending | implemented | v1 | Order 104 arrives, and the board says 100% honestly | [story](story.md) |
 | Sound | implemented | v1 | Small sounds made in the browser, with a mute button | — |
 | Course stubs | implemented | v1 | Four closed course buildings with notice boards | [design](features/campus-character/design.md) |
@@ -127,6 +128,7 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | D-052 | 2026-12-28 | Keep the story order as the main path, but let anyone go into a later mission with a quiet "Go in anyway" | locked doors; no order at all | The game is for people learning the whole course, who may only want this week's topic. The story still leads back to whatever comes first | [title page](features/title-page/design.md), [campus](features/campus-character/design.md) |
 | D-053 | 2026-12-28 | Open SC0x with one mission, on averages and spread | all five at once; more SC4x | Most of SC0x and SC1x rests on it, and the format hasn't been tried on numbers | [SC0x map](sc0x-concept-map.md) |
 | D-054 | 2026-12-28 | A course building shows progress on itself, and never touches the nine reports or the ending | a tenth report; a new board | The SC4x story is finished and true. Another number on its board would break both | [Bead Room](features/bead-room/design.md) |
+| D-055 | 2026-12-28 | Mix the finished ideas in letters to Halden, before any second SC0x mission. Three letters first, for the author to try | a second SC0x mission now; more SC4x missions | Every mission gives its idea away by where it happens. This reuses what is built, needs no testers to start, and keeps D-053 | [Morning post](features/morning-post/design.md) |
 
 Evidence for these choices is in the [literature review](literature-review.md).
 
@@ -143,6 +145,7 @@ Accounts, leaderboards, multiplayer, AI characters, certificates, and any graded
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.30 (2026-12-28):** Halden's morning post designed, with three letters to try at `?post`; D-055 logged.
 **0.29 (2026-12-28):** SC0x mapped, and its first mission designed and built; D-053 and D-054 logged.
 **0.28 (2026-12-28):** online at [dome-logistics.pages.dev](https://dome-logistics.pages.dev), with the author's name and links at the foot of the title page.
 **0.27 (2026-12-28):** a third outside review checked in the game. On phones, the campus controls and Query Yard's desk now fit; the keyboard shows on the title page's word; Places follows the story; Reset asks before it clears a query.

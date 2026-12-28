@@ -1,7 +1,7 @@
 type At = readonly [x: number, z: number]
 export type Thing = {
   id: string
-  kind: 'stand' | 'parcel' | 'truck' | 'flatbed' | 'card' | 'booth' | 'house' | 'person' | 'door' | 'drawer' | 'drawerOpen' | 'crate' | 'sign' | 'gate' | 'chair' | 'book' | 'station' | 'robot' | 'screen' | 'barge' | 'spot' | 'tray' | 'rod' | 'bead'
+  kind: 'stand' | 'parcel' | 'truck' | 'flatbed' | 'card' | 'booth' | 'house' | 'person' | 'door' | 'drawer' | 'drawerOpen' | 'crate' | 'sign' | 'gate' | 'chair' | 'book' | 'station' | 'robot' | 'screen' | 'barge' | 'spot' | 'tray' | 'rod' | 'bead' | 'letter'
   at: At
   tint: string
   label?: string

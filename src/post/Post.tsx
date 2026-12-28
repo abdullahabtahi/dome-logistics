@@ -1,0 +1,172 @@
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { loadCampus, showing } from '../campus/progress'
+import { POST } from '../game/missions'
+import { MISSES } from '../game/mode'
+import { record } from '../game/notes'
+import { play } from '../game/sound'
+import { Goals } from '../ui/Goals'
+import { Help } from '../ui/Help'
+import { Mission } from '../ui/Mission'
+import { Primary } from '../ui/Primary'
+import type { Line } from '../ui/Speech'
+import { Grid } from '../ui/tables'
+import { Task } from '../ui/Task'
+import { Ways } from '../ui/Ways'
+import { ARRIVES, CARRY, EMPTY, HELPERS, LETTERS, NAMES, postSave, REMEMBER, STEPS, tell, type Helper, type LetterId } from './letters'
+import { HALL } from './room'
+import { postView } from './view'
+
+type Work = { to: Helper | null; sent: boolean; fix: string | null; tried: boolean; /** Wrong answers since this part of the letter began. */ misses: number }
+const FRESH: Work = { to: null, sent: false, fix: null, tried: false, misses: 0 }
+/** The post changes nothing on campus, so the board says what it says there. */
+const TODAY = showing(loadCampus()).delivered
+
+/** Not a mission: letters that could need anybody's idea. It keeps its own place, and never touches the campus. */
+export function Post() {
+  const [save, setSave] = useState(postSave.load)
+  const { screen } = save
+  const [work, setWork] = useState(FRESH)
+  const [lines, setLines] = useState<readonly Line[]>(ARRIVES[screen])
+  const [attempt, setAttempt] = useState(0)
+  const { to, sent, fix, tried, misses } = work
+  const letter = LETTERS[screen === 'Done' ? 'Ferry' : screen]
+  const home = sent && to === letter.to
+  const done = tried && fix ? tell(letter, fix) : null
+  const solved = screen === 'Done' || (done?.right ?? false)
+
+  useEffect(() => record('open', `${POST.notes} ${postSave.load().screen}`), [])
+
+  const view = useMemo(() => (screen === 'Done' ? postView({ letter, to: letter.to, sent: true, fix: letter.fixes.find(({ id }) => tell(letter, id).right)!.id, tried: true }) : postView({ letter, to, sent, fix, tried })), [screen, letter, to, sent, fix, tried])
+
+  const open = (next: LetterId | 'Done') => {
+    const saved = postSave.move(save, next)
+    postSave.store(saved)
+    setSave(saved)
+    record('enter', `${POST.notes} ${next}`)
+    setWork(FRESH)
+    setLines(ARRIVES[next])
+    setAttempt(attempt + 1)
+  }
+  const say = (line: Line) => setLines([line])
+  const answer = (right: boolean, detail: string, line: Line, part: Partial<Work>) => {
+    play(right ? 'right' : 'wrong')
+    record('run', detail)
+    setWork({ ...work, ...part, misses: right ? 0 : misses + 1 })
+    say(line)
+  }
+
+  const choose = (id: Helper) => !home && setWork({ ...work, to: id, sent: false })
+  const send = (id: Helper | null) => {
+    if (!id) return say(EMPTY.send)
+    answer(id === letter.to, `${letter.id} to ${NAMES[id]}`, { who: NAMES[id], says: letter.sent[id] }, { to: id, sent: true })
+  }
+  const attemptFix = () => {
+    const helper = NAMES[letter.to]
+    if (!fix) return say({ who: helper, says: EMPTY.fix })
+    const { right, reply } = tell(letter, fix)
+    answer(right, `${letter.id}: ${fix}`, { who: helper, says: reply }, { tried: true })
+  }
+  /** Trays and the letter are the only things in the hall that a hand can use. */
+  const touch = (id: string) => {
+    if (id === 'letter') return say(CARRY)
+    play('pick')
+    choose(id as Helper)
+  }
+
+  const next = STEPS[STEPS.indexOf(letter.id) + 1] ?? 'Done'
+  const aids = misses >= MISSES && !solved && (
+    <div className="aids">
+      {home ? (
+        <Help key="fix" hints={[{ who: NAMES[letter.to], says: letter.hints.fix }]} onSay={say} onShow={() => setWork({ ...work, fix: letter.fixes.find(({ id }) => tell(letter, id).right)!.id, tried: false })} />
+      ) : (
+        <Help key="send" hints={[{ who: 'Halden', says: letter.hints.send }]} onSay={say} onShow={() => choose(letter.to)} />
+      )}
+    </div>
+  )
+
+  const desk =
+    screen === 'Done' ? (
+      <>
+        <Task>Three letters answered.</Task>
+        <p>The letters never said which idea they needed. Real problems rarely do.</p>
+        <ul className="asks">
+          {STEPS.map((id) => (
+            <li key={id}>
+              <b>{LETTERS[id].from}:</b> {LETTERS[id].solved}
+            </li>
+          ))}
+        </ul>
+        <p className="note end">
+          Playing as a tester? <a href="?notes">Copy your notes</a>. They stay in this browser until you share them.
+        </p>
+        <button className="text" onClick={() => open('Tea')}>
+          Read them again
+        </button>
+        <Primary onClick={() => location.assign('?campus')}>Back to campus</Primary>
+      </>
+    ) : (
+      <>
+        <Task key={home ? 'fix' : 'send'}>{solved ? letter.solved : home ? letter.task : 'Whose idea does this need?'}</Task>
+        {!home && (
+          <blockquote className="letter">
+            <p>{letter.body}</p>
+            <footer>{letter.from}</footer>
+          </blockquote>
+        )}
+        {!solved && (
+          <div className="enclosed">
+            <Grid table={{ columns: [...letter.table.columns], rows: letter.table.rows.map((row) => [...row]), total: letter.table.rows.length }} name={letter.table.name} />
+          </div>
+        )}
+        {home ? (
+          <Ways label={letter.task} options={letter.fixes.map(({ id, does }) => [id, does] as const)} picked={fix} verdict={done ? (done.right ? 'right' : 'wrong') : undefined} locked={solved} onPick={(id) => setWork({ ...work, fix: id, tried: false })} />
+        ) : (
+          <div className="ways helpers" role="group" aria-label="People to ask">
+            {HELPERS.map((id) => (
+              <button
+                key={id}
+                className="tile"
+                aria-pressed={to === id}
+                data-verdict={sent && to === id ? 'wrong' : undefined}
+                onClick={() => {
+                  play('pick')
+                  choose(id)
+                }}
+              >
+                <b>{NAMES[id]}</b> <small>{REMEMBER[id]}</small>
+              </button>
+            ))}
+          </div>
+        )}
+        {solved && <p className="idea">{letter.idea}</p>}
+        {aids}
+        {solved ? <Primary onClick={() => open(next)}>{next === 'Done' ? 'Finish' : 'Next letter'}</Primary> : home ? <Primary onClick={attemptFix}>Try it</Primary> : <Primary onClick={() => send(to)}>{to ? `Send it to ${NAMES[to]}` : 'Send the letter'}</Primary>}
+      </>
+    )
+
+  return (
+    <Mission
+      title={POST.title}
+      steps={STEPS}
+      furthest={save.furthest}
+      onStep={(step) => open(step as LetterId)}
+      onReset={() => {
+        record('reset')
+        if (screen !== 'Done') open(screen)
+      }}
+      screen={screen}
+      lines={lines}
+      linked={null}
+      onLink={() => {}}
+      place="Dome Hall"
+      delivered={TODAY}
+      site={HALL}
+      view={view}
+      goals={home ? <Goals goals={letter.goals} met={done && done.goals} /> : null}
+      onTouch={touch}
+      onDrop={(_, onto) => (sent && onto === to ? undefined : send(onto as Helper))}
+    >
+      <Fragment key={attempt}>{desk}</Fragment>
+    </Mission>
+  )
+}

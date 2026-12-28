@@ -9,7 +9,7 @@ export const REVIEWING = asked.has('review')
 /** A week later the point is to manage without help. It arrives after this many misses, so nobody stays stuck. */
 export const MISSES = 2
 /** The campus is the front door. A mission has its own address, so a tester can be sent straight to it. */
-export const PAGE = asked.has('about') ? 'about' : asked.has('notes') ? 'notes' : (MISSION_PAGES.find((page) => asked.has(page)) ?? (PLAIN || REVIEWING || asked.has('play') ? 'mission' : 'campus'))
+export const PAGE = asked.has('about') ? 'about' : asked.has('notes') ? 'notes' : asked.has('post') ? 'post' : (MISSION_PAGES.find((page) => asked.has(page)) ?? (PLAIN || REVIEWING || asked.has('play') ? 'mission' : 'campus'))
 /** Coming back from a mission, you're already on your feet. */
 export const ARRIVING = asked.has('campus')
 

@@ -10,5 +10,7 @@ export const MISSIONS = {
   works: { title: 'Stamped for nobody', notes: 'Works' },
   sc0: { title: 'The four-day promise', notes: 'Beads' },
 } as const
+/** Letters that mix the missions' ideas. It has an address and notes like a mission, but no building and no report. */
+export const POST = { title: 'Halden’s morning post', notes: 'Post' } as const
 export type MissionPage = keyof typeof MISSIONS
 export const MISSION_PAGES = Object.keys(MISSIONS) as MissionPage[]

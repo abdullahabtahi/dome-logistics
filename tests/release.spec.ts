@@ -13,7 +13,7 @@ test('the site is sent with its security headers, and names every licence', asyn
   for (const name of ['sql.js authors', '## gsap', '## three', '## react-dom']) expect(licences).toContain(name)
 })
 
-for (const address of ['', 'about', 'notes', 'play', 'intake', 'archive', 'lab', 'ledger', 'dispatch', 'procurement', 'signal', 'works', 'sc0']) {
+for (const address of ['', 'about', 'notes', 'play', 'intake', 'archive', 'lab', 'ledger', 'dispatch', 'procurement', 'signal', 'works', 'sc0', 'post']) {
   test(`the security policy blocks nothing on /?${address}`, async ({ page }) => {
     const blocked: string[] = []
     page.on('console', (message) => /Content Security Policy/i.test(message.text()) && blocked.push(message.text()))
