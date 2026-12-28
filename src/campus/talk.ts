@@ -1,21 +1,81 @@
 import { CAST, type PersonId, type Resident } from './cast'
 import { placeById, type PlaceId } from './layout'
-import { problemOf, type Problem } from './problems'
-import { CHAPTERS, due, type CampusSave } from './progress'
+import { MISSIONS, type MissionPage } from '../game/missions'
+import { CHAPTERS, due, isOpen, type CampusSave } from './progress'
 import type { Target } from './world'
 
 /** An address to go to, or the overview of the reports. */
-export type Action = 'reports' | `?${string}`
+export type Action = 'reports' | 'parcel' | `?${string}`
 export type Talk = {
   /** The person speaking, or nothing for a notice board. */
   person?: Resident
   title: string
   lines: readonly string[]
-  problem?: Problem
   actions?: readonly { label: string; does: Action }[]
 }
 
 const OPENS_LATER = 'This course opens later. SC4x is open now, in the quarter to the east.'
+
+const COUNTED = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'] as const
+
+/** The people who run a mission: what's wrong, how they ask you in, who to see first, and how they feel afterwards. */
+const HOSTS: Partial<Record<PersonId, { page: MissionPage; place: string; lines: readonly string[]; open?: string; first: string; after: readonly string[] }>> = {
+  juno: {
+    page: 'intake', place: 'Intake Hall',
+    lines: ['I rang the number on file. Wrong person. Again.'],
+    open: 'Come in and see how we write things down.',
+    first: 'See Ines at Query Yard first. Then I could really use you.',
+    after: ['I rang nine people today. All nine were who I expected.'],
+  },
+  mina: {
+    page: 'archive', place: 'the Archive',
+    lines: ['Somebody asked about Port Elm. The board says two orders. I’m sure there were more.'],
+    first: 'See Juno at Intake Hall first. Then come and count with me.',
+    after: ['I found one in ten seconds! I had time for tea.'],
+  },
+  teo: {
+    page: 'lab', place: 'the Sorting Lab',
+    lines: ['My machine knows which parcels will be late. It’s never been wrong!'],
+    open: 'Come and teach one yourself.',
+    first: 'See Mina at The Archive first. Then come and try it.',
+    after: ['Seven of eight, and I know which one it missed.', 'I’m prouder of that than I was of 100%.'],
+  },
+  imre: {
+    page: 'ledger', place: 'Ledger House',
+    lines: ['Sales says we have 12 chairs. The warehouse says 4. My books say 9.'],
+    open: 'Come in and help me count.',
+    first: 'See Teo at the Sorting Lab first. Then come and count with me.',
+    after: ['I closed the books on time today. First time ever.'],
+  },
+  odell: {
+    page: 'dispatch', place: 'Dispatch Tower',
+    lines: ['Three trucks are booked for Tuesday. I sent the messages myself. So where are they?'],
+    open: 'Come up and look at the messages with me.',
+    first: 'See Imre at Ledger House first. Then come and look at my messages.',
+    after: ['Every truck on my list has said yes.', 'My timetable is finally a timetable.'],
+  },
+  sol: {
+    page: 'procurement', place: 'the Procurement Office',
+    lines: ['Three suppliers, three demos. One of them had fireworks. I’m choosing today.'],
+    open: 'Come in and help me choose.',
+    first: 'See Odell at Dispatch Tower first. Then come and help me choose.',
+    after: ['It prints labels. There’s no app and no fireworks. I’ve never been happier.'],
+  },
+  rafi: {
+    page: 'signal', place: 'Signal Point',
+    lines: ['My screen says order 105 has arrived. The customer says it hasn’t.'],
+    open: 'Come up and help me find it.',
+    first: 'See Sol at the Procurement Office first. Then come and help me look.',
+    after: ['I used to have a hundred readings. Now I have a few that I trust.'],
+  },
+  nell: {
+    page: 'works', place: 'The Works',
+    lines: ['Every form gets stamped twice and copied once. So I’m building a robot to do it.'],
+    open: 'Come and send a parcel for me first.',
+    first: 'See Rafi at Signal Point first. Then come and see my robot.',
+    after: ['The best robot I ever built was the one we didn’t need.'],
+  },
+}
 
 /** What you hear depends on what you've already changed. */
 export function talkTo(id: Target['id'], save: CampusSave): Talk {
@@ -34,40 +94,36 @@ export function talkTo(id: Target['id'], save: CampusSave): Talk {
       ? { ...base, lines: ['104 went out with Ridge this morning.', 'It’s addressed to you, by the way.'], actions: [{ label: 'Try one new problem', does: '?review' }, { label: 'Play the fourth parcel again', does: '?play' }] }
       : { ...base, lines: ['Three trucks loaded. I count four parcels.', 'The list says three. Come and see.'], actions: [{ label: 'Go to the dock', does: '?play' }] }
   }
-  if (id === 'juno') {
-    if (save.repaired.includes('intake')) return { ...base, lines: ['I rang nine people today. All nine were who I expected.'], actions: [{ label: 'Try one new problem', does: '?intake&review' }, { label: 'Play the wrong number again', does: '?intake' }] }
-    const lines = ['I rang the number on file. Wrong person. Again.']
-    return fixed ? { ...base, lines: [...lines, 'Come in and see how we write things down.'], actions: [{ label: 'Go into Intake Hall', does: '?intake' }] } : { ...base, lines: [...lines, 'See Ines at Query Yard first. Then I could really use you.'] }
-  }
-  if (id === 'mina') {
-    if (save.repaired.includes('archive')) return { ...base, lines: ['I found one in ten seconds! I had time for tea.'], actions: [{ label: 'Try one new problem', does: '?archive&review' }, { label: 'Play one town, three names again', does: '?archive' }] }
-    const lines = ['Somebody asked about Port Elm. The board says two orders. I’m sure there were more.']
-    return save.repaired.includes('intake') ? { ...base, lines, actions: [{ label: 'Go into the Archive', does: '?archive' }] } : { ...base, lines: [...lines, 'See Juno at Intake Hall first. Then come and count with me.'] }
-  }
-  if (id === 'teo') {
-    if (save.repaired.includes('lab')) return { ...base, lines: ['Seven of eight, and I know which one it missed.', 'I’m prouder of that than I was of 100%.'], actions: [{ label: 'Try one new problem', does: '?lab&review' }, { label: 'Play the perfect score again', does: '?lab' }] }
-    const lines = ['My machine knows which parcels will be late. It’s never been wrong!']
-    return save.repaired.includes('archive') ? { ...base, lines: [...lines, 'Come and teach one yourself.'], actions: [{ label: 'Go into the Sorting Lab', does: '?lab' }] } : { ...base, lines: [...lines, 'See Mina at The Archive first. Then come and try it.'] }
+  const host = HOSTS[id as PersonId]
+  if (host) {
+    const { page, place, lines, open, first, after } = host
+    const name = MISSIONS[page].title
+    if (save.repaired.includes(page)) return { ...base, lines: after, actions: [{ label: 'Try one new problem', does: `?${page}&review` }, { label: `Play ${name[0]!.toLowerCase()}${name.slice(1)} again`, does: `?${page}` }] }
+    return isOpen(page, save) ? { ...base, lines: [...lines, ...(open ? [open] : [])], actions: [{ label: `Go into ${place}`, does: `?${page}` }] } : { ...base, lines: [...lines, first] }
   }
   if (id === 'halden') {
+    if (save.opened) return { ...base, lines: ['One hundred per cent. And this time I went round and checked.', 'New orders come in tomorrow. I hope it goes down, so we know it’s working.'], actions: [{ label: 'Show me the nine reports', does: 'reports' }] }
+    if (CHAPTERS.every(({ place }) => save.repaired.includes(place))) return { ...base, lines: ['Eighty-eight per cent, and every one of them is really there.', 'The last order came this morning. It’s number 104, and it has your name on it.'], actions: [{ label: 'Open your parcel', does: 'parcel' }] }
     // Follows the board, so the two always agree, even if someone opened a mission by its address.
     const mended = CHAPTERS.findLastIndex(({ place }) => save.repaired.includes(place)) + 1
+    const count = save.repaired.length
+    const [number, feeling] = [
+      ['100% delivered! Nine reports feed that board, one from every building in the quarter.', 'Although people do keep asking me where their parcels are.'],
+      ['The board went down to 75%, and people keep thanking me for it.', 'I used to like that number.'],
+      ['Fifty per cent. A bakery was confirming our deliveries.', 'I’ve stopped polishing the board.'],
+      ['Thirty-three per cent! Two orders were filed under names nobody searched for.', 'I’m starting to trust it.'],
+      ['Fifty per cent! It went up, and somebody checked.', 'I like this number better than the old one.'],
+      ['Thirty-eight. Sales had two orders that nobody else had seen.', 'At least we’re all reading the same book.'],
+      ['Sixty-three! Two loads arrived, because somebody waited for a yes.', 'I’ve stopped rounding up.'],
+      ['Seventy-five. That’s what it said when you started, only now I believe it.', 'And no fireworks.'],
+      ['Down to sixty-three. A parcel was at the gate, not at the door.', 'I’d rather know.'],
+      ['Eighty-eight per cent, and every one of them is really there.', 'Some of the other reports still need you.'],
+    ][mended]!
     return {
       ...base,
-      lines: [
-        [
-          '100% delivered! Nine reports feed that board, one from every building in the quarter.',
-          'Although people do keep asking me where their parcels are.',
-        ],
-        ['The board went down to 75%, and people keep thanking me for it.', 'One report mended. Eight to go. I used to like that number.'],
-        ['Fifty per cent. A bakery was confirming our deliveries.', 'Two reports mended. I’ve stopped polishing the board.'],
-        ['Thirty-three per cent! Two orders were filed under names nobody searched for.', 'Three reports mended. I’m starting to trust it.'],
-        ['Fifty per cent! It went up, and somebody checked.', 'Four reports mended. I like this number better than the old one.'],
-      ][Math.min(mended, 4)]!,
+      lines: [number!, count ? `${COUNTED[count - 1]} ${count > 1 ? 'reports' : 'report'} mended. ${feeling}` : feeling!],
       actions: [{ label: 'Show me the nine reports', does: 'reports' }],
     }
   }
-  const problem = problemOf(id as PersonId)!
-  if (save.solved.includes(problem.place)) return { ...base, lines: [problem.choices.find(({ right }) => right)!.happens, 'There’s more to sort out in there. Come back when the chapter opens.'] }
-  return { ...base, lines: [problem.says], problem }
+  return { ...base, lines: [`${person.job}.`] }
 }

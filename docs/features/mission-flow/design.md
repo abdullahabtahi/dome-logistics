@@ -17,18 +17,34 @@ The player walks to a building or picks it from Places. See the [campus](../camp
 ## The teaching sequence
 Every mission assumes **no experience at all**, and moves through the same six stages. The idea of starting from zero comes from [CS50](https://cs50.harvard.edu/x/), which is written for people "with or without prior programming experience" and teaches problem solving "both with and without code". The order of the stages comes from our [literature review](../../../educational-games-literature-review.md): support that fades, naming after doing, and spaced practice.
 
-| Stage | What the player does | Query Yard | Intake Hall | The Archive | Sorting Lab |
-|---|---|---|---|---|---|
-| **1. By hand** | Meets the problem with no computer and no new words | **Match:** load three trucks by matching numbers | **Ring:** make four phone calls | **Look:** count the files for one town | **Guess:** will three parcels be late? |
-| **2. Name it** | Hears the word for what they just did | "That's called a join" | "One fact, one place" (**Name**) | "You just cleaned some data" (**Name**) | "That's all machine learning is", then **Name** |
-| **3. Worked example** | Reads or follows a finished step | **Send:** the board's query, each line in plain words | **Sort:** Juno moves the first fact | **Find:** Mina writes the list | **Test:** Teo's finished machine beside yours |
-| **4. Finish one** | Completes a part-done version, with hints | **Fix**, with what each join keeps in plain words, then **Swap** | **Sort**, then **Share** | **Tidy**, then **Find** with the list | **Teach:** choose where the line goes |
-| **5. Alone** | Solves a new case. Help is there, but has to be asked for | **Alone** | **Alone** | **Alone** | **Alone** |
-| **6. Later** | Meets it again in a new place | Dock doors | Dock bookings | Product names | Scanner batteries |
+| Stage | What the player does |
+|---|---|
+| **1. By hand** | Meets the problem with no computer and no new words |
+| **2. Name it** | Hears the word for what they just did |
+| **3. Worked example** | Reads or follows a finished step |
+| **4. Finish one** | Completes a part-done version, with hints |
+| **5. Alone** | Solves a new case. Help is there, but has to be asked for |
+| **6. Later** | Meets it again a week later, in a new place |
 
-**Why** follows the name in both. It asks one question: could you explain this to somebody else?
+| Mission | By hand | Then | Alone | Later |
+|---|---|---|---|---|
+| **Query Yard** | Load three trucks by matching numbers | Send, Fix, Swap | Fill three gaps | Dock doors |
+| **Intake Hall** | Make four phone calls | Sort, Share | Give Rosa a card | Dock bookings |
+| **The Archive** | Count the files for one town | Tidy, Find | Choose which lists to keep | Product names |
+| **Sorting Lab** | Guess which parcels will be late | Teach, Test | Set up a fair test | Scanner batteries |
+| **Ledger House** | Work out how many chairs there are | Share, Trace | Fix three mistakes in the right place | People and carriers |
+| **Dispatch Tower** | Read three replies | Ask, Pay | Put four steps in order | Buying boxes |
+| **Procurement Office** | Buy by the demo, and regret it | Needs, Start | Choose one, and how to begin | Tracking the vans |
+| **Signal Point** | Find order 105 from its scans | Judge, Trace | Ring everyone it reached | Faulty plugs |
+| **The Works** | Send one parcel, step by step | Cut, Robots | Stop it, a robot, or a person | The town gate |
+
+**Why** follows the name in every mission. It asks one question: could you explain this to somebody else?
 
 **Checks for a new mission**
+- Is what happens after each answer really true, if you think it through?
+- Does the question only mention things every player has seen?
+- Would somebody actually pick each of the wrong answers to **Why**?
+- Can the player see why the board changes, before it does?
 - Is it easy enough? Early missions should need one clear idea at a time, and nothing typed.
 - Could someone who has never seen a table, a query or a key finish the first screen?
 - Is every new word used only after the player has done the thing it names?
@@ -114,6 +130,32 @@ Every mission assumes **no experience at all**, and moves through the same six s
 - Seven Brilliant screenshots supplied by the user.
 - [UX review by David Liao](https://medium.com/@liaoermos/ux-review-of-brilliant%E4%B8%A8turning-abstract-knowledge-into-a-hands-on-learning-experience-2ea33842de37): only the introduction was readable.
 - [Literature review](../../../educational-games-literature-review.md) for fading support, spacing and varied practice.
+
+## Touching the room
+Tried first in The Archive. The user said it felt better, so every mission has it.
+
+| Mission | Click | Carry |
+|---|---|---|
+| Query Yard | | **Match:** a parcel to its truck |
+| Intake Hall | **Ring:** each order, to make its call | |
+| The Archive | **Look, Find, Alone** | **Tidy:** a misspelled file to its pile |
+| Sorting Lab | **Alone:** a crate, to swap belts | **Guess:** parcels to a belt. **Teach:** the line |
+| Ledger House | **Count, Alone** | |
+| Dispatch Tower | **Check, Ask, Alone** | **Pay:** bills to trays |
+| Procurement Office | **Demo, Alone** | |
+| Signal Point | **Look, Trace, Alone** | |
+| The Works | **Do, Cut, Robots, Alone** | |
+
+- **Click** to choose something. **Carry** only when the idea is about where something belongs. Steps that gain nothing from it stay on the desk.
+- A thing that can be used grows a little under the pointer. Until the first touch, usable things stir gently, unless reduced motion is on.
+- While something is held, the place it would land lights up. It has to be nearer to that place than to where it came from, so a nudge never files anything.
+- It lands if the thing, the hand or the name it's held over is in the right place. A label can be picked up too.
+- The room must never give the answer away. In Query Yard, no parcel waits in front of its own truck.
+- If what you need to read is only on the desk, the choice stays on the desk. That's why Signal Point's **Judge** has no clicking.
+- Whatever you've chosen is written on its label, never shown by colour alone.
+- Letting go anywhere else sends it home. Reset, or any move on the desk, empties your hand.
+- Things that can't be used any more stop responding.
+- The desk always offers the same moves as buttons, for keyboards, small screens and browsers without 3D. Both use the same rules, so they can't disagree.
 
 ## On the campus
 - A mission opens at its own building. Intake Hall's roof lifts off, and Query Yard is seen up close. Streets, trees and traffic carry on around it.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ASKS, boardFor, CITIES, DRAWERS, drawersOf, INDEX, judgeTidy, LISTS, odd, piles, PRODUCTS, spendDay, type List, type Renames, type Tidying } from './puzzles'
+import { ASKS, boardFor, CITIES, dropFile, DRAWERS, drawersOf, INDEX, judgeTidy, LISTS, odd, openDrawer, piles, PRODUCTS, spendDay, type List, type Renames, type Tidying } from './puzzles'
 import { ENTERING } from './script'
 import { dayView, drawerView, looseView, pileView } from './view'
 
@@ -45,7 +45,7 @@ describe('finding things', () => {
 
 describe('what the archive shows', () => {
   it('has a different name for everything standing in it', () => {
-    for (const { things } of [looseView(CITIES, [], false), pileView(CITIES, {}, true, false), drawerView([1, 3], 'Hillam', false), dayView(spendDay(['weight', 'due day']))]) expect(new Set(things.map(({ id }) => id)).size).toBe(things.length)
+    for (const { things } of [looseView(CITIES, [], false), pileView(CITIES, {}, true, false), drawerView([1, 3], 'Hillam', false), dayView(spendDay(['weight', 'due day']), ['weight', 'due day'])]) expect(new Set(things.map(({ id }) => id)).size).toBe(things.length)
   })
   it('flags only the piles nobody would look for', () => {
     expect(pileView(CITIES, {}, true, false).things.filter(({ alert }) => alert).map(({ label }) => label)).toEqual(expect.arrayContaining(['P. Elm: 1', 'Pt Elm: 1']))
@@ -53,9 +53,39 @@ describe('what the archive shows', () => {
   })
   it('draws a line to every drawer that was opened', () => expect(drawerView([1, 2, 3], 'Hillam', false).wires).toHaveLength(3))
   it('shows who waited, and which lists nobody used', () => {
-    const { things } = dayView(spendDay(['city', 'weight']))
+    const { things } = dayView(spendDay(['city', 'weight']), ['city', 'weight'])
     expect(things.filter(({ alert }) => alert).map(({ label }) => label)).toEqual(['✗ weight: nobody asked', '✗ 8 drawers'])
   })
 })
 
 it('keeps every line short', () => Object.values(ENTERING).forEach((lines) => expect(lines.map(({ says }) => says).join(' ').split(' ').length).toBeLessThanOrEqual(26)))
+
+describe('using your hands', () => {
+  it('names a file after the pile it lands on', () => {
+    expect(dropFile(CITIES, {}, '105', '101')).toEqual({ 'Pt Elm': 'Port Elm' })
+    expect(dropFile(CITIES, { 'Pt Elm': 'Oakby' }, '105', '102')).toEqual({ 'Pt Elm': 'Port Elm' })
+    expect(dropFile(CITIES, { 'Pt Elm': 'Port Elm' }, '106', '105')).toEqual({ 'Pt Elm': 'Port Elm', 'P. Elm': 'Port Elm' })
+  })
+  it('ignores a file dropped on another misspelling, on its own pile, or one that was never wrong', () => {
+    expect(dropFile(CITIES, {}, '105', '106')).toBeNull()
+    expect(dropFile(CITIES, { 'Pt Elm': 'Port Elm' }, '105', '101')).toBeNull()
+    expect(dropFile(CITIES, {}, '103', '101')).toBeNull()
+  })
+  it('only lets you touch what can still be used', () => {
+    const usable = (view: ReturnType<typeof pileView>) => view.things.filter(({ touch }) => touch).map(({ id }) => id)
+    expect(usable(looseView(CITIES, [], true))).toEqual([])
+    expect(usable(pileView(CITIES, {}, false, false, true)).toSorted()).toEqual(['105', '106'])
+    expect(usable(pileView(CITIES, truth(CITIES), false, false))).toEqual([])
+    expect(new Set(pileView(CITIES, {}, false, false, true).things.map(({ pile }) => pile))).toEqual(new Set(['Port Elm', 'Oakby', 'Pt Elm', 'P. Elm']))
+    expect(pileView(CITIES, { 'Pt Elm': 'Oakby' }, true, false, true).things.find(({ id }) => id === '105')!.label).toBe('“Pt Elm”')
+    expect(usable(drawerView([1, 2], 'Hillam', false))).toHaveLength(6)
+    expect(usable(dayView(spendDay(['city', 'customer']), ['city', 'customer']))).toEqual([])
+  })
+  it('opens a drawer once, and points to the list instead of a wrong one', () => {
+    const first = { opened: [1], town: 'Hillam', done: false }
+    expect(openDrawer(first, 1)).toBe(first)
+    expect(openDrawer(first, 2)).toMatchObject({ opened: [1, 2], done: false })
+    expect(openDrawer({ opened: [1, 5], town: 'Oakby', done: false }, 2)).toBe('look at the list')
+    expect(openDrawer({ opened: [1, 5], town: 'Oakby', done: false }, 8)).toMatchObject({ done: true })
+  })
+})

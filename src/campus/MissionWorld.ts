@@ -15,6 +15,10 @@ import type { PlaceView, Thing } from './view'
 const ARRIVE = 1.5
 /** The bed of a truck, measured from its middle. */
 const BED = { y: 0.73, z: -0.9 }
+const SEAT = 1.7
+/** How high a thing is held, and how close to another it has to be let go to land on it. */
+const HELD = 1.1
+const NEAR = 2.8
 
 type Standing = { thing: Thing; group: THREE.Group; figure: Figure | null; wait: number }
 /** Where each label goes, in pixels from the corner of the window. */
@@ -41,6 +45,11 @@ export class MissionWorld {
   private arrived: number
   private started = false
   private glad = 0
+  private hovered: string | null = null
+  private pressed: string | null = null
+  private held: { id: string; grip: THREE.Vector3; at: THREE.Vector3; over: string | null } | null = null
+  /** Things you can touch stir a little, until you've touched one. */
+  private inviting = true
 
   /** `frame` is the part of the window the place has to fit into. The campus fills the rest. */
   constructor(private canvas: HTMLCanvasElement, private frame: HTMLElement, private site: Site, delivered: number, private calm: boolean, private onLabels: (labels: Labels) => void) {
@@ -93,9 +102,103 @@ export class MissionWorld {
     else this.board.value = value
   }
 
+  /** What is under the pointer that a hand can use, given in pixels from the corner of the window. */
+  hover(x: number, y: number) {
+    const ray = this.rayAt(x, y)
+    const near = [...this.standing.values()]
+      .filter(({ thing }) => thing.touch)
+      .flatMap(({ thing, group }) => {
+        const hit = ray.ray.intersectBox(new THREE.Box3().setFromObject(group).expandByScalar(0.12), new THREE.Vector3())
+        return hit ? [{ thing, far: hit.distanceTo(ray.ray.origin) }] : []
+      })
+      .toSorted((a, b) => a.far - b.far)[0]
+    this.hovered = near?.thing.id ?? null
+    return near?.thing ?? null
+  }
+
+  /** Marks a thing as hovered from outside, such as from its label. */
+  point(id: string | null) {
+    this.hovered = id
+    return (id && this.standing.get(id)?.thing) || null
+  }
+
+  press(id: string | null) {
+    this.pressed = id
+    if (id) this.inviting = false
+  }
+
+  lift(id: string, x: number, y: number) {
+    const one = this.standing.get(id)
+    if (!one) return
+    this.held = { id, grip: one.group.position.clone().setY(0).sub(this.floorAt(x, y)), at: one.group.position.clone(), over: null }
+  }
+
+  /** Nothing can be used until the roof is off and everything stands where it belongs. */
+  get open() {
+    return this.arrived === 1
+  }
+
+  /** Moves what is held. Says where its label goes, and which pile it would land on. */
+  carry(x: number, y: number) {
+    if (!this.held) return null
+    const mine = this.standing.get(this.held.id)!.thing
+    const hand = this.floorAt(x, y)
+    const at = hand.clone().add(this.held.grip).setY(HELD)
+    const box = this.canvas.getBoundingClientRect()
+    if (mine.slides) at.setZ(mine.at[1])
+    const home = Math.hypot(mine.at[0] - at.x, mine.at[1] - at.z)
+    const [near] = [...this.standing.values()]
+      .filter(({ thing }) => thing.pile && thing.id !== this.held!.id)
+      .map(({ thing }) => {
+        const [ax, az] = thing.at
+        const away = (spot: THREE.Vector3) => Math.hypot(ax - spot.x, az - spot.z)
+        const within = (spot: THREE.Vector3) => Boolean(thing.reach) && Math.abs(ax - spot.x) < thing.reach![0] && Math.abs(az - spot.z) < thing.reach![1]
+        const name = thing.label ? this.labelAt(new THREE.Vector3(ax, 0, az), thing) : null
+        // It counts if the thing itself is there, or the hand is, or the hand is on the name.
+        const named = name !== null && Math.abs(name.x - (x - box.left)) < 44 && Math.abs(name.y - 12 - (y - box.top)) < 18
+        return { id: thing.id, in: within(at) || within(hand) || named, far: named ? 0 : Math.min(away(at), away(hand)) }
+      })
+      // It has to be nearer to the pile than to where it came from, so a small nudge never files anything.
+      .filter((one) => one.in || (one.far < NEAR && one.far < home))
+      .toSorted((a, b) => a.far - b.far)
+    this.held = { ...this.held, at, over: near?.id ?? null }
+    return { label: this.labelAt(at, mine), pile: near ? this.standing.get(near.id)!.thing.pile! : null }
+  }
+
+  /** Lets go, and says what it landed on. It glides to wherever it belongs from there. */
+  drop() {
+    const over = this.held?.over ?? null
+    this.held = null
+    this.pressed = null
+    this.placeLabels()
+    return over
+  }
+
+  private rayAt(x: number, y: number) {
+    const box = this.canvas.getBoundingClientRect()
+    const ray = new THREE.Raycaster()
+    ray.setFromCamera(new THREE.Vector2(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2), this.camera)
+    return ray
+  }
+
+  private floorAt(x: number, y: number) {
+    const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), -this.root.position.y)
+    const spot = this.rayAt(x, y).ray.intersectPlane(floor, new THREE.Vector3()) ?? new THREE.Vector3()
+    return this.root.worldToLocal(spot)
+  }
+
+  private labelAt(at: THREE.Vector3, { kind }: Thing) {
+    const { clientWidth: width, clientHeight: height } = this.canvas.parentElement!
+    const spot = at.clone().setY(at.y + LABEL_AT[kind]).applyMatrix4(this.root.matrixWorld).project(this.camera)
+    return { x: Math.round(((spot.x + 1) / 2) * width), y: Math.round(((1 - spot.y) / 2) * height) }
+  }
+
   show({ things, wires, cheer = false }: PlaceView) {
     if (cheer && !this.calm) this.glad = 1.5
+    // Every new step has new things to try, so they stir again.
+    if (!things.some(({ id, touch }) => touch && this.standing.get(id)?.thing.touch)) this.inviting = true
     const wanted = new Set(things.map(({ id }) => id))
+    if (this.held && !wanted.has(this.held.id)) this.held = null
     ;[...this.standing].filter(([id]) => !wanted.has(id)).forEach(([id, old]) => {
       this.standing.delete(id)
       this.remove(old.group)
@@ -114,8 +217,10 @@ export class MissionWorld {
       this.root.add(group)
       const now: Standing = { thing, group, figure, wait: 0 }
       this.standing.set(thing.id, now)
-      group.position.copy(this.targetOf(now))
-      if (this.started && !old && !this.calm) group.scale.setScalar(0.01)
+      // A thing that only changed its look carries on from where it was, so it can still glide home.
+      group.position.copy(old && !this.calm ? old.group.position : this.targetOf(now))
+      if (old) group.scale.copy(old.group.scale)
+      else if (this.started && !this.calm) group.scale.setScalar(0.01)
     })
     this.wires.forEach(({ mesh }) => this.remove(mesh))
     this.wires = wires.map((wire) => wireMesh(wire, this.paper))
@@ -146,9 +251,17 @@ export class MissionWorld {
     object.removeFromParent()
   }
 
+  /** Bigger under the pointer, smaller when pressed, and stirring while nobody has tried touching anything. */
+  private sizeOf({ id, touch, pile, at }: Thing, time: number) {
+    if (pile && this.held?.over && this.standing.get(this.held.over)?.thing.pile === pile && this.held.id !== id) return 1.12
+    if (this.pressed === id && !this.held) return 0.93
+    if (this.hovered === id || this.held?.id === id) return 1.09
+    return touch && this.inviting && !this.calm ? 1 + Math.max(0, Math.sin(time * 2.6 - at[0] * 0.5)) * 0.05 : 1
+  }
+
   private targetOf({ thing }: Standing) {
     const ride = thing.on ? this.standing.get(thing.on) : undefined
-    if (ride) return ride.group.position.clone().add(new THREE.Vector3(0, BED.y, BED.z))
+    if (ride) return ride.group.position.clone().add(new THREE.Vector3(0, BED.y, BED.z + (thing.seat ?? 0) * SEAT))
     return new THREE.Vector3(thing.at[0], 0, thing.at[1])
   }
 
@@ -174,9 +287,10 @@ export class MissionWorld {
       one.figure?.update(0, dt, time)
       one.wait = Math.max(0, one.wait - dt)
       if (one.wait) return
-      const ease = this.calm ? 1 : 1 - Math.exp(-dt * (one.thing.on ? 9 : 3.4))
-      one.group.position.lerp(this.targetOf(one), ease)
-      one.group.scale.lerp(new THREE.Vector3(1, 1, 1), this.calm ? 1 : 1 - Math.exp(-dt * 11))
+      const mine = this.held?.id === one.thing.id
+      const ease = this.calm ? 1 : 1 - Math.exp(-dt * (mine ? 26 : one.thing.on || one.thing.touch === 'drag' ? 9 : 3.4))
+      one.group.position.lerp(mine ? this.held!.at : this.targetOf(one), ease)
+      one.group.scale.lerp(new THREE.Vector3().setScalar(this.sizeOf(one.thing, time)), this.calm ? 1 : 1 - Math.exp(-dt * 11))
     })
     this.board.update(dt)
     this.wires.forEach((wire) => {
@@ -221,10 +335,7 @@ export class MissionWorld {
     const labels = new Map<string, { x: number; y: number }>()
     this.standing.forEach((one, id) => {
       const ride = one.thing.on ? this.standing.get(one.thing.on) : undefined
-      const spot = ride ? new THREE.Vector3(ride.thing.at[0], BED.y, ride.thing.at[1] + BED.z) : new THREE.Vector3(one.thing.at[0], 0, one.thing.at[1])
-      spot.y += LABEL_AT[one.thing.kind]
-      spot.applyMatrix4(this.root.matrixWorld).project(this.camera)
-      labels.set(id, { x: Math.round(((spot.x + 1) / 2) * width), y: Math.round(((1 - spot.y) / 2) * height) })
+      labels.set(id, this.labelAt(ride ? new THREE.Vector3(ride.thing.at[0], BED.y, ride.thing.at[1] + BED.z + (one.thing.seat ?? 0) * SEAT) : new THREE.Vector3(one.thing.at[0], 0, one.thing.at[1]), one.thing))
     })
     this.onLabels(labels)
   }

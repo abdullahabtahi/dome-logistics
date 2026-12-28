@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CAST } from './cast'
 import { inside, placeById, PLACES, REPORTS, START } from './layout'
-import { PROBLEMS } from './problems'
 import { treeSpots } from './ground'
 import { untangle } from './signs'
 import { TOWARDS_CAMERA } from './stage'
 import { CHAPTERS, due, finishChapter, finishReview, isOpen, loadCampus, NEW_CAMPUS, readCampus, showing, updateCampus } from './progress'
+import { ASK_IDS, askBy } from '../dispatch/puzzles'
+import { shareBy, WAY_IDS } from '../ledger/puzzles'
+import { beginBy, START_IDS } from '../procurement/puzzles'
+import { HALT_IDS, haltBy } from '../signal/puzzles'
 import { talkTo } from './talk'
 import { canStand, findPath } from './walking'
 
@@ -37,44 +40,32 @@ describe('the people', () => {
   })
 })
 
-describe('the walk-in problems', () => {
-  it('cover every building that has no mission yet, each on its own topic', () => {
-    expect(PROBLEMS.map(({ place }) => place).toSorted()).toEqual(REPORTS.filter((id) => !CHAPTERS.some(({ place }) => place === id)).toSorted())
-    expect(new Set(PROBLEMS.map(({ topic }) => topic)).size).toBe(PROBLEMS.length)
-  })
-  it.each(PROBLEMS)('$topic has one right answer, asked by the person who works there', ({ choices, who, place }) => {
-    expect(choices.filter(({ right }) => right)).toHaveLength(1)
-    expect(new Set(choices.map(({ happens }) => happens)).size).toBe(3)
-    expect(CAST.find(({ id }) => id === who)!.place).toBe(place)
-  })
-  it('do not always put the right answer in the same position', () => {
-    const at = PROBLEMS.map(({ choices }) => choices.findIndex(({ right }) => right))
-    expect(new Set(at).size).toBe(3)
-  })
-})
-
-it('the right answer can’t be spotted by its length', () => {
-  const longest = PROBLEMS.filter(({ choices }) => {
-    const right = choices.find((choice) => choice.right)!
-    return choices.every((choice) => choice === right || choice.does.length < right.does.length)
-  })
-  expect(longest.length).toBeLessThanOrEqual(3)
-  expect(longest.length).toBeGreaterThan(0)
-})
-
 describe('progress on campus', () => {
   it('sends you to Ines first, then to whoever still needs help', () => {
     expect(showing(NEW_CAMPUS)).toMatchObject({ delivered: 100, goal: 'ines' })
-    const first = { ...NEW_CAMPUS, repaired: ['yard' as const], solved: ['ledger' as const] }
-    expect(showing(first)).toMatchObject({ delivered: 75, goal: 'juno', reports: { yard: 'repaired', intake: 'broken', ledger: 'understood' } })
+    const first = { ...NEW_CAMPUS, repaired: ['yard' as const] }
+    expect(showing(first)).toMatchObject({ delivered: 75, goal: 'juno', reports: { yard: 'repaired', intake: 'broken' } })
     const later = { ...first, repaired: ['yard' as const, 'intake' as const] }
     expect(showing(later)).toMatchObject({ delivered: 50, goal: 'mina' })
     expect(showing({ ...later, repaired: ['yard', 'intake', 'archive'] })).toMatchObject({ delivered: 33, goal: 'teo' })
-    expect(showing({ ...later, repaired: ['yard', 'intake', 'archive', 'lab'], solved: [] })).toMatchObject({ delivered: 50, goal: 'imre' })
-    expect(showing({ ...later, repaired: CHAPTERS.map(({ place }) => place), solved: PROBLEMS.map(({ place }) => place) }).goal).toBeNull()
+    expect(showing({ ...later, repaired: ['yard', 'intake', 'archive', 'lab'] })).toMatchObject({ delivered: 50, goal: 'imre' })
+    expect(showing({ ...later, repaired: CHAPTERS.map(({ place }) => place) }).goal).toBe('halden')
   })
-  it('working out a problem never repairs a report', () => {
-    expect(Object.values(showing({ ...NEW_CAMPUS, solved: PROBLEMS.map(({ place }) => place) }).reports)).not.toContain('repaired')
+  it('ends with your own parcel, and an honest hundred', () => {
+    const all = { ...NEW_CAMPUS, repaired: CHAPTERS.map(({ place }) => place) }
+    expect(showing(all)).toMatchObject({ delivered: 88, goal: 'halden' })
+    expect(talkTo('halden', all).actions?.map(({ does }) => does)).toEqual(['parcel'])
+    expect(showing({ ...all, opened: true })).toMatchObject({ delivered: 100, goal: null, waiting: [] })
+    expect(talkTo('halden', { ...all, opened: true }).lines[0]).toContain('checked')
+  })
+  it('has a mission in every building, each with its own topic', () => {
+    expect(CHAPTERS.map(({ place }) => place).toSorted()).toEqual([...REPORTS].toSorted())
+    expect(new Set(CHAPTERS.map(({ topic }) => topic)).size).toBe(REPORTS.length)
+  })
+  it('opens the next mission for someone who skipped ahead', () => {
+    expect(isOpen('archive', { ...NEW_CAMPUS, repaired: ['intake'] })).toBe(true)
+    expect(isOpen('lab', { ...NEW_CAMPUS, repaired: ['intake'] })).toBe(false)
+    expect(talkTo('mina', { ...NEW_CAMPUS, repaired: ['intake'] }).actions?.map(({ does }) => does)).toEqual(['?archive'])
   })
   it('announces a finished chapter once, even if it is played again', () => {
     finishChapter('yard')
@@ -91,10 +82,10 @@ describe('progress on campus', () => {
   it.each([
     ['nothing', null],
     ['damaged text', '{"version":1,'],
-    ['a newer version', '{"version":2,"solved":["lab"]}'],
+    ['a newer version', '{"version":2,"repaired":["lab"]}'],
   ])('starts again from %s', (_, stored) => expect(readCampus(stored)).toEqual(NEW_CAMPUS))
   it('drops places it does not know, and spots inside walls or in the river', () => {
-    expect(readCampus('{"version":1,"spot":[-9,-16],"solved":["lab","moon"],"repaired":"yard","news":7}')).toEqual({ ...NEW_CAMPUS, solved: ['lab'] })
+    expect(readCampus('{"version":1,"spot":[-9,-16],"solved":["lab"],"repaired":["yard","moon"],"news":7}', 5)).toEqual({ ...NEW_CAMPUS, repaired: ['yard'], finished: { yard: 5 } })
     expect(readCampus('{"version":1,"spot":[0,80]}').spot).toBeNull()
   })
 })
@@ -114,7 +105,7 @@ describe('a week later', () => {
     expect(due(loadCampus(), Date.now() + 30 * day)).toEqual([])
   })
   it('counts from now for chapters finished before dates were kept', () => {
-    const old = readCampus('{"version":1,"spot":null,"solved":[],"repaired":["yard"],"news":null}', 100 * day)
+    const old = readCampus('{"version":1,"spot":null,"repaired":["yard"],"news":null}', 100 * day)
     expect(due(old, 101 * day)).toEqual([])
     expect(due(old, 107 * day)).toHaveLength(1)
   })
@@ -126,9 +117,8 @@ describe('a week later', () => {
 
 describe('the markers and signs', () => {
   it('mark everyone with something to say, and nobody else', () => {
-    expect(showing(NEW_CAMPUS).waiting).toEqual(PROBLEMS.map(({ who }) => who))
-    expect(showing({ ...NEW_CAMPUS, solved: ['ledger'] }).waiting).not.toContain('imre')
-    expect(showing({ ...NEW_CAMPUS, solved: ['ledger'] }).waiting).not.toContain('juno')
+    expect(showing(NEW_CAMPUS)).toMatchObject({ goal: 'ines', waiting: [] })
+    expect(showing({ ...NEW_CAMPUS, repaired: ['yard'], finished: { yard: 0 } }, 8 * 24 * 60 * 60 * 1000)).toMatchObject({ goal: 'ines', waiting: ['juno'] })
   })
   it('lift a name off any name below it', () => {
     const placed = untangle([{ x: 0, y: 100, width: 80 }, { x: 30, y: 95, width: 80 }, { x: 60, y: 90, width: 80 }, { x: 400, y: 100, width: 80 }])
@@ -138,18 +128,17 @@ describe('the markers and signs', () => {
 })
 
 describe('conversations', () => {
-  const after = { ...NEW_CAMPUS, repaired: ['yard' as const], solved: ['ledger' as const] }
+  const after = { ...NEW_CAMPUS, repaired: ['yard' as const] }
   it('offer the mission, and later one new problem', () => {
     expect(talkTo('ines', NEW_CAMPUS).actions?.map(({ does }) => does)).toEqual(['?play'])
     expect(talkTo('ines', after).actions?.map(({ does }) => does)).toEqual(['?review', '?play'])
   })
   it('change once you have helped', () => {
     expect(talkTo('halden', NEW_CAMPUS).lines).not.toEqual(talkTo('halden', after).lines)
-    expect(talkTo('imre', NEW_CAMPUS).problem?.topic).toBe('ERP')
-    expect(talkTo('imre', after).problem).toBeUndefined()
   })
   it('has Halden read the same number as the board, whatever order the missions were done in', () => {
-    expect(talkTo('halden', { ...NEW_CAMPUS, repaired: ['lab'] }).lines[0]).toContain('Fifty per cent! It went up')
+    expect(talkTo('halden', { ...NEW_CAMPUS, repaired: ['lab'] }).lines).toEqual(['Fifty per cent! It went up, and somebody checked.', 'One report mended. I like this number better than the old one.'])
+    expect(talkTo('halden', { ...NEW_CAMPUS, repaired: ['works'] }).lines[0]).toContain('Eighty-eight')
   })
   it('keep Juno waiting until Query Yard is done', () => {
     expect(isOpen('intake', NEW_CAMPUS)).toBe(false)
@@ -167,5 +156,14 @@ describe('conversations', () => {
     expect(talkTo('teo', { ...after, repaired: ['yard', 'intake', 'archive'] }).actions?.map(({ does }) => does)).toEqual(['?lab'])
     expect(talkTo('teo', { ...after, repaired: ['yard', 'intake', 'archive', 'lab'] }).actions?.map(({ does }) => does)).toEqual(['?lab&review', '?lab'])
   })
+  it('keep Imre waiting until the Sorting Lab is done', () => {
+    expect(talkTo('imre', { ...after, repaired: ['yard', 'intake', 'archive'] }).actions).toBeUndefined()
+    expect(talkTo('imre', { ...after, repaired: ['yard', 'intake', 'archive', 'lab'] }).actions?.map(({ does }) => does)).toEqual(['?ledger'])
+  })
   it('say what a closed course covers', () => expect(talkTo('sc1', NEW_CAMPUS).lines[0]).toContain('Forecasting'))
+})
+
+it('doesn’t keep the right answer in the same place when there are three to choose from', () => {
+  const at = [WAY_IDS.findIndex((id) => shareBy(id).right), ASK_IDS.findIndex((id) => askBy(id).right), START_IDS.findIndex((id) => beginBy(id).right), HALT_IDS.findIndex((id) => haltBy(id).right)]
+  expect(new Set(at).size).toBeGreaterThan(1)
 })

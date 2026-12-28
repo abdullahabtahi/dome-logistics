@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { play } from '../game/sound'
+import { useEffect, useRef } from 'react'
 import type { Look } from './cast'
-import type { Choice } from './problems'
 import type { Action, Talk } from './talk'
 
 function Face({ look }: { look: Look }) {
@@ -18,69 +16,32 @@ function Face({ look }: { look: Look }) {
   )
 }
 
-type Props = { talk: Talk; onSolve: () => void; onAct: (action: Action) => void; onClose: () => void }
+type Props = { talk: Talk; onAct: (action: Action) => void; onClose: () => void }
 
-export function Dialogue({ talk, onSolve, onAct, onClose }: Props) {
-  // What was said when you walked up. Solving the problem changes the next conversation, not this one.
-  const [{ person, title, lines, problem, actions }] = useState(talk)
-  const [picked, setPicked] = useState<Choice | null>(null)
+export function Dialogue({ talk: { person, title, lines, actions }, onAct, onClose }: Props) {
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => box.current?.focus(), [picked])
-
-  const pick = (choice: Choice) => {
-    setPicked(choice)
-    play(choice.right ? 'right' : 'wrong')
-    if (choice.right) onSolve()
-  }
-  // Number keys choose, so a conversation never needs the mouse.
-  const keys = (event: React.KeyboardEvent) => {
-    const choice = !picked && problem?.choices[Number(event.key) - 1]
-    if (choice) pick(choice)
-  }
-
+  useEffect(() => box.current?.focus(), [])
   return (
-    <div ref={box} className="dialogue" role="dialog" aria-label={person ? `Talking to ${title}` : title} tabIndex={-1} onKeyDown={keys}>
+    <div ref={box} className="dialogue" role="dialog" aria-label={person ? `Talking to ${title}` : title} tabIndex={-1}>
       {person && <Face look={person.look} />}
       <div className="dialogue-text">
         <h2>
           {title}
           {person && <span>{person.job}</span>}
         </h2>
-        <div aria-live="polite">{picked ? <p>{picked.happens}</p> : lines.map((line) => <p key={line}>{line}</p>)}</div>
-        {picked?.right && problem && (
-          <p className="idea">
-            <b>{problem.idea}</b> Kept under Ideas.
-          </p>
-        )}
-        {problem && !picked && (
-          <>
-            <p className="asks">{problem.asks}</p>
-            <ol className="choices">
-              {problem.choices.map((choice, i) => (
-                <li key={choice.does}>
-                  <button className="tile" onClick={() => pick(choice)}>
-                    <kbd>{i + 1}</kbd>
-                    {choice.does}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
+        <div aria-live="polite">
+          {lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
         <div className="dialogue-actions">
-          {!picked &&
-            actions?.map(({ label, does }, i) => (
-              <button key={does} className={i ? 'text' : 'tile primary'} onClick={() => onAct(does)}>
-                {label}
-              </button>
-            ))}
-          {picked && !picked.right && (
-            <button className="tile primary" onClick={() => setPicked(null)}>
-              Try something else
+          {actions?.map(({ label, does }, i) => (
+            <button key={does} className={i ? 'text' : 'tile primary'} onClick={() => onAct(does)}>
+              {label}
             </button>
-          )}
+          ))}
           <button className="text" onClick={onClose}>
-            {picked?.right ? 'Carry on' : 'Leave'}
+            Leave
           </button>
         </div>
       </div>

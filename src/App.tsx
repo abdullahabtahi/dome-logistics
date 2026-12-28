@@ -9,12 +9,13 @@ import { record } from './game/notes'
 import { loadSave, moveTo, SCREENS, storeSave, type Save, type Screen } from './game/save'
 import { answerTo, voice } from './game/script'
 import { YARD } from './campus/sites'
-import { lineupView, ordersView } from './game/yardView'
+import { lineupView, ordersView, matchView, TRUCK_CARRIER } from './game/yardView'
 import { play } from './game/sound'
 import { AloneScreen } from './screens/AloneScreen'
 import { DoneScreen } from './screens/DoneScreen'
 import { FixScreen } from './screens/FixScreen'
 import { WhyScreen } from './screens/WhyScreen'
+import { BY_HAND } from './game/byHand'
 import { MatchScreen } from './screens/MatchScreen'
 import { NameScreen } from './screens/NameScreen'
 import { SendScreen } from './screens/SendScreen'
@@ -118,10 +119,25 @@ export function App() {
   const solved = checked?.verdict === 'correct'
   const showing = early ? pairs : (facts?.left ?? null)
   const view = useMemo(
-    () => (puzzle && puzzle !== FOURTH_PARCEL ? lineupView(puzzle, pairs, solved) : ordersView({ pairs: showing, solved, loaded: screen === 'Match' ? loaded : 3 })),
-    [puzzle, pairs, showing, screen, solved, loaded],
+    () => (screen === 'Match' && !REVIEWING ? matchView(BY_HAND.slice(0, loaded), facts && !failed ? BY_HAND[loaded]?.order : undefined) : puzzle && puzzle !== FOURTH_PARCEL ? lineupView(puzzle, pairs, solved) : ordersView({ pairs: showing, solved, loaded: 3 })),
+    [puzzle, pairs, showing, screen, solved, loaded, facts, failed],
   )
   const shared = { ...linking, checked, busy, onRun: (p: Puzzle, sql: string) => void run(p, sql), onReset: reset, onSay: (...next: Line[]) => setLines(next) }
+
+  /** Loads the next parcel, if this is the carrier its number points to. */
+  const loadBy = (carrier: number) => {
+    const now = BY_HAND[loaded]
+    if (!now) return
+    if (carrier !== now.carrier) {
+      play('wrong')
+      return shared.onSay(voice.mismatch(now.order, now.carrier))
+    }
+    const last = loaded + 1 === BY_HAND.length
+    play(last ? 'right' : 'put')
+    setLoaded(loaded + 1)
+    shared.onSay(last ? voice.matched : voice.nextMatch)
+  }
+  const drop = (_: string, truck: string) => loadBy(TRUCK_CARRIER[truck]!)
 
   const desk = () => {
     if (failed) {
@@ -140,7 +156,7 @@ export function App() {
     }} />
     switch (screen) {
       case 'Match':
-        return <MatchScreen onLoad={setLoaded} onSay={shared.onSay} onNext={() => goTo('Send')} />
+        return <MatchScreen count={loaded} onPick={loadBy} onNext={() => goTo('Send')} />
       case 'Send':
         return <SendScreen {...shared} onNext={() => goTo('Fix')} />
       case 'Fix':
@@ -179,6 +195,8 @@ export function App() {
       lines={lines}
       site={YARD}
       view={view}
+      onTouch={() => setLines([voice.carry])}
+      onDrop={drop}
       goals={puzzle && <Goals goals={puzzle.goals} met={checked?.goals ?? null} />}
       {...linking}
     >

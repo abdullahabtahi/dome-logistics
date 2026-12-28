@@ -1,0 +1,112 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const click = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' }).click()
+const says = (page: Page, words: string) => expect(page.locator('.speech')).toContainText(words)
+const heading = (page: Page) => page.getByRole('heading', { level: 2 })
+const choose = (page: Page, about: string, answer: string) => page.getByRole('group', { name: about }).getByRole('button', { name: answer }).click()
+const resumeAt = (page: Page, screen: string) =>
+  page.addInitScript((save) => localStorage.getItem('dome-logistics:signal') ?? localStorage.setItem('dome-logistics:signal', save), JSON.stringify({ version: 1, screen, helped: false }))
+
+test('plays the whole mission, wrong answers included, and changes the campus', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+  await page.addInitScript(() => localStorage.getItem('dome-logistics:campus') ?? localStorage.setItem('dome-logistics:campus', JSON.stringify({ version: 1, spot: null, repaired: ['yard', 'intake', 'archive', 'lab', 'ledger', 'dispatch', 'procurement'], news: null })))
+  await page.goto('/?campus')
+  await expect(page.locator('.campus')).toHaveAttribute('data-ready', 'true', { timeout: 15000 })
+  await expect(page.getByText('Find Rafi at Signal Point')).toBeVisible()
+  await click(page, 'Places')
+  await click(page, /^Signal Point/)
+  await click(page, 'Go into Signal Point')
+
+  await click(page, 'Look there')
+  await says(page, 'Pick a place')
+  await click(page, /^The customer’s door/)
+  await click(page, 'Look there')
+  await says(page, 'there’s no parcel')
+  await click(page, /^The town gate/)
+  await click(page, 'Look there')
+  await says(page, 'Found it!')
+  await click(page, 'Next')
+
+  await choose(page, 'The barge', 'Too old')
+  await choose(page, 'The fridge van', 'Part is missing')
+  await choose(page, 'Truck 7', 'Part is missing')
+  await click(page, 'Check the readings')
+  await says(page, 'Ninety degrees')
+  await choose(page, 'The fridge van', 'Can’t be true')
+  await click(page, 'Check the readings')
+  await expect(page.getByTestId('board')).toHaveText('75%')
+  await click(page, 'Update the board')
+  await expect(page.getByTestId('board')).toHaveText('63%')
+  await click(page, 'Next')
+  await page.getByLabel('It took a scan at the gate').check()
+  await click(page, 'Check your reason')
+  await click(page, 'Next')
+
+  await click(page, 'Clear the shelf in shop A')
+  await click(page, 'Stop it there')
+  await says(page, 'shop B is still selling it')
+  await click(page, 'Close both depots')
+  await click(page, 'Stop it there')
+  await says(page, 'now it has none')
+  await click(page, 'Stop the milk from Elm Farm')
+  await click(page, 'Stop it there')
+  await expect(page.getByText('called traceability')).toBeVisible()
+  await click(page, 'Next')
+
+  await click(page, /^Shop 1/)
+  await click(page, /^Shop 2/)
+  await click(page, /^Shop 4/)
+  await click(page, 'Ring them')
+  await says(page, 'Shop 5 is still selling')
+  await click(page, /^Shop 5/)
+  await click(page, 'Ring them')
+  await says(page, 'Shop 2 just poured good milk away')
+  await click(page, /^Shop 2/)
+  await click(page, 'Ring them')
+  await expect(page.locator('.goals .met')).toHaveCount(2)
+  await click(page, 'Finish')
+  await click(page, 'See what changed on campus')
+  await expect(page.locator('.tally')).toContainText('63%')
+  await expect(page.locator('.tally')).toContainText('8 of 9')
+  expect(errors).toEqual([])
+})
+
+test('someone who is lost everywhere is shown the way through', async ({ page }) => {
+  const shown = async (hints: number, times: number) => {
+    for (let i = 0; i < hints; i++) await click(page, 'Ask Rafi for a hint')
+    for (let i = 0; i < times; i++) await click(page, 'Show me')
+  }
+  await page.goto('/?signal')
+  await shown(1, 1)
+  await click(page, 'Look there')
+  await click(page, 'Next')
+  await shown(1, 3)
+  await click(page, 'Check the readings')
+  await click(page, 'Update the board')
+  await click(page, 'Next')
+  await page.getByLabel('It took a scan at the gate').check()
+  await click(page, 'Check your reason')
+  await click(page, 'Next')
+  await shown(1, 1)
+  await click(page, 'Stop it there')
+  await click(page, 'Next')
+  await shown(1, 1)
+  await click(page, 'Ring them')
+  await click(page, 'Finish')
+  await expect(heading(page)).toHaveText('Fewer readings, and you can trust them.')
+})
+
+for (const screen of ['Look', 'Judge', 'Name', 'Why', 'Trace', 'Alone', 'Done']) {
+  test(`Signal ${screen} fits a small laptop without scrolling`, async ({ page }) => {
+    await resumeAt(page, screen)
+    await page.goto('/?signal')
+    await expect(page.locator('.desk .primary')).toBeInViewport({ ratio: 1 })
+    const over = await page.evaluate(() => {
+      const desk = document.querySelector('.desk')!
+      return [document.documentElement.scrollHeight - innerHeight, desk.scrollHeight - desk.clientHeight, desk.scrollWidth - desk.clientWidth]
+    })
+    expect(Math.max(...over)).toBeLessThanOrEqual(0)
+  })
+}

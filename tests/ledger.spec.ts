@@ -1,0 +1,122 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const click = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' }).click()
+const says = (page: Page, words: string) => expect(page.locator('.speech')).toContainText(words)
+const heading = (page: Page) => page.getByRole('heading', { level: 2 })
+const resumeAt = (page: Page, screen: string) =>
+  page.addInitScript((save) => localStorage.getItem('dome-logistics:ledger') ?? localStorage.setItem('dome-logistics:ledger', save), JSON.stringify({ version: 1, screen, helped: false }))
+
+test('plays the whole mission, wrong answers included, and changes the campus', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+  await page.addInitScript(() => localStorage.getItem('dome-logistics:campus') ?? localStorage.setItem('dome-logistics:campus', JSON.stringify({ version: 1, spot: null, solved: [], repaired: ['yard', 'intake', 'archive', 'lab'], news: null })))
+  await page.goto('/?campus')
+  await expect(page.locator('.campus')).toHaveAttribute('data-ready', 'true', { timeout: 15000 })
+  await expect(page.getByText('Find Imre at Ledger House')).toBeVisible()
+  await click(page, 'Places')
+  await click(page, /^Ledger House/)
+  await click(page, 'Go into Ledger House')
+
+  for (const desk of ['Sales', 'Warehouse', 'Finance']) await click(page, `Ask ${desk}`)
+  await click(page, 'Count the chairs')
+  await says(page, 'Pick a number first')
+  await click(page, '12')
+  await click(page, 'Count the chairs')
+  await says(page, 'never heard about the truck')
+  await click(page, '5')
+  await click(page, 'Count the chairs')
+  await expect(heading(page)).toHaveText('Five chairs, and nobody knew.')
+  await click(page, 'Next')
+
+  await click(page, 'Play today again')
+  await says(page, 'Pick a way first')
+  await click(page, 'Ring round every evening')
+  await click(page, 'Play today again')
+  await says(page, 'We’re three short')
+  await click(page, 'Everyone tells Sales')
+  await click(page, 'Play today again')
+  await expect(page.locator('.goals .met')).toHaveCount(1)
+  await click(page, 'One book on the table, for all of them')
+  await click(page, 'Play today again')
+  await expect(page.locator('.goals .met')).toHaveCount(2)
+  await expect(page.getByTestId('board')).toHaveText('50%')
+  await click(page, 'Update the board')
+  await expect(page.getByTestId('board')).toHaveText('38%')
+  await click(page, 'Next')
+  await page.getByLabel('Sales only knew about its own part').check()
+  await click(page, 'Check your reason')
+  await click(page, 'Next')
+
+  await click(page, /Price/)
+  await click(page, 'Correct this number')
+  await says(page, 'All three are still cross')
+  await click(page, /Weight/)
+  await click(page, 'Correct this number')
+  await expect(page.getByText('Master data')).toBeVisible()
+  await click(page, 'Next')
+
+  await click(page, 'Send today’s orders')
+  await says(page, 'Choose a place for all three')
+  await page.getByRole('button', { name: 'Only today’s order' }).first().click()
+  await click(page, 'The cups’ page')
+  await click(page, 'The chair’s page')
+  await click(page, 'Send today’s orders')
+  await says(page, 'Then another kettle went out for £3')
+  await expect(page.locator('.goals .met')).toHaveCount(0)
+  await click(page, 'The kettle’s page')
+  await click(page, 'Only order 107')
+  await click(page, 'Send today’s orders')
+  await expect(page.locator('.goals .met')).toHaveCount(2)
+  await click(page, 'Finish')
+  await click(page, 'See what changed on campus')
+  await expect(page.locator('.tally')).toContainText('38%')
+  await expect(page.locator('.tally')).toContainText('5 of 9')
+  expect(errors).toEqual([])
+})
+
+test('someone who is lost everywhere is shown the way through', async ({ page }) => {
+  await page.goto('/?ledger')
+  const shown = async (hints: number) => {
+    for (let i = 0; i < hints; i++) await click(page, 'Ask Imre for a hint')
+    await click(page, 'Show me')
+  }
+  await shown(1)
+  for (let i = 0; i < 2; i++) await click(page, 'Show me')
+  await shown(2)
+  await click(page, 'Count the chairs')
+  await click(page, 'Next')
+  await shown(2)
+  await click(page, 'Play today again')
+  await click(page, 'Update the board')
+  await click(page, 'Next')
+  await page.getByLabel('Sales only knew about its own part').check()
+  await click(page, 'Check your reason')
+  await click(page, 'Next')
+  await shown(1)
+  await click(page, 'Correct this number')
+  await click(page, 'Next')
+  await shown(2)
+  for (let i = 0; i < 2; i++) await click(page, 'Show me')
+  await click(page, 'Send today’s orders')
+  await click(page, 'Finish')
+  await expect(heading(page)).toHaveText('Everyone reads the same book.')
+})
+
+for (const screen of ['Count', 'Share', 'Name', 'Why', 'Trace', 'Alone', 'Done']) {
+  test(`Ledger ${screen} fits a small laptop without scrolling`, async ({ page }) => {
+    await resumeAt(page, screen)
+    await page.goto('/?ledger')
+    if (screen === 'Count') for (const desk of ['Sales', 'Warehouse', 'Finance']) await click(page, `Ask ${desk}`)
+    if (screen === 'Trace') {
+      await click(page, /Weight/)
+      await click(page, 'Correct this number')
+    }
+    await expect(page.locator('.desk .primary')).toBeInViewport({ ratio: 1 })
+    const over = await page.evaluate(() => {
+      const desk = document.querySelector('.desk')!
+      return [document.documentElement.scrollHeight - innerHeight, desk.scrollHeight - desk.clientHeight, desk.scrollWidth - desk.clientWidth]
+    })
+    expect(Math.max(...over)).toBeLessThanOrEqual(0)
+  })
+}

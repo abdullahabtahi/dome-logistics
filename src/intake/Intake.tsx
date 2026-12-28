@@ -10,6 +10,7 @@ import { WhyScreen } from '../screens/WhyScreen'
 import { Beside } from '../ui/Beside'
 import { Goals } from '../ui/Goals'
 import { Mission } from '../ui/Mission'
+import { boards } from '../ui/useMission'
 import { Primary } from '../ui/Primary'
 import type { Line } from '../ui/Speech'
 import { Grid } from '../ui/tables'
@@ -40,6 +41,8 @@ export function Intake() {
   const [attempt, setAttempt] = useState(0)
   /** The first run shows who is at the other end. After that, everyone knows. */
   const [met, setMet] = useState(false)
+  /** Orders rung so far, one at a time, on the first step. */
+  const [rung, setRung] = useState<readonly string[]>([])
   const [lines, setLines] = useState<readonly Line[]>(REVIEWING ? REVIEW : ENTERING[screen])
   const [linked, setLinked] = useState<Cell>(null)
 
@@ -56,6 +59,7 @@ export function Intake() {
     setMet(false)
     setSharing(null)
     setCalled(false)
+    setRung([])
     setLines(ENTERING[next])
   }
   const run = () => {
@@ -80,14 +84,23 @@ export function Intake() {
     setAttempt(attempt + 1)
   }
   const early = !REVIEWING && (screen === 'Ring' || screen === 'Sort')
-  const delivered = early ? 75 : 50
+  const board = boards('intake')
+  const delivered = early ? board.before : board.after
   const view = useMemo(() => {
     if (screen === 'Share') return { ...crewView(called ? sharing : null), cheer: called && sharing === 'pair' }
     if (screen === 'Name' || screen === 'Why' || screen === 'Done') return sheetView(CALLS, SOLVED, END)
+    if (screen === 'Ring' && !outcome) return sheetView(puzzle, design, tryOut(puzzle.sheet, design), false, rung)
     return { ...sheetView(puzzle, design, outcome, screen === 'Sort' || met), cheer: outcome?.verdict === 'correct' }
-  }, [screen, called, sharing, puzzle, design, outcome, met])
+  }, [screen, called, sharing, puzzle, design, outcome, met, rung])
   const kept = called && sharing ? crewKept(sharing).length === CREW.pairs.length : null
 
+  /** Rings for one order. After the last one, Juno says what they add up to. */
+  const ringOne = (id: string) => {
+    if (screen !== 'Ring' || outcome || rung.includes(id)) return
+    if (rung.length + 1 === puzzle.sheet.rows.length) return run()
+    play('ring')
+    setRung([...rung, id])
+  }
   const arrange = (next: Design) => {
     setDesign(next)
     storeDraft(puzzle.id, JSON.stringify(next))
@@ -117,7 +130,7 @@ export function Intake() {
     })
     switch (screen) {
       case 'Ring':
-        return <RingScreen outcome={outcome} linked={linked} onLink={setLinked} onRun={run} onNext={() => goTo('Sort')} />
+        return <RingScreen outcome={outcome} rung={rung} linked={linked} onLink={setLinked} onRun={run} onNext={() => goTo('Sort')} />
       case 'Sort':
         return (
           <GuidedSort
@@ -191,6 +204,7 @@ export function Intake() {
       view={view}
       linked={linked}
       onLink={setLinked}
+      onTouch={ringOne}
       goals={
         screen === 'Share' ? <Goals goals={['Every driver has all their trucks']} met={kept === null ? null : [kept]} /> : ((screen === 'Ring' && outcome) || (screen === 'Sort' && outcome) || screen === 'Alone') && <Goals goals={puzzle.goals} met={outcome?.goals ?? null} />
       }
@@ -200,18 +214,18 @@ export function Intake() {
   )
 }
 
-function RingScreen({ outcome, linked, onLink, onRun, onNext }: Linking & { outcome: Outcome | null; onRun: () => void; onNext: () => void }) {
+function RingScreen({ outcome, rung, linked, onLink, onRun, onNext }: Linking & { outcome: Outcome | null; rung: readonly string[]; onRun: () => void; onNext: () => void }) {
   const { rows, change } = CALLS.sheet
   // Juno's own fix: the first Northway order was changed, and nothing else.
-  const table = outcome
-    ? { columns: ['order_id', 'who answered', 'what they said'], rows: callLog(outcome).map(({ id, who, said }) => [id, who, said]), total: rows.length }
+  const table = outcome || rung.length
+    ? { columns: ['order_id', 'who answered', 'what they said'], rows: callLog(outcome ?? tryOut(CALLS.sheet, flat(CALLS.sheet))).map(({ id, who, said }) => (outcome || rung.includes(id) ? [id, who, said] : [id, '…', '…'])), total: rows.length }
     : { columns: ['order_id', 'carrier_name', 'phone'], rows: rows.map((row, i) => [row.order_id!, row.carrier_name!, i ? row.phone! : change.to]), total: rows.length }
   return (
     <>
       <Task>Ring the carrier for every order.</Task>
-      <p className="note">Ask each one if it has arrived. The board counts every yes.</p>
+      <p className="note">Click each order in the room to ask if it has arrived. The board counts every yes.</p>
       <div className="list calls">
-        <Grid table={table} name={outcome ? 'The calls' : 'The order cards'} mainColumn={0} odd={(row) => row.includes('Yes, all fine')} linked={linked} onLink={onLink} />
+        <Grid table={table} name={outcome || rung.length ? 'The calls' : 'The order cards'} mainColumn={0} odd={(row) => row.includes('Yes, all fine')} linked={linked} onLink={onLink} />
       </div>
       {outcome ? <Primary onClick={onNext}>Fix the cards</Primary> : <Primary onClick={onRun}>{CALLS.go}</Primary>}
     </>

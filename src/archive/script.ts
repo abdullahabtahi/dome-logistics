@@ -31,6 +31,8 @@ export const TIDIED: Record<TidyVerdict, Line> = {
   'wrong pile': mina('Read that pile again. One of those files means something else.'),
   correct: mina('One pile each. And nothing is hiding any more.'),
 }
+export const CARRY = mina('Pick that one up, and carry it to the pile it belongs in.')
+export const NEITHER = mina('Those are both misspelled. Which pile has the real name on it?')
 export const FOUND = {
   sure: mina('How do you know? There could be one in a drawer you haven’t opened.'),
   scanned: mina('Eight drawers, for two orders. Let me write down what’s where. Now find Oakby.'),

@@ -1,0 +1,113 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const click = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' }).click()
+const says = (page: Page, words: string) => expect(page.locator('.speech')).toContainText(words)
+const heading = (page: Page) => page.getByRole('heading', { level: 2 })
+const choose = (page: Page, about: string, answer: string) => page.getByRole('group', { name: about }).getByRole('button', { name: answer }).click()
+const resumeAt = (page: Page, screen: string) =>
+  page.addInitScript((save) => localStorage.getItem('dome-logistics:dispatch') ?? localStorage.setItem('dome-logistics:dispatch', save), JSON.stringify({ version: 1, screen, helped: false }))
+
+test('plays the whole mission, wrong answers included, and changes the campus', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+  await page.addInitScript(() => localStorage.getItem('dome-logistics:campus') ?? localStorage.setItem('dome-logistics:campus', JSON.stringify({ version: 1, spot: null, solved: [], repaired: ['yard', 'intake', 'archive', 'lab', 'ledger'], news: null })))
+  await page.goto('/?campus')
+  await expect(page.locator('.campus')).toHaveAttribute('data-ready', 'true', { timeout: 15000 })
+  await expect(page.getByText('Find Odell at Dispatch Tower')).toBeVisible()
+  await click(page, 'Places')
+  await click(page, /^Dispatch Tower/)
+  await click(page, 'Go into Dispatch Tower')
+
+  await click(page, 'Look in the yard')
+  await says(page, 'Choose for all three first')
+  await choose(page, 'Load 105', 'Truck coming')
+  await choose(page, 'Load 106', 'No truck')
+  await choose(page, 'Load 107', 'Truck coming')
+  await click(page, 'Look in the yard')
+  await says(page, 'Northway never answered')
+  await choose(page, 'Load 105', 'No truck')
+  await click(page, 'Look in the yard')
+  await expect(heading(page)).toHaveText('One truck. Odell counted three.')
+  await click(page, 'Find a truck for 105')
+
+  await click(page, 'Send Northway the same offer again')
+  await click(page, 'Try it')
+  await says(page, 'For Wednesday!')
+  await click(page, 'Offer it to all three at once')
+  await click(page, 'Try it')
+  await says(page, 'a load that had already gone')
+  await click(page, 'Offer it to Ridge')
+  await click(page, 'Try it')
+  await expect(page.locator('.goals .met')).toHaveCount(2)
+  await expect(page.getByTestId('board')).toHaveText('38%')
+  await click(page, 'Update the board')
+  await expect(page.getByTestId('board')).toHaveText('63%')
+  await click(page, 'Next')
+  await page.getByLabel('Odell treated an offer').check()
+  await click(page, 'Check your reason')
+  await click(page, 'Next')
+
+  await choose(page, 'Ridge, load 107', 'Pay it')
+  await choose(page, 'Northway, load 105', 'Send it back')
+  await choose(page, 'Ridge, load 105', 'Pay it')
+  await click(page, 'Settle the bills')
+  await says(page, 'We had agreed £75')
+  await choose(page, 'Ridge, load 105', 'Send it back')
+  await click(page, 'Settle the bills')
+  await expect(page.getByText('called reconciling')).toBeVisible()
+  await click(page, 'Next')
+
+  await click(page, 'Try this order')
+  await says(page, 'Click all four')
+  for (const step of ['Offer the load to a carrier', 'Follow the truck', 'Get their yes', 'Check the bill, then pay']) await click(page, step)
+  await click(page, 'Try this order')
+  await says(page, 'Nobody had said they were coming')
+  for (const step of [/^Follow the truck/, /^Check the bill/]) await click(page, step)
+  for (const step of [/^Follow the truck/, /^Check the bill/]) await click(page, step)
+  await click(page, 'Try this order')
+  await expect(page.locator('.goals .met')).toHaveCount(2)
+  await click(page, 'Finish')
+  await click(page, 'See what changed on campus')
+  await expect(page.locator('.tally')).toContainText('63%')
+  await expect(page.locator('.tally')).toContainText('6 of 9')
+  expect(errors).toEqual([])
+})
+
+test('someone who is lost everywhere is shown the way through', async ({ page }) => {
+  const shown = async (hints: number, times: number) => {
+    for (let i = 0; i < hints; i++) await click(page, 'Ask Odell for a hint')
+    for (let i = 0; i < times; i++) await click(page, 'Show me')
+  }
+  await page.goto('/?dispatch')
+  await shown(2, 3)
+  await click(page, 'Look in the yard')
+  await click(page, 'Find a truck for 105')
+  await shown(1, 1)
+  await click(page, 'Try it')
+  await click(page, 'Update the board')
+  await click(page, 'Next')
+  await page.getByLabel('Odell treated an offer').check()
+  await click(page, 'Check your reason')
+  await click(page, 'Next')
+  await shown(1, 3)
+  await click(page, 'Settle the bills')
+  await click(page, 'Next')
+  await shown(2, 4)
+  await click(page, 'Try this order')
+  await click(page, 'Finish')
+  await expect(heading(page)).toHaveText('Every truck on the list is real.')
+})
+
+for (const screen of ['Check', 'Ask', 'Name', 'Why', 'Pay', 'Alone', 'Done']) {
+  test(`Dispatch ${screen} fits a small laptop without scrolling`, async ({ page }) => {
+    await resumeAt(page, screen)
+    await page.goto('/?dispatch')
+    await expect(page.locator('.desk .primary')).toBeInViewport({ ratio: 1 })
+    const over = await page.evaluate(() => {
+      const desk = document.querySelector('.desk')!
+      return [document.documentElement.scrollHeight - innerHeight, desk.scrollHeight - desk.clientHeight, desk.scrollWidth - desk.clientWidth]
+    })
+    expect(Math.max(...over)).toBeLessThanOrEqual(0)
+  })
+}

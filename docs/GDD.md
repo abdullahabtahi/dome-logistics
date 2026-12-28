@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.17 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](mission-1-build-plan.md)
+**Version:** 0.20 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -45,13 +45,18 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | Ideas to revise | in progress | v1 | Each idea you've worked out, its page in the course notes, and a new problem to try | — |
 | Campus | in progress | v1 | The whole campus in 3D: nine SC4x buildings, four closed courses, traffic, and a title page | [design](features/campus-character/design.md) |
 | Building check | idea | v1 | Mixed problems from this building and earlier ones. Finds the missing foundation | — |
-| Campus character | in progress | v1 | Walk with keys or clicks, talk to ten people, solve five walk-in problems | [design](features/campus-character/design.md) |
+| Campus character | in progress | v1 | Walk with keys or clicks, and talk to ten people | [design](features/campus-character/design.md) |
 | Review | in progress | v1 | Each chapter's idea comes back once, a week later, as a new problem. More visits come later | [design](features/mission-flow/design.md) |
 | Progress | in progress | MVP | Saved in the browser. Export and import come later | — |
-| Choice missions | idea | v1 | Sliders, sorting and placing, for topics that aren't SQL | — |
 | Intake Hall | in progress | v1 | Sort a messy sheet into cards, link them with keys, and handle shared trucks. No SQL | [design](features/intake-hall/design.md) |
 | The Archive | in progress | v1 | Tidy town names, open drawers, and choose which indexes to keep. No SQL | [design](features/archive/design.md) |
 | Sorting Lab | in progress | v1 | Teach a machine to spot late parcels, and find out why a perfect score can be wrong. No SQL | [design](features/sorting-lab/design.md) |
+| Ledger House | in progress | v1 | Three desks, three numbers. Find out what one shared record fixes, and what it spreads | [design](features/ledger-house/design.md) |
+| Dispatch Tower | in progress | v1 | Tell an offer from an answer, pay only what's owed, and put a shipment in order | [design](features/dispatch-tower/design.md) |
+| Procurement Office | in progress | v1 | Buy software by needs and total cost, and start small | [design](features/procurement-office/design.md) |
+| Signal Point | in progress | v1 | Find a parcel that "has arrived", judge readings, and trace bad milk both ways | [design](features/signal-point/design.md) |
+| The Works | in progress | v1 | Cut a pointless process, then choose what robots should do | [design](features/the-works/design.md) |
+| Ending | in progress | v1 | Order 104 arrives, and the board says 100% honestly | [story](story.md) |
 | Sound | in progress | v1 | Small sounds made in the browser, with a mute button | — |
 | Course stubs | in progress | v1 | Four closed course buildings with notice boards | [design](features/campus-character/design.md) |
 
@@ -59,7 +64,7 @@ someone has a problem → try → watch what happens → fix it → learn its na
 1. **M1, missing order (Q4):** mission flow, workbench, scene, checker, hints and story for one mission · done when: 5 people who are new to joins finish it, and at least 4 can say why the order was missing when asked before screen 3 [ASSUMPTION]. See the [playtest guide](playtest-guide.md)
 2. **M2, Query Yard (Q1–Q7):** plus progress and review · done when: players solve a new, unaided join or NULL problem one week later
 3. **M3, data chapters:** chapters for Intake Hall and The Archive, on the campus that is already built · done when: a player can go from first visit to a finished chapter without outside help
-4. **M4, v1:** the remaining five buildings, with the missions that tested best · done when: all v1 facts have a second source and every puzzle passes its automatic check
+4. **M4, v1:** a mission in all nine buildings, which are now built · done when: 3 to 5 beginners have played them, all v1 facts have a second source, and every puzzle passes its automatic check
 
 ## Decisions
 
@@ -104,11 +109,18 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | D-037 | 2026-12-28 | Sorting Lab covers overfitting and test data, using one number and one line | clustering, thresholds and algorithm names | One idea a beginner can see in the room | [Sorting Lab](features/sorting-lab/design.md) |
 | D-038 | 2026-12-28 | The board rises honestly after Sorting Lab | falling after every mission | A prediction is only useful if somebody acts on it, and a board that only falls gets predictable | [story](story.md) |
 | D-039 | 2026-12-28 | Every week-later problem starts without help, and offers it after two misses | no help at all; help from the start | It measures what stuck, and still nobody stays stuck | [mission flow](features/mission-flow/design.md) |
+| D-040 | 2026-12-28 | Build a mission for all nine buildings before going online | testing four with beginners first | The user chose to keep building. The outside review advised testing first, so the risk is known | milestones |
+| D-041 | 2026-12-28 | Missions share one hook for progress, reset, replies and reviews | a copy in each mission | A fifth copy would have multiplied mistakes. Query Yard and Intake Hall keep their own, because they also save half-finished work | code |
+| D-042 | 2026-12-28 | Walk-in problems are removed | keeping them beside missions | Every building has a mission, and a question that gives the answer away would spoil it. Replaces D-021 | [campus](features/campus-character/design.md) |
+| D-043 | 2026-12-28 | The story ends at an honest 100%, with your own parcel | ending on a lower number | It closes the circle with the first order the player ever found | [story](story.md) |
+| D-044 | 2026-12-28 | New missions are reviewed by two separate reviewers, one for design and one for code | the builder checking their own work | They found about 40 points in five missions, including replies that weren't true | [mission flow](features/mission-flow/design.md) |
+| D-045 | 2026-12-28 | Things in the room can be clicked and carried, tried first in The Archive | rooms that only act out the buttons; changing all nine at once | Doing it by hand should feel more like a game, and less like a form. One mission first, so the two can be compared | [mission flow](features/mission-flow/design.md), [Archive](features/archive/design.md) |
+| D-046 | 2026-12-28 | The touchable room goes to all nine missions. Click to choose, and carry only when the idea is about where something belongs | carrying everything; keeping it to one mission | The user tried The Archive and said it felt better | [mission flow](features/mission-flow/design.md) |
 
 Evidence for these choices is in the [literature review](../educational-games-literature-review.md).
 
 ## Not in v1
-Accounts, leaderboards, multiplayer, AI characters, steering a character, a 3D world, certificates, and any graded course question.
+Accounts, leaderboards, multiplayer, AI characters, certificates, and any graded course question.
 
 ## Open questions
 - **For the user:** share the Week 0 syllabus when the January 2027 run opens (6 January to 26 March), so missions can follow the course.
@@ -120,6 +132,9 @@ Accounts, leaderboards, multiplayer, AI characters, steering a character, a 3D w
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.20 (2026-12-28):** every mission's room can be used directly; D-046 logged.
+**0.19 (2026-12-28):** The Archive's room can be used directly, as a trial; D-045 logged.
+**0.18 (2026-12-28):** Ledger House, Dispatch Tower, Procurement Office, Signal Point and The Works built, so every building has a mission. The ending added and walk-in problems removed; D-040 to D-044 logged.
 **0.17 (2026-12-28):** fixes from an [outside review](reviews/antigravity-qa.md): fair tests need both kinds, Escape works everywhere, week-later problems hold help back; D-039 logged.
 **0.16 (2026-12-28):** Sorting Lab built; the board rises for the first time; D-037 and D-038 logged.
 **0.15 (2026-12-27):** The Archive built; both earlier solo steps made easier; Reset and hints on every solo step; D-034 to D-036 logged.

@@ -1,48 +1,18 @@
-import { useState } from 'react'
-import { play } from '../game/sound'
-import { voice } from '../game/script'
+import { BY_HAND, CARRIER_ROWS } from '../game/byHand'
 import { Primary } from '../ui/Primary'
-import type { Line } from '../ui/Speech'
 import { Grid } from '../ui/tables'
 import { Task } from '../ui/Task'
 
-/** The three orders whose trucks are waiting. 104 is left out here, because noticing it is the next step. */
-export const BY_HAND = [
-  { order: 101, carrier: 1 },
-  { order: 102, carrier: 1 },
-  { order: 103, carrier: 2 },
-] as const
-export const CARRIER_ROWS = [
-  [1, 'Northway'],
-  [2, 'Harbor'],
-  [3, 'Ridge'],
-] as const
-
-type Props = { onLoad: (count: number) => void; onSay: (...lines: Line[]) => void; onNext: () => void }
+type Props = { /** Parcels loaded so far. */ count: number; onPick: (carrier: number) => void; onNext: () => void }
 
 /** Nobody needs to have seen a table before. The player does the join by hand, and only then hears its name. */
-export function MatchScreen({ onLoad, onSay, onNext }: Props) {
-  const [count, setCount] = useState(0)
+export function MatchScreen({ count, onPick, onNext }: Props) {
   const now = BY_HAND[count]
-
-  const pick = (carrier: number) => {
-    if (!now) return
-    if (carrier !== now.carrier) {
-      play('wrong')
-      return onSay(voice.mismatch(now.order, now.carrier))
-    }
-    const next = count + 1
-    play(next === BY_HAND.length ? 'right' : 'put')
-    setCount(next)
-    onLoad(next)
-    onSay(next === BY_HAND.length ? voice.matched : voice.nextMatch)
-  }
-
   return (
     <>
       <Task>{now ? `Who carries order ${now.order}?` : 'You just joined two tables.'}</Task>
       {now ? (
-        <p className="note">A table is a grid. Each row is one thing, and each column is one fact about it.</p>
+        <p className="note">A table is a grid. Each row is one thing, and each column is one fact about it. Find the carrier’s number, then carry the parcel to its truck.</p>
       ) : (
         <p>
           You matched rows by the number they share. That’s called a <b>join</b>.
@@ -55,7 +25,7 @@ export function MatchScreen({ onLoad, onSay, onNext }: Props) {
       {now && (
         <div className="blocks" role="group" aria-label={`Carrier for order ${now.order}`}>
           {CARRIER_ROWS.map(([id, name]) => (
-            <button key={id} className="tile" onClick={() => pick(id)}>
+            <button key={id} className="tile" onClick={() => onPick(id)}>
               {name}
             </button>
           ))}

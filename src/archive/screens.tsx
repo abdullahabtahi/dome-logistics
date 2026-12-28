@@ -1,11 +1,10 @@
-import { useState } from 'react'
 import { record } from '../game/notes'
 import { play } from '../game/sound'
 import { Help } from '../ui/Help'
 import { Primary } from '../ui/Primary'
 import type { Line } from '../ui/Speech'
 import { Task } from '../ui/Task'
-import { ASKS, CITIES, DRAWERS, drawersOf, INDEX, LISTS, odd, type Day, type List, type Renames, type Tidying } from './puzzles'
+import { ASKS, CITIES, DRAWERS, drawersOf, INDEX, LISTED_TOWN, LISTS, odd, type Day, type List, type Renames, type Search, type Tidying } from './puzzles'
 import { FOUND, HINTS, LOOKED } from './script'
 
 type Say = (line: Line) => void
@@ -13,7 +12,7 @@ type Say = (line: Line) => void
 const TOWN = CITIES.names[0]
 const MINE = CITIES.files.filter(({ means }) => means === TOWN).map(({ id }) => id)
 
-export function LookScreen({ picked, counted, onPick, onCounted, onSay, onNext }: { picked: readonly string[]; counted: boolean; onPick: (ids: readonly string[]) => void; onCounted: () => void; onSay: Say; onNext: () => void }) {
+export function LookScreen({ picked, counted, onPick, onToggle, onCounted, onSay, onNext }: { picked: readonly string[]; counted: boolean; onPick: (ids: readonly string[]) => void; onToggle: (id: string) => void; onCounted: () => void; onSay: Say; onNext: () => void }) {
   const check = () => {
     const wrong = picked.some((id) => !MINE.includes(id))
     const right = !wrong && picked.length === MINE.length
@@ -25,6 +24,7 @@ export function LookScreen({ picked, counted, onPick, onCounted, onSay, onNext }
   return (
     <>
       <Task>{counted ? 'The board only found two.' : 'Click every file that went to Port Elm.'}</Task>
+      {!counted && <p className="note">Click them in the room, or here.</p>}
       <div className="files" role="group" aria-label="Files">
         {CITIES.files.map(({ id, written }) => (
           <button
@@ -32,10 +32,7 @@ export function LookScreen({ picked, counted, onPick, onCounted, onSay, onNext }
             className="tile"
             aria-pressed={picked.includes(id)}
             disabled={counted}
-            onClick={() => {
-              play('pick')
-              onPick(picked.includes(id) ? picked.filter((one) => one !== id) : [...picked, id])
-            }}
+            onClick={() => onToggle(id)}
           >
             <small>Order {id}</small>
             {written}
@@ -69,7 +66,7 @@ export function TidyScreen({ tidying, renames, solved, helped, next, onRename, o
   return (
     <>
       <Task>Give each odd name its real one.</Task>
-      <p className="note">Watch the piles as you choose.</p>
+      <p className="note">Drag each odd file onto its pile, or choose here.</p>
       <div className="renames">
         {spellings.map((name) => (
           <div key={name} role="group" aria-label={`What ${name} means`}>
@@ -136,35 +133,19 @@ export function NameScreen({ onNext }: { onNext: () => void }) {
   )
 }
 
-type Search = { opened: readonly number[]; town: string; done: boolean }
 const EVERY = DRAWERS.map((_, i) => i + 1)
 
-export function FindScreen({ search, onSearch, onSay, onNext }: { search: Search; onSearch: (search: Search) => void; onSay: Say; onNext: () => void }) {
+export function FindScreen({ search, onSearch, onOpen, onSay, onNext }: { search: Search; onSearch: (search: Search) => void; onOpen: (number: number) => void; onSay: Say; onNext: () => void }) {
   const { opened, town, done } = search
-  const listed = town === 'Oakby'
+  const listed = town === LISTED_TOWN
   const wanted = drawersOf(town)
 
-  const open = (number: number) => {
-    if (opened.includes(number) || done) return
-    if (listed && !wanted.includes(number)) {
-      play('wrong')
-      return onSay(FOUND.look)
-    }
-    play('put')
-    const next = [...opened, number]
-    const finished = listed && wanted.every((drawer) => next.includes(drawer))
-    onSearch({ opened: next, town, done: finished })
-    if (finished) {
-      play('right')
-      onSay(FOUND.quick)
-    }
-  }
   const all = opened.length === DRAWERS.length
   const finish = () => {
     if (!all) return onSay(FOUND.sure)
     record('run', 'opened all 8 drawers')
     onSay(FOUND.scanned)
-    onSearch({ opened: [], town: 'Oakby', done: false })
+    onSearch({ opened: [], town: LISTED_TOWN, done: false })
   }
 
   return (
@@ -183,13 +164,13 @@ export function FindScreen({ search, onSearch, onSay, onNext }: { search: Search
           </tbody>
         </table>
       ) : (
-        <p className="note">Click a drawer to open it.</p>
+        <p className="note">Open the drawers in the room, or here.</p>
       )}
       <div className="drawers" role="group" aria-label="Drawers">
         {DRAWERS.map((city, i) => {
           const isOpen = opened.includes(i + 1)
           return (
-            <button key={i} className="tile" data-found={(isOpen && city === town) || undefined} aria-pressed={isOpen} onClick={() => open(i + 1)}>
+            <button key={i} className="tile" data-found={(isOpen && city === town) || undefined} aria-pressed={isOpen} onClick={() => onOpen(i + 1)}>
               {i + 1}
               <small>{isOpen ? city : 'closed'}</small>
             </button>
@@ -216,14 +197,8 @@ export function FindScreen({ search, onSearch, onSay, onNext }: { search: Search
 
 
 
-export function AloneScreen({ day, onChange, onRun, onSay, onNext }: { day: Day | null; onChange: () => void; onRun: (kept: readonly List[]) => void; onSay: Say; onNext: () => void }) {
-  const [kept, setKept] = useState<readonly List[]>([])
+export function AloneScreen({ day, kept, onKeep, onRun, onSay, onNext }: { day: Day | null; kept: readonly List[]; onKeep: (kept: readonly List[]) => void; onRun: () => void; onSay: Say; onNext: () => void }) {
   const solved = day?.verdict === 'correct'
-  const choose = (next: readonly List[]) => {
-    play('pick')
-    setKept(next)
-    onChange()
-  }
   return (
     <>
       <Task>Which lists should Mina keep?</Task>
@@ -237,9 +212,10 @@ export function AloneScreen({ day, onChange, onRun, onSay, onNext }: { day: Day 
           ))}
         </ul>
       </div>
+      <p className="note">Click the lists in the room, or here:</p>
       <div className="blocks two" role="group" aria-label="Lists to keep">
         {LISTS.map((list) => (
-          <button key={list} className="tile" aria-pressed={kept.includes(list)} disabled={solved} onClick={() => choose(kept.includes(list) ? kept.filter((one) => one !== list) : [...kept, list])}>
+          <button key={list} className="tile" aria-pressed={kept.includes(list)} disabled={solved} onClick={() => onKeep(kept.includes(list) ? kept.filter((one) => one !== list) : [...kept, list])}>
             {`by ${list}`}
           </button>
         ))}
@@ -251,10 +227,10 @@ export function AloneScreen({ day, onChange, onRun, onSay, onNext }: { day: Day 
       )}
       {!solved && (
         <div className="aids">
-          <Help hints={HINTS.Alone} onSay={onSay} onShow={() => choose([...new Set(ASKS.map(({ needs }) => needs))])} />
+          <Help hints={HINTS.Alone} onSay={onSay} onShow={() => onKeep([...new Set(ASKS.map(({ needs }) => needs))])} />
         </div>
       )}
-      {solved ? <Primary onClick={onNext}>Finish</Primary> : <Primary onClick={() => onRun(kept)}>Open the doors</Primary>}
+      {solved ? <Primary onClick={onNext}>Finish</Primary> : <Primary onClick={onRun}>Open the doors</Primary>}
     </>
   )
 }

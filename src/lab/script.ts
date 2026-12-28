@@ -28,6 +28,7 @@ export const GUESSED = {
 }
 export const TAUGHT = {
   empty: teo('Pick a line first, and watch where it goes.'),
+  carry: teo('Take hold of it, and slide it to a number along the front.'),
   best: teo(`${OLD.length - 1} of ${OLD.length}! That last truck had a flat tyre. No line could know that.`),
   other: (right: number) => teo(`${right} of ${OLD.length}. The orange ones are on the wrong side of your line.`),
 }

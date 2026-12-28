@@ -20,6 +20,8 @@ type Voice = {
   /** Matching by hand, before any query. */
   mismatch: (order: number, carrier: number) => Line
   nextMatch: Line
+  /** Said when the parcel is clicked instead of carried. */
+  carry: Line
   matched: Line
   labels: { hint: string }
 }
@@ -52,6 +54,7 @@ const STORY: Voice = {
   reply: (puzzle, verdict) => [ines(puzzle.replies[verdict])],
   mismatch: (order, carrier) => ines(`Order ${order} says carrier ${carrier}. Who’s number ${carrier}?`),
   nextMatch: ines('Loaded. Next one.'),
+  carry: ines('Pick it up, and carry it to the right truck.'),
   matched: ines('That’s the list. Same job, every morning.'),
   labels: { hint: 'Ask Ines for a hint' },
 }
@@ -90,6 +93,7 @@ const WITHOUT_STORY: Voice = {
   reply: (_, verdict) => [plain(PLAIN_REPLIES[verdict])],
   mismatch: (order, carrier) => plain(`Order ${order} says carrier ${carrier}. Find ${carrier} in the carriers table.`),
   nextMatch: plain('Correct. Next order.'),
+  carry: plain('Drag the parcel to the right truck.'),
   matched: plain('All three are matched.'),
   labels: { hint: 'Get a hint' },
 }

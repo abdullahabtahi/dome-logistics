@@ -13,6 +13,9 @@ const SPARE = ['#4E9BB0', '#6171A9', '#8D6682', '#5F7D8C'] as const
 const ORDERS = [101, 102, 103, 104]
 /** Whose truck stands at each dock when the mission opens. */
 const WAITING = ['Northway', 'Northway', 'Harbor'] as const
+/** For loading by hand: one truck from each carrier, never straight in front of the parcel that belongs on it. */
+const BY_HAND = ['Harbor', 'Ridge', 'Northway'] as const
+export const TRUCK_CARRIER: Readonly<Record<string, number>> = { 'by-Northway': 1, 'by-Harbor': 2, 'by-Ridge': 3 }
 
 type Order = {
   pairs: readonly Pair[] | null
@@ -44,6 +47,18 @@ export function ordersView({ pairs, solved = false, loaded = 3 }: Order): PlaceV
   })
   const arrival: Thing[] = emptyTruck ? [{ id: 'empty', kind: 'flatbed', at: [DOCKS[3], PARKED + 1.6], tint: TINTS[String(emptyTruck.partner)] ?? SPARE[3], label: String(emptyTruck.partner ?? 'Empty') }] : []
   return { things: [...things, ...arrival], wires: [], says: sayOrders(pairs, loaded), cheer: solved }
+}
+
+/** The first step. `matched` says which carrier took each parcel so far, and `next` is the one to load now. */
+export function matchView(matched: readonly { order: number; carrier: number }[], next: number | undefined): PlaceView {
+  const trucks = BY_HAND.map((carrier, i): Thing => ({ id: `by-${carrier}`, kind: 'flatbed', at: [DOCKS[i]!, PARKED], tint: TINTS[carrier]!, label: carrier, pile: next ? carrier : undefined }))
+  const parcels = ORDERS.map((order, i): Thing => {
+    const at = matched.findIndex((one) => one.order === order)
+    const truck = at < 0 ? undefined : Object.keys(TRUCK_CARRIER).find((id) => TRUCK_CARRIER[id] === matched[at]!.carrier)
+    const seat = matched.slice(0, Math.max(at, 0)).filter(({ carrier }) => carrier === matched[at]?.carrier).length
+    return { id: String(order), kind: 'parcel', at: [DOCKS[i]!, BY_THE_DOOR], tint: '#E7A650', label: truck ? undefined : String(order), touch: order === next ? 'drag' : undefined, on: truck, seat }
+  })
+  return { things: [...trucks, ...parcels], wires: [], cheer: !next, says: `Three trucks: Harbor, Ridge and Northway. ${matched.length} of 3 parcels loaded.` }
 }
 
 function sayOrders(pairs: readonly Pair[] | null, loaded: number) {

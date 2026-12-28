@@ -1,21 +1,48 @@
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css'
 import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css'
-import { lazy, StrictMode, Suspense } from 'react'
+import { type ComponentType, lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Campus } from './campus/Campus'
+import { MISSIONS, type MissionPage } from './game/missions'
 import { PAGE, REVIEWING } from './game/mode'
 import { AboutPage } from './pages/AboutPage'
 import { NotesPage } from './pages/NotesPage'
 import { Crash } from './ui/Crash'
 import './styles.css'
 
-/** Kept apart, so the campus doesn't wait for the practice database. */
+/** Kept apart, so the campus doesn't wait for a mission it may never open. */
 const App = lazy(() => import('./App').then(({ App }) => ({ default: App })))
-const Archive = lazy(() => import('./archive/Archive').then(({ Archive }) => ({ default: Archive })))
-const Intake = lazy(() => import('./intake/Intake').then(({ Intake }) => ({ default: Intake })))
-const Lab = lazy(() => import('./lab/Lab').then(({ Lab }) => ({ default: Lab })))
+const PAGES: Record<MissionPage, ComponentType> = {
+  intake: lazy(() => import('./intake/Intake').then(({ Intake }) => ({ default: Intake }))),
+  archive: lazy(() => import('./archive/Archive').then(({ Archive }) => ({ default: Archive }))),
+  lab: lazy(() => import('./lab/Lab').then(({ Lab }) => ({ default: Lab }))),
+  ledger: lazy(() => import('./ledger/Ledger').then(({ Ledger }) => ({ default: Ledger }))),
+  dispatch: lazy(() => import('./dispatch/Dispatch').then(({ Dispatch }) => ({ default: Dispatch }))),
+  procurement: lazy(() => import('./procurement/Procurement').then(({ Procurement }) => ({ default: Procurement }))),
+  signal: lazy(() => import('./signal/Signal').then(({ Signal }) => ({ default: Signal }))),
+  works: lazy(() => import('./works/Works').then(({ Works }) => ({ default: Works }))),
+}
 
-const TITLES: Record<typeof PAGE, string> = { campus: '', mission: 'The fourth parcel', intake: 'The wrong number', archive: 'One town, three names', lab: 'The perfect score', about: 'About', notes: 'Your playtest notes' }
-document.title = [REVIEWING ? 'One new problem' : TITLES[PAGE], 'Dome Logistics'].filter(Boolean).join(' · ')
+function Page() {
+  if (PAGE === 'about') return <AboutPage />
+  if (PAGE === 'notes') return <NotesPage />
+  if (PAGE === 'campus') return <Campus />
+  const Chapter = PAGE === 'mission' ? App : PAGES[PAGE]
+  return (
+    <Suspense>
+      <Chapter />
+    </Suspense>
+  )
+}
 
-createRoot(document.getElementById('root')!).render(<StrictMode><Crash>{PAGE === 'about' ? <AboutPage /> : PAGE === 'notes' ? <NotesPage /> : PAGE === 'campus' ? <Campus /> : <Suspense>{PAGE === 'intake' ? <Intake /> : PAGE === 'archive' ? <Archive /> : PAGE === 'lab' ? <Lab /> : <App />}</Suspense>}</Crash></StrictMode>)
+const TITLES = { campus: '', mission: 'The fourth parcel', about: 'About', notes: 'Your playtest notes' }
+const title = PAGE in MISSIONS ? MISSIONS[PAGE as MissionPage].title : TITLES[PAGE as keyof typeof TITLES]
+document.title = [REVIEWING ? 'One new problem' : title, 'Dome Logistics'].filter(Boolean).join(' · ')
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <Crash>
+      <Page />
+    </Crash>
+  </StrictMode>,
+)

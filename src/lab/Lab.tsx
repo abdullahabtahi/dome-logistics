@@ -1,78 +1,37 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
-import type { Linking } from '../campus/Place'
-import { CHAPTERS, finishChapter, finishReview } from '../campus/progress'
-import { MISSES, REVIEWING } from '../game/mode'
-import { record } from '../game/notes'
+import { Fragment, useMemo } from 'react'
+import { nextOf, toggle } from '../game/hands'
+import { REVIEWING } from '../game/mode'
 import { play } from '../game/sound'
 import { WhyScreen } from '../screens/WhyScreen'
-import type { Cell } from '../sql/engine'
 import { Goals } from '../ui/Goals'
 import { Mission } from '../ui/Mission'
-import { Primary } from '../ui/Primary'
-import type { Line } from '../ui/Speech'
-import { Task } from '../ui/Task'
+import { MissionDone } from '../ui/MissionDone'
+import { boards, useMission } from '../ui/useMission'
 import { BATTERIES, BEST, CRATES, EXAMPLES, lateAfter, MACHINES, missesOf, NEW, OLD, scoreOf, TODAY, trial, type MachineId } from './puzzles'
 import { LAB } from './room'
 import { AloneScreen, GuessScreen, NameScreen, TeachScreen, TestScreen, type Guesses } from './screens'
-import { ENTERING, GUESSED, labSave, REASONS, REVIEW, STEPS, TAUGHT, TESTED, TRIED, type Screen } from './script'
+import { ENTERING, GUESSED, labSave, REASONS, REVIEW, STEPS, TAUGHT, TESTED, TRIED } from './script'
 import { guessView, lessonView, lineView } from './view'
 
-const boardAfter = (place: string) => CHAPTERS.find((chapter) => chapter.place === place)!.board
-/** Everything a step can hold. A step always starts from this. */
+const BOARD = boards('lab')
 type Work = { guesses: Guesses; line: number | null; machine: MachineId | null; kept: readonly string[]; tried: boolean }
 const FRESH: Work = { guesses: {}, line: null, machine: null, kept: [], tried: false }
 
 export function Lab() {
-  const [save, setSave] = useState(labSave.load)
-  const screen: Screen = REVIEWING ? 'Alone' : save.screen
-  const lesson = REVIEWING ? BATTERIES : CRATES
-  const [work, setWork] = useState(FRESH)
-  /** Goes up on every reset, so the step is built again from nothing. */
-  const [attempt, setAttempt] = useState(0)
-  const [lines, setLines] = useState<readonly Line[]>(REVIEWING ? REVIEW : ENTERING[screen])
-  const [linked, setLinked] = useState<Cell>(null)
-  const [misses, setMisses] = useState(0)
+  const { screen, work, change, say, goTo, answer, helped, endReview, attempt, shell } = useMission({ page: 'lab', steps: STEPS, save: labSave, entering: ENTERING, review: { screen: 'Alone', lines: REVIEW }, fresh: FRESH })
   const { guesses, line, machine, kept, tried } = work
-
-  useEffect(() => record('open', REVIEWING ? 'Lab review' : `Lab ${labSave.load().screen}`), [])
-
-  const goTo = (next: Screen) => {
-    const saved = labSave.move(save, next)
-    setSave(saved)
-    labSave.store(saved)
-    record('enter', `Lab ${next}`)
-    if (next === 'Done') finishChapter('lab')
-    setWork(FRESH)
-    setLines(ENTERING[next])
-  }
-  const resetStep = () => {
-    record('reset')
-    setMisses(0)
-    if (REVIEWING) {
-      setWork(FRESH)
-      setLines(REVIEW)
-    } else goTo(screen)
-    setAttempt(attempt + 1)
-  }
-  const say = (one: Line) => setLines([one])
-  /** Any change takes the last result away, so a mark never sits beside an answer it wasn't given for. */
-  const change = (part: Partial<Work>) => setWork({ ...work, tried: false, ...part })
-  const attemptWith = (right: boolean, detail: string, reply: Line) => {
-    setWork({ ...work, tried: true })
-    if (!right) setMisses(misses + 1)
-    play(right ? 'right' : 'wrong')
-    record('run', detail)
-    say(reply)
-  }
-
-  const guessed = tried && TODAY.every(({ id, yes }) => guesses[id] === yes)
+  const lesson = REVIEWING ? BATTERIES : CRATES
+  const early = !REVIEWING && (screen === 'Guess' || screen === 'Teach' || screen === 'Test')
+  const allRight = TODAY.every(({ id, yes }) => guesses[id] === yes)
+  const guessed = tried && allRight
   const result = useMemo(() => (screen === 'Alone' && tried ? trial(lesson, kept) : null), [screen, tried, lesson, kept])
+
   const view = useMemo(() => {
     switch (screen) {
       case 'Guess':
-        return guessView(EXAMPLES, TODAY, guessed)
+        return guessView(EXAMPLES, TODAY, guessed, guesses)
       case 'Teach':
-        return lineView(OLD, line, tried && line !== null ? lateAfter(line) : null, tried && line === BEST)
+        return lineView(OLD, line, tried && line !== null ? lateAfter(line) : null, tried && line === BEST, !(tried && line === BEST))
       case 'Test':
         return tried && machine ? lineView(NEW, BEST, MACHINES[machine].guess, false) : lineView(OLD, BEST, machine && MACHINES[machine].guess, false)
       case 'Alone':
@@ -80,42 +39,40 @@ export function Lab() {
       default:
         return lineView(NEW, BEST, MACHINES.yours.guess, false)
     }
-  }, [screen, guessed, line, tried, machine, lesson, kept, result])
+  }, [screen, guessed, guesses, line, tried, machine, lesson, kept, result])
 
-  const alone = (next: string, onNext: () => void) => (
-    <AloneScreen
-      lesson={lesson}
-      kept={kept}
-      result={result}
-      next={next}
-      helped={!REVIEWING || misses >= MISSES}
-      onKeep={(ids) => change({ kept: ids })}
-      onTry={() => {
-        const now = trial(lesson, kept)
-        attemptWith(now.verdict === 'correct', `kept ${kept.join(', ') || 'none'} → ${now.verdict}, ${now.right} of ${now.of}`, TRIED[now.verdict](now, lesson))
-      }}
-      onSay={say}
-      onNext={onNext}
-    />
-  )
+  const draw = (km: number) => {
+    play('put')
+    change({ line: km, tried: false })
+  }
+  const guess = (id: string, late: boolean) => {
+    play('put')
+    change({ guesses: { ...guesses, [id]: late }, tried: false })
+  }
+  /** The same choices as on the desk. Parcels go onto a belt, the line slides along, and crates change belts. */
+  const touch = (id: string) => {
+    if (screen === 'Guess') guess(id, nextOf([true, false], guesses[id]))
+    if (screen === 'Teach') return id === 'gate' ? say(TAUGHT.carry) : draw(Number(id.replace('line-', '')))
+    if (screen === 'Alone') {
+      play('pick')
+      change({ kept: toggle(kept, id), tried: false })
+    }
+  }
+  const drop = (id: string, onto: string) => {
+    // Putting something back where it already was isn't a new answer.
+    if (screen === 'Guess' && guesses[id] !== onto.endsWith('back')) guess(id, onto.endsWith('back'))
+    if (screen === 'Teach' && onto !== `line-${line}`) draw(Number(onto.replace('line-', '')))
+  }
 
   const desk = () => {
-    if (REVIEWING)
-      return alone('Back to campus', () => {
-        finishReview('lab')
-        location.assign('?campus')
-      })
     switch (screen) {
       case 'Guess':
         return (
           <GuessScreen
             guesses={guesses}
             done={guessed}
-            onGuess={(next) => change({ guesses: next })}
-            onCheck={() => {
-              const right = TODAY.every(({ id, yes }) => guesses[id] === yes)
-              attemptWith(right, `guessed ${TODAY.map(({ id, amount }) => `${amount} km ${guesses[id] ? 'late' : 'on time'}`).join(', ')}`, right ? GUESSED.right : GUESSED.wrong)
-            }}
+            onGuess={(next) => change({ guesses: next, tried: false })}
+            onCheck={() => answer(allRight, `guessed ${TODAY.map(({ id, amount }) => `${amount} km ${guesses[id] ? 'late' : 'on time'}`).join(', ')}`, allRight ? GUESSED.right : GUESSED.wrong, { tried: true })}
             onSay={say}
             onNext={() => goTo('Teach')}
           />
@@ -125,14 +82,11 @@ export function Lab() {
           <TeachScreen
             line={line}
             solved={tried && line === BEST}
-            onLine={(km) => {
-              play('put')
-              change({ line: km })
-            }}
+            onLine={draw}
             onTry={() => {
               if (line === null) return say(TAUGHT.empty)
               const score = scoreOf(lateAfter(line), OLD)
-              attemptWith(line === BEST, `line at ${line} km → ${score} of ${OLD.length}`, line === BEST ? TAUGHT.best : TAUGHT.other(score))
+              answer(line === BEST, `line at ${line} km → ${score} of ${OLD.length}`, line === BEST ? TAUGHT.best : TAUGHT.other(score), { tried: true })
             }}
             onSay={say}
             onNext={() => goTo('Test')}
@@ -145,9 +99,9 @@ export function Lab() {
             tried={tried}
             onPick={(id) => {
               play('pick')
-              setWork({ ...work, machine: id })
+              change({ machine: id })
             }}
-            onTry={() => attemptWith(machine === 'yours', `trusted ${machine}`, TESTED.done(missesOf(MACHINES.teo.guess, NEW).length))}
+            onTry={() => answer(machine === 'yours', `trusted ${machine}`, TESTED.done(missesOf(MACHINES.teo.guess, NEW).length), { tried: true })}
             onSay={say}
             onNext={() => goTo('Name')}
           />
@@ -155,47 +109,31 @@ export function Lab() {
       case 'Name':
         return <NameScreen onNext={() => goTo('Why')} />
       case 'Why':
-        return <WhyScreen task="Why did the 100% machine fail on new parcels?" reasons={REASONS} who="Teo" onSay={(...next) => setLines(next)} onNext={() => goTo('Alone')} />
+        return <WhyScreen task="Why did the 100% machine fail on new parcels?" reasons={REASONS} who="Teo" onSay={say} onNext={() => goTo('Alone')} />
       case 'Alone':
-        return alone('Finish', () => goTo('Done'))
-      case 'Done':
         return (
-          <>
-            <Task>The board went up, and it’s true.</Task>
-            <p>You can now teach a machine from old answers, and tell a real score from a lucky one.</p>
-            <p>
-              Come back in about a week for <a href="?lab&review">one new problem</a>.
-            </p>
-            <p className="note end">
-              Playing as a tester? <a href="?notes">Copy your notes</a>. They stay in this browser until you share them.
-            </p>
-            <button className="text" onClick={() => goTo('Guess')}>
-              Play it again
-            </button>
-            <Primary onClick={() => location.assign('?campus')}>See what changed on campus</Primary>
-          </>
+          <AloneScreen
+            lesson={lesson}
+            kept={kept}
+            result={result}
+            next={REVIEWING ? 'Back to campus' : 'Finish'}
+            helped={helped}
+            onKeep={(ids) => change({ kept: ids, tried: false })}
+            onTry={() => {
+              const now = trial(lesson, kept)
+              answer(now.verdict === 'correct', `kept ${kept.join(', ') || 'none'} → ${now.verdict}, ${now.right} of ${now.of}`, TRIED[now.verdict](now, lesson), { tried: true })
+            }}
+            onSay={say}
+            onNext={REVIEWING ? endReview : () => goTo('Done')}
+          />
         )
+      case 'Done':
+        return <MissionDone page="lab" heading="The board went up, and it’s true." able="You can now teach a machine from old answers, and tell a real score from a lucky one." onAgain={() => goTo('Guess')} />
     }
   }
 
-  const early = !REVIEWING && (screen === 'Guess' || screen === 'Teach' || screen === 'Test')
-  const linking: Linking = { linked, onLink: setLinked }
   return (
-    <Mission
-      title={REVIEWING ? 'One new problem' : 'The perfect score'}
-      steps={REVIEWING ? undefined : STEPS}
-      furthest={save.furthest}
-      onStep={(step) => goTo(step as Screen)}
-      onReset={resetStep}
-      screen={screen}
-      place="Sorting Lab"
-      delivered={boardAfter(early ? 'archive' : 'lab')}
-      lines={lines}
-      site={LAB}
-      view={view}
-      goals={screen === 'Alone' ? <Goals goals={['It learns from both kinds', 'The test is fair']} met={result && result.goals} /> : null}
-      {...linking}
-    >
+    <Mission {...shell} place="Sorting Lab" delivered={early ? BOARD.before : BOARD.after} site={LAB} view={view} onTouch={touch} onDrop={drop} goals={screen === 'Alone' ? <Goals goals={['It learns from both kinds', 'The test is fair']} met={result && result.goals} /> : null}>
       <Fragment key={attempt}>{desk()}</Fragment>
     </Mission>
   )

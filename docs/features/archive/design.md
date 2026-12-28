@@ -10,7 +10,8 @@ The third full mission. It covers cleaning data (A5) and what an index gives and
 3. Piles are made exactly as a computer would make them, from the letters alone. Renaming moves the cards at once.
 4. The player opens drawers without a list, then with one. The numbers they compare, 8 and 3, are their own.
 5. "That's all of them" isn't accepted until every drawer is open, because without an index you can't know.
-6. Each step where someone can be wrong has hints, and then "Show me".
+6. The room can be used directly: click a file, a drawer or a list, and carry a misspelled file to its pile. The desk offers every one of these moves as a button too.
+7. Each step where someone can be wrong has hints, and then "Show me".
 
 ## What each mistake does
 
@@ -32,8 +33,11 @@ Tests try every way to rename the files and every set of lists. Each puzzle has 
 Transaction and analysis databases (A3), NoSQL (A4), and writing `CREATE INDEX`.
 
 ## Open questions
+- Do players find out by themselves that the room can be touched? Things stir a little until the first touch.
+- Is carrying a file better than choosing a name, or only slower?
 - Is opening eight drawers long enough to feel slow, without being dull? "Open the rest" appears after three.
 - Does "list" carry over to "index" a week later?
 
 ## History
+- 2026-12-28: the room made touchable, after the user chose that as the first way to improve the feel. It's a trial before the other missions.
 - 2026-12-27: designed and built, after the user asked for easier early missions.

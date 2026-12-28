@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import { type PlaceId, REPORTS, reportLine } from './layout'
 
-/** Broken: nobody has looked. Understood: you know what's wrong. Repaired: its chapter is done. */
-export type ReportState = 'broken' | 'understood' | 'repaired'
-const TINT: Record<ReportState, string> = { broken: '#C2410C', understood: '#E39A2D', repaired: '#1F8FA6' }
+/** Broken: nobody has looked. Repaired: its chapter is done. */
+export type ReportState = 'broken' | 'repaired'
+const TINT: Record<ReportState, string> = { broken: '#C2410C', repaired: '#1F8FA6' }
 const WIDTH = 0.46
 
 function dashes(state: ReportState) {
@@ -12,7 +12,7 @@ function dashes(state: ReportState) {
   canvas.height = 8
   const pen = canvas.getContext('2d')!
   pen.fillStyle = TINT[state]
-  pen.fillRect(0, 0, state === 'repaired' ? 64 : state === 'understood' ? 44 : 26, 8)
+  pen.fillRect(0, 0, state === 'repaired' ? 64 : 26, 8)
   if (state === 'repaired') {
     pen.fillStyle = '#BDF3F5'
     pen.fillRect(0, 0, 12, 8)
@@ -57,7 +57,7 @@ export class Reports {
 
   constructor() {
     const look = (state: ReportState) => new THREE.MeshBasicMaterial({ map: dashes(state), transparent: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })
-    this.looks = { broken: look('broken'), understood: look('understood'), repaired: look('repaired') }
+    this.looks = { broken: look('broken'), repaired: look('repaired') }
     this.lines = new Map(REPORTS.map((id) => [id, new THREE.Mesh(strip(id), this.looks.broken)]))
     this.group.add(...this.lines.values())
   }
@@ -69,7 +69,6 @@ export class Reports {
   update(dt: number) {
     // Broken lines stutter. Good ones flow.
     this.looks.repaired.map!.offset.x -= dt * 0.9
-    this.looks.understood.map!.offset.x -= dt * 0.35
     this.looks.broken.map!.offset.x = -Math.floor(performance.now() / 700) * 0.12
   }
 }

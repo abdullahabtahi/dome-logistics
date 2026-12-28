@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react'
-import { Place, type Linking } from '../campus/Place'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Place, type Hands, type Linking } from '../campus/Place'
 import type { Site } from '../campus/sites'
 import type { PlaceView } from '../campus/view'
 import { PLAIN } from '../game/mode'
@@ -8,7 +8,7 @@ import { Route } from './Route'
 import { SoundToggle } from './SoundToggle'
 import { Speech, type Line } from './Speech'
 
-type Props = Linking & {
+type Props = Linking & Hands & {
   title: string
   steps?: readonly string[]
   furthest: string
@@ -27,11 +27,14 @@ type Props = Linking & {
 }
 
 /** Every mission looks the same: the place it happens acts out your answer, with the rest of the campus around it, and your desk is on the right. */
-export function Mission({ title, steps, furthest, onStep, onReset, screen, place, delivered, site, view, goals, lines, linked, onLink, children }: Props) {
+export function Mission({ title, steps, furthest, onStep, onReset, screen, place, delivered, site, view, goals, lines, linked, onLink, onTouch, onDrop, children }: Props) {
   const yard = useRef<HTMLElement>(null)
+  const [round, setRound] = useState(0)
   // When zoomed in, the place sits above the desk. Each reply brings it back into view, so nobody misses what their answer did.
   useEffect(() => {
     if (matchMedia('(max-width: 899px)').matches) yard.current?.scrollIntoView({ block: 'start' })
+    // In a shallow window the lesson can sit below the fold, so it comes to you.
+    else document.querySelector('.desk .idea')?.scrollIntoView({ block: 'nearest' })
   }, [lines])
   return (
       <main className="mission">
@@ -44,7 +47,7 @@ export function Mission({ title, steps, furthest, onStep, onReset, screen, place
           {steps && <Route steps={steps} screen={screen} furthest={furthest} onStep={onStep} />}
         </header>
         <section ref={yard} className="yard" aria-label={place}>
-          <Place site={site} view={view} delivered={delivered} linked={linked} onLink={onLink} />
+          <Place site={site} view={view} delivered={delivered} round={round} linked={linked} onLink={onLink} onTouch={onTouch} onDrop={onDrop} />
           {goals}
           <p className="visually-hidden" aria-live="polite">
             The board says <span data-testid="board">{delivered}%</span> delivered.
@@ -54,7 +57,10 @@ export function Mission({ title, steps, furthest, onStep, onReset, screen, place
         </section>
         <section className="desk" aria-label="Your desk">
           {screen !== 'Done' && (
-            <button className="reset" aria-label="Reset step" onClick={onReset}>
+            <button className="reset" aria-label="Reset step" onClick={() => {
+                setRound(round + 1)
+                onReset()
+              }}>
               Reset
             </button>
           )}

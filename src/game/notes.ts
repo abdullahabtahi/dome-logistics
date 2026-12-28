@@ -1,3 +1,4 @@
+import { MISSIONS } from './missions'
 import { PLAIN, storageKey } from './mode'
 
 export type Kind = 'open' | 'enter' | 'run' | 'hint' | 'help' | 'reset' | 'reason'
@@ -52,14 +53,13 @@ const clock = (ms: number) => {
 const DID: Record<Exclude<Kind, 'open' | 'enter'>, string> = { run: 'Ran', hint: 'Hint', help: 'Asked for help', reset: 'Reset the step', reason: 'Reason' }
 
 /** Which mission a screen belongs to. Query Yard's screens have no prefix, because it came first. */
-const MISSIONS = [
-  { name: 'The fourth parcel', done: 'Done', has: (screen: string) => !screen.startsWith('Intake') && !screen.startsWith('Archive') && !screen.startsWith('Lab') && screen !== 'Review' && screen !== 'Unknown' },
-  { name: 'The wrong number', done: 'Intake Done', has: (screen: string) => screen.startsWith('Intake') && screen !== 'Intake review' },
-  { name: 'One town, three names', done: 'Archive Done', has: (screen: string) => screen.startsWith('Archive') && screen !== 'Archive review' },
-  { name: 'The perfect score', done: 'Lab Done', has: (screen: string) => screen.startsWith('Lab') && screen !== 'Lab review' },
+const NAMED = Object.values(MISSIONS)
+const PLAYED = [
+  { name: 'The fourth parcel', done: 'Done', has: (screen: string) => !NAMED.some(({ notes }) => screen.startsWith(notes)) && screen !== 'Review' && screen !== 'Unknown' },
+  ...NAMED.map(({ title, notes }) => ({ name: title, done: `${notes} Done`, has: (screen: string) => screen.startsWith(notes) && screen !== `${notes} review` })),
 ]
 /** One line for each mission that was opened, so finishing one never looks like finishing the other. */
-const finished = (screens: readonly string[]) => MISSIONS.filter(({ has }) => screens.some(has)).map(({ name, done }) => `Finished ${name}: ${screens.includes(done) ? 'yes' : 'no'}`)
+const finished = (screens: readonly string[]) => PLAYED.filter(({ has }) => screens.some(has)).map(({ name, done }) => `Finished ${name}: ${screens.includes(done) ? 'yes' : 'no'}`)
 
 /** Plain text that a tester can read before deciding to share it. */
 export function writeUp(notes: readonly Note[], plain = PLAIN) {

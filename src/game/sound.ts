@@ -37,10 +37,17 @@ export function setMuted(muted: boolean) {
   }
 }
 
+/** Starting the sound system takes a moment, so it happens as a hand goes down, not as something lands. */
+export function wake() {
+  if (!isMuted() && typeof AudioContext !== 'undefined') context ??= new AudioContext()
+}
+
 export function play(cue: Cue) {
   // Browsers keep sound off until the player has clicked or pressed something.
   if (isMuted() || typeof AudioContext === 'undefined' || navigator.userActivation?.hasBeenActive === false) return
   context ??= new AudioContext()
+  // Some browsers pause it when the tab is hidden, and leave it paused.
+  if (context.state === 'suspended') void context.resume()
   const now = context.currentTime
   for (const { at, from, to = from, long, loud, wave = 'triangle' } of CUES[cue]) {
     const voice = context.createOscillator()

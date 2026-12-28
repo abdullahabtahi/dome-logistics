@@ -2,7 +2,8 @@ import * as THREE from 'three'
 import { buildAll } from './buildings'
 import { buildGround, seeded, treeSpots } from './ground'
 import { Kit } from './kit'
-import { type PlaceId, RIVER_Z } from './layout'
+import { type Area, inside, placeById, type PlaceId, RIVER_Z, type Spot } from './layout'
+import { TOWARDS_CAMERA } from './stage'
 
 /** Everything that never moves, plus the trees and the river. */
 export function buildScenery(scene: THREE.Scene, paper: THREE.Material, { without = null, docks = true }: { without?: PlaceId | null; docks?: boolean } = {}) {
@@ -12,7 +13,7 @@ export function buildScenery(scene: THREE.Scene, paper: THREE.Material, { withou
   buildAll(walls, glass, without)
   signs(walls)
   scene.add(walls.mesh(paper), glass.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.05 })))
-  scene.add(...trees(paper), river())
+  scene.add(...trees(paper, without), river())
   return ripples(scene)
 }
 
@@ -26,8 +27,17 @@ function signs(k: Kit) {
   })
 }
 
-function trees(paper: THREE.Material) {
-  const all = treeSpots()
+/** Whether a tree would stand between the camera and the floor of an open room. */
+export function blocksRoom(room: Area, { spot: [x, z], size }: { spot: Spot; size: number }) {
+  for (let y = 0; y < 5.5 * size; y += 0.5) {
+    const back = y / TOWARDS_CAMERA.y
+    if (inside(room, [x - TOWARDS_CAMERA.x * back, z - TOWARDS_CAMERA.z * back], 2)) return true
+  }
+  return false
+}
+
+function trees(paper: THREE.Material, open: PlaceId | null) {
+  const all = treeSpots().filter((tree) => !open || !blocksRoom(placeById(open).area, tree))
   const random = seeded(3)
   const trunk = new Kit()
   trunk.cylinder(0, 0, 0, 0.2, 1.7, '#8F7146', { top: 0.14, sides: 7 })

@@ -2,15 +2,12 @@ import { storageKey } from '../game/mode'
 import type { PersonId } from './cast'
 import { canStand } from './walking'
 import { PLACES, type PlaceId, REPORTS, type Spot } from './layout'
-import { PROBLEMS } from './problems'
 import type { Progress } from './world'
 
 export type CampusSave = {
   version: 1
   /** Where you were standing, or null before the first step. */
   spot: Spot | null
-  /** Walk-in problems you have worked out. */
-  solved: PlaceId[]
   /** Chapters finished. Only these repair a report. */
   repaired: PlaceId[]
   /** You came back from a finished chapter, and the campus hasn't shown you the change yet. */
@@ -19,11 +16,13 @@ export type CampusSave = {
   finished: Partial<Record<PlaceId, number>>
   /** Chapters whose week-later problem is done. */
   reviewed: PlaceId[]
+  /** You've opened order 104, the last parcel. */
+  opened: boolean
 }
 
 const WEEK = 7 * 24 * 60 * 60 * 1000
 
-export const NEW_CAMPUS: CampusSave = { version: 1, spot: null, solved: [], repaired: [], news: null, finished: {}, reviewed: [] }
+export const NEW_CAMPUS: CampusSave = { version: 1, spot: null, repaired: [], news: null, finished: {}, reviewed: [], opened: false }
 const KEY = storageKey('campus')
 
 export function readCampus(stored: string | null, now = Date.now()): CampusSave {
@@ -35,7 +34,7 @@ export function readCampus(stored: string | null, now = Date.now()): CampusSave 
     const repaired = known(save.repaired)
     // Chapters finished before dates were kept count from now, so nothing falls due by surprise.
     const finished = Object.fromEntries(repaired.map((id) => [id, Number.isFinite(save.finished?.[id]) ? save.finished![id] : now]))
-    return { version: 1, spot, solved: known(save.solved), repaired, news: known([save.news])[0] ?? null, finished, reviewed: known(save.reviewed) }
+    return { version: 1, spot, repaired, news: known([save.news])[0] ?? null, finished, reviewed: known(save.reviewed), opened: save.opened === true }
   } catch {
     return NEW_CAMPUS
   }
@@ -67,6 +66,8 @@ export function updateCampus(change: (save: CampusSave) => Partial<CampusSave>) 
 
 /** Called when a chapter ends, wherever it was played from. */
 export const finishChapter = (id: PlaceId) => updateCampus(({ repaired, finished }) => (repaired.includes(id) ? {} : { repaired: [...repaired, id], news: id, finished: { ...finished, [id]: Date.now() } }))
+/** Order 104 is opened, so every order has arrived. The campus shows it as news. */
+export const openParcel = () => updateCampus(() => ({ opened: true, news: 'hall' }))
 /** Called when a week-later problem is solved. */
 export const finishReview = (id: PlaceId) => updateCampus(({ reviewed }) => ({ reviewed: [...new Set([...reviewed, id])] }))
 
@@ -76,22 +77,30 @@ export const CHAPTERS: readonly { place: PlaceId; who: PersonId; board: number; 
   { place: 'intake', who: 'juno', board: 50, topic: 'Data modelling', idea: 'Write each fact once, and point to it with a key. When both sides can have many, give each pair a row of its own.', source: '273 and 274', review: '?intake&review' },
   { place: 'archive', who: 'mina', board: 33, topic: 'Databases', idea: 'Clean the data before you count it. Then index what people search by, and nothing else.', source: '274, 283 and 284', review: '?archive&review' },
   { place: 'lab', who: 'teo', board: 50, topic: 'Machine learning', idea: 'Judge a machine on examples it hasn’t seen. A perfect score on old ones can mean it learned them by heart.', source: '288, 289 and 292', review: '?lab&review' },
+  { place: 'ledger', who: 'imre', board: 38, topic: 'ERP', idea: 'One shared record for every department. A mistake in it reaches everyone too, so fix it where it was written.', source: '295 and 296', review: '?ledger&review' },
+  { place: 'dispatch', who: 'odell', board: 63, topic: 'Transport systems', idea: 'A 204 is an offer, a 990 is the answer, and a 214 is news on the way. Check the bill against what happened before you pay.', source: '297, 300 and 301', review: '?dispatch&review' },
+  { place: 'procurement', who: 'sol', board: 75, topic: 'Choosing software', idea: 'Write down what you need before you look at demos. Then compare what each one really costs, and start small.', source: '306 to 308', review: '?procurement&review' },
+  { place: 'signal', who: 'rafi', board: 63, topic: 'Supply chain visibility', idea: 'Good information is timely, accurate and complete. Trace a problem back to its source, then forward to everyone it reached.', source: '308 to 310', review: '?signal&review' },
+  { place: 'works', who: 'nell', board: 88, topic: 'Automation', idea: 'Understand the process, simplify it, and only then automate it. Robots suit work that is the same every time.', source: '313 to 315', review: '?works&review' },
 ]
 const nextChapter = (save: CampusSave) => CHAPTERS.find(({ place }) => !save.repaired.includes(place))
-/** A chapter waits until the ones before it are done, because its story starts from theirs. */
-export const isOpen = (place: PlaceId, save: CampusSave) => save.repaired.includes(place) || nextChapter(save)?.place === place
+/** A chapter opens once the one before it is done, even if someone skipped an earlier one by going straight to an address. */
+export const isOpen = (place: PlaceId, save: CampusSave) => {
+  const at = CHAPTERS.findIndex((chapter) => chapter.place === place)
+  return at === 0 || save.repaired.includes(place) || save.repaired.includes(CHAPTERS[at - 1]!.place)
+}
 
 /** Chapters whose idea is due to come back: a week has passed, and the new problem hasn't been tried. */
 export const due = (save: CampusSave, now = Date.now()) => CHAPTERS.filter(({ place }) => save.repaired.includes(place) && !save.reviewed.includes(place) && now - (save.finished[place] ?? now) >= WEEK)
 
 /** What the world should show for this save. The board only changes when a chapter is finished. */
 export function showing(save: CampusSave, now = Date.now()): Progress {
-  // An idea that is about to fade comes first. Then the next chapter, then anyone else with a problem.
+  // An idea that is about to fade comes first. Then the next chapter, and at the very end, the parcel at Dome Hall.
   const chapter = nextChapter(save)
-  const waiting = [...due(save, now).map(({ who }) => who), ...(chapter ? [chapter.who] : []), ...PROBLEMS.filter(({ place }) => !save.solved.includes(place)).map(({ who }) => who)]
+  const waiting = [...due(save, now).map(({ who }) => who), ...(chapter ? [chapter.who] : save.opened ? [] : ['halden' as const])]
   return {
-    delivered: CHAPTERS.findLast(({ place }) => save.repaired.includes(place))?.board ?? 100,
-    reports: Object.fromEntries(REPORTS.map((id) => [id, save.repaired.includes(id) ? 'repaired' : save.solved.includes(id) ? 'understood' : 'broken'])),
+    delivered: save.opened ? 100 : CHAPTERS.findLast(({ place }) => save.repaired.includes(place))?.board ?? 100,
+    reports: Object.fromEntries(REPORTS.map((id) => [id, save.repaired.includes(id) ? 'repaired' : 'broken'])),
     goal: waiting[0] ?? null,
     waiting: waiting.slice(1),
   }

@@ -75,3 +75,24 @@ export function spendDay(kept: readonly List[]) {
   return { answers, unused, verdict: slow ? ('slow' as const) : unused.length ? ('wasted' as const) : ('correct' as const), goals: [!slow, !unused.length] as const }
 }
 export type Day = ReturnType<typeof spendDay>
+
+/** Opening one more drawer. With Mina's list on the desk, there's no reason to open a wrong one. */
+export type Search = { opened: readonly number[]; town: string; done: boolean }
+export const FIRST_TOWN = 'Hillam'
+export const LISTED_TOWN = 'Oakby'
+export function openDrawer(search: Search, number: number): Search | 'look at the list' {
+  const { opened, town, done } = search
+  if (done || opened.includes(number)) return search
+  const listed = town === LISTED_TOWN
+  if (listed && !drawersOf(town).includes(number)) return 'look at the list'
+  const next = [...opened, number]
+  return { ...search, opened: next, done: listed && drawersOf(town).every((drawer) => next.includes(drawer)) }
+}
+
+/** The name a file takes when it's dropped on another. Dropped among its own kind, or on another misspelling, it stays as it was. */
+export function dropFile({ files, names }: Tidying, renames: Renames, id: string, onto: string): Renames | null {
+  const [file, target] = [files.find((one) => one.id === id), files.find((one) => one.id === onto)]
+  if (!file || !target || names.includes(file.written)) return null
+  const name = nameOf(target, renames)
+  return names.includes(name) && nameOf(file, renames) !== name ? { ...renames, [file.written]: name } : null
+}

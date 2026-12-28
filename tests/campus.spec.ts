@@ -43,26 +43,21 @@ test('the keys walk you around, and E starts a conversation', async ({ page }) =
   await expect(page.getByRole('navigation', { name: 'Campus' })).toBeVisible()
 })
 
-test('a wrong choice has its own consequence, and the right one is written down', async ({ page }) => {
+test('at the very end, your own parcel arrives and the board says 100% again', async ({ page }) => {
+  await withSave(page, { repaired: ['yard', 'intake', 'archive', 'lab', 'ledger', 'dispatch', 'procurement', 'signal', 'works'] })
   await page.goto('/?campus')
   await ready(page)
+  await expect(page.locator('.tally')).toContainText('88%')
+  await expect(page.getByText('Find Halden at Dome Hall')).toBeVisible()
   await click(page, 'Places')
-  await click(page, /Ledger House/)
-  await page.keyboard.press('1')
-  await expect(page.getByText('We’ve now promised 40 chairs')).toBeVisible()
-  await click(page, 'Try something else')
-  await page.keyboard.press('3')
-  await expect(page.getByText('gives every department the same record')).toBeVisible()
+  await click(page, /^Dome Hall/)
+  await click(page, 'Open your parcel')
+  await expect(page.locator('.caption')).toContainText('Systems analyst')
+  await expect(page.locator('.tally')).toContainText('100%')
   await click(page, 'Carry on')
-  await click(page, 'Places')
-  await expect(page.getByText('You’ve helped 1 of 9 people')).toBeVisible()
-  await click(page, 'Close')
-  await click(page, 'Ideas')
-  await expect(page.locator('.ideas dt')).toHaveText(['ERP'])
+  await expect(page.getByText('Every order has arrived')).toBeVisible()
   await page.reload()
   await ready(page)
-  await click(page, 'Ideas')
-  await expect(page.locator('.ideas dt')).toHaveText(['ERP'])
   await expect(page.locator('.tally')).toContainText('100%')
 })
 
@@ -104,10 +99,9 @@ for (const [name, width, height] of [['a laptop zoomed to 200%', 683, 384], ['a 
     await ready(page)
     await click(page, 'Start walking')
     await click(page, 'Places')
-    await click(page, /Ledger House/)
-    await click(page, /Keep one record/)
-    await expect(page.getByText('gives every department the same record')).toBeVisible()
-    await click(page, 'Carry on')
+    await click(page, /^Query Yard/)
+    await expect(page.getByRole('button', { name: 'Go to the dock' })).toBeVisible()
+    await click(page, 'Leave')
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   })
 }
@@ -154,7 +148,7 @@ test('if part of the game fails to load, there is a way on', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('Who carries order 101?')
 })
 
-for (const [address, title] of [['/', 'Dome Logistics'], ['/?play', 'The fourth parcel · Dome Logistics'], ['/?intake', 'The wrong number · Dome Logistics'], ['/?archive', 'One town, three names · Dome Logistics'], ['/?lab', 'The perfect score · Dome Logistics'], ['/?review', 'One new problem · Dome Logistics'], ['/?about', 'About · Dome Logistics']] as const) {
+for (const [address, title] of [['/', 'Dome Logistics'], ['/?play', 'The fourth parcel · Dome Logistics'], ['/?intake', 'The wrong number · Dome Logistics'], ['/?archive', 'One town, three names · Dome Logistics'], ['/?lab', 'The perfect score · Dome Logistics'], ['/?ledger', 'Three different numbers · Dome Logistics'], ['/?dispatch', 'The truck that never came · Dome Logistics'], ['/?procurement', 'The one with the fireworks · Dome Logistics'], ['/?signal', 'It says it’s here · Dome Logistics'], ['/?works', 'Stamped for nobody · Dome Logistics'], ['/?review', 'One new problem · Dome Logistics'], ['/?about', 'About · Dome Logistics']] as const) {
   test(`${address} has its own title`, async ({ page }) => {
     await page.goto(address)
     await expect(page).toHaveTitle(title)
@@ -167,4 +161,37 @@ test('the speaker turns sound off and on, and remembers', async ({ page }) => {
   await page.goto('/?campus')
   await click(page, 'Turn sound on')
   await expect(page.getByRole('button', { name: 'Mute' })).toBeVisible()
+})
+
+test('the ending is told without 3D, and survives a reload before you carry on', async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind.startsWith('webgl') ? null : (real as (...all: unknown[]) => unknown).call(this, kind, ...rest)
+    } as typeof real
+  })
+  await withSave(page, { repaired: ['yard', 'intake', 'archive', 'lab', 'ledger', 'dispatch', 'procurement', 'signal', 'works'] })
+  await page.goto('/?campus')
+  await click(page, 'Places')
+  await click(page, /^Dome Hall/)
+  await click(page, 'Open your parcel')
+  await expect(page.locator('.caption')).toContainText('The board now says 100%')
+  await page.goto('/')
+  await expect(page.locator('.caption')).toContainText('Systems analyst')
+  await click(page, 'Carry on')
+  await expect(page.locator('.tally')).toContainText('100%')
+})
+
+test('the keyboard stays on the main button from one press to the next', async ({ page }) => {
+  await page.goto('/?works')
+  await page.locator('.desk .primary').focus()
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.desk .primary')).toBeFocused()
+  }
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeFocused()
+  await page.goto('/?ledger')
+  await page.getByRole('button', { name: 'Ask Sales' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Two came back from a shop.')).toBeFocused()
 })

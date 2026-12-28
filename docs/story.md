@@ -3,7 +3,7 @@
 **Updated:** 2026-12-28 · [Design](GDD.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md)
 
 ## In one breath
-A big board under the old dome says **100% delivered**. Yet people keep turning up to ask where their parcels are. You're the new analyst. Every chapter uncovers one honest mistake that makes the board wrong, until it shows a lower number that everyone can finally trust.
+A big board under the old dome says **100% delivered**. Yet people keep turning up to ask where their parcels are. You're the new analyst. Every chapter uncovers one honest mistake that makes the board wrong, until it shows a number that everyone can finally trust.
 
 **Theme:** nobody is lying. The question was wrong.
 
@@ -33,7 +33,7 @@ Whether this story makes *our* game more fun or more effective is untested. M1 w
 | **Odell** | Dispatch | Precise, speaks in schedules | Thinks a plan is the same as a fact |
 
 ## The hook: parcel 104
-In the first mission, one parcel is stuck because the query that lists the orders drops any order with no carrier. Once it's found, it goes out with Ridge. Ines mentions that it's **addressed to you**. In Intake Hall it is still "on its way". What's inside is for the ending.
+In the first mission, one parcel is stuck because the query that lists the orders drops any order with no carrier. Once it's found, it goes out with Ridge. Ines mentions that it's **addressed to you**. In Intake Hall it is still "on its way". It comes back in the ending.
 
 The first version had the player open it and find a logbook from a missing analyst, Wren, who then gave the hints. It was cut on 2026-12-27, when the first player said they didn't see the point. It cost a whole screen and taught nothing.
 
@@ -47,15 +47,32 @@ The first version had the player open it and find a logbook from a missing analy
 | 2 | Intake Hall | **Juno:** "I rang the number on file. Wrong person. Again." | The same fact was stored in several places |
 | 3 | The Archive | **Mina:** "The board says two orders. I'm sure there were more." | Misspelled towns were never counted |
 | 4 | Sorting Lab | **Halden:** "100%! Switch it on!" | The machine was tested on parcels it had already seen |
-| 5 | Ledger House | **Halden:** "Sales has 40 in stock. The warehouse has none." | Each department counted its own way |
-| 6 | Dispatch Tower | **Odell:** "The truck is booked. I sent the request." | A request was counted as an acceptance |
-| 7 | Procurement Office | **Halden:** "A shinier board will fix this." | A new tool would show the same wrong number faster |
-| 8 | Signal Point | **Ines:** "It says it's here. It isn't." | The data was fresh in one place and stale in another |
-| 9 | The Works | **Odell:** "Let's automate the report." | Automating it would repeat the mistake every minute |
+| 5 | Ledger House | **Imre:** "Sales says we have 12 chairs. The warehouse says 4. My books say 9." | Each department counted only its own part |
+| 6 | Dispatch Tower | **Odell:** "Three trucks are booked. So where are they?" | An offer was counted as an answer |
+| 7 | Procurement Office | **Sol:** "One of them had fireworks. I'm choosing today." | Nobody had written down what was needed |
+| 8 | Signal Point | **Rafi:** "My screen says 105 has arrived. The customer says it hasn't." | A scan at the gate was counted as a delivery |
+| 9 | The Works | **Nell:** "I'm building a robot to do it." | Most of the work was for nobody |
 
-**Ending:** the player rebuilds the board. It drops below 100%, and the hall goes quiet. Then Juno reads out the names of the people whose parcels can now be found, and trucks start leaving for them. The lower number is the win.
+### The orders behind the number
+Every change on the board is a real order, so the number can always be explained.
 
-Chapters can be played in any order after the first. Each one makes sense alone, and only the ending needs all nine.
+| After | Board | What changed |
+|---|---|---|
+| The start | 100% | Only orders that match are counted |
+| Query Yard | 75% | 104 had no carrier. 3 of 4 |
+| Intake Hall | 50% | A bakery had confirmed 102. 2 of 4 |
+| The Archive | 33% | 105 and 106 had misspelled towns. 2 of 6 |
+| Sorting Lab | 50% | 102 is sent first, and arrives. 3 of 6 |
+| Ledger House | 38% | Sales had 107 and 108 in its own notebook. 3 of 8 |
+| Dispatch Tower | 63% | 105 and 107 arrive. 5 of 8 |
+| Procurement Office | 75% | 106 gets its label. 6 of 8 |
+| Signal Point | 63% | 105 was at the gate, not the door. 5 of 8 |
+| The Works | 88% | 105 and 108 arrive. 7 of 8 |
+| The ending | 100% | 104 arrives. It's yours |
+
+**Ending:** Halden has a parcel for you: order 104, the first one you found. Inside is a badge that says "Systems analyst". The board says 100% again, and this time it's true. Halden hopes it goes down tomorrow, because then we'd know it works.
+
+Chapters open in order. A mission's own address still works for a tester who is sent straight to it.
 
 ## Mission 1 script: "The fourth parcel" (Q4)
 

@@ -59,9 +59,9 @@ Q6 goes slightly beyond the PDF, which explains joins but not this trap.
 
 | ID | Idea | Easy mistake | What visibly goes wrong | Source | Checked |
 |---|---|---|---|---|---|
-| E1 | Shared data replaces silos | Letting each department keep its own stock count | Sales promises stock the warehouse doesn't have | p. 295 | PDF |
-| E2 | Organisation, master and transaction data | Typing a new customer record for every order | One customer appears as five | p. 296 | PDF |
-| E3 | Errors ripple through an ERP | Fixing a symptom in one department | The same wrong weight causes a new problem next door | p. 295 | PDF |
+| E1 | Shared data replaces silos | Letting each department keep its own stock count | Sales promises stock the warehouse doesn't have. **Built.** | p. 295 | Ran |
+| E2 | Organisation, master and transaction data | Typing a new customer record for every order | One customer appears as five. **Built.** | p. 296 | Ran |
+| E3 | Errors ripple through an ERP | Fixing a symptom in one department | The same wrong weight causes a new problem next door. **Built.** | p. 295 | Ran |
 | E4 | Sharing real demand dampens the bullwhip effect | Ordering from the next link's orders instead of customer sales | Small ripples at the shop become waves at the factory | p. 297 | PDF |
 
 ## 6. Dispatch Tower: planning and execution systems
@@ -70,17 +70,17 @@ Q6 goes slightly beyond the PDF, which explains joins but not this trap.
 |---|---|---|---|---|---|
 | D1 | Planning (APS) vs execution (TMS, WMS, MES) | Asking the planning system where a truck is now | It answers with next quarter's plan | p. 298–299 | PDF |
 | D2 | Plans freeze as the date nears | Changing this week's production | The line stops for a change that would have been cheap in week 9 | p. 300 | PDF |
-| D3 | Plan → execute → monitor → reconcile | Paying invoices without checking them | The office pays for a trip that never happened | p. 300 | PDF |
-| D4 | EDI 204, 990 and 214 | Treating an offer (204) as an accepted load | No truck comes, because no acceptance (990) arrived | p. 301 | PDF |
+| D3 | Plan → execute → monitor → reconcile | Paying invoices without checking them | The office pays for a trip that never happened. **Built.** | p. 300 | Ran |
+| D4 | EDI 204, 990 and 214 | Treating an offer (204) as an accepted load | No truck comes, because no acceptance (990) arrived. **Built.** | p. 301 | Ran |
 
 ## 7. Procurement Office: choosing software
 
 | ID | Idea | Easy mistake | What visibly goes wrong | Source | Checked |
 |---|---|---|---|---|---|
 | P1 | IaaS, PaaS, SaaS: who manages what | Choosing IaaS with no IT team | The machines arrive and nobody can run them | p. 304–305 | PDF |
-| P2 | Needs first, vendors second | Choosing after the best demo | A beautiful system that can't print the label you need | p. 306 | PDF |
-| P3 | Cost is one criterion of many | Taking the cheapest bid | It doesn't connect to the ERP, so staff retype everything | p. 306–307 | PDF |
-| P4 | Big bang, parallel, pilot or phased rollout | Switching everything overnight with no testing | Every desk stops at once, and nobody can tell which change did it | p. 307–308 | PDF |
+| P2 | Needs first, vendors second | Choosing after the best demo | A beautiful system that can't print the label you need. **Built.** | p. 306 | Ran |
+| P3 | Cost is one criterion of many | Taking the cheapest bid | It doesn't connect to the ERP, so staff retype everything. **Built.** | p. 306–307 | Ran |
+| P4 | Big bang, parallel, pilot or phased rollout | Switching everything overnight with no testing | Every desk stops at once, and nobody can tell which change did it. **Built.** | p. 307–308 | Ran |
 
 ## 8. Signal Point: visibility
 
@@ -88,9 +88,9 @@ Rewritten in the 2026 edition.
 
 | ID | Idea | Easy mistake | What visibly goes wrong | Source | Checked |
 |---|---|---|---|---|---|
-| V1 | Traceability follows a product back to its origin | Clearing the shop shelf and stopping there | The source keeps shipping the bad batch | p. 309 | PDF |
+| V1 | Traceability follows a product back to its origin | Clearing the shop shelf and stopping there | The source keeps shipping the bad batch. **Built.** | p. 309 | Ran |
 | V2 | Internal, one-up/one-down and end-to-end visibility | Watching only your own gate | A supplier's supplier shuts down, and nobody knows until the shelves are empty | p. 309 | PDF |
-| V3 | Good information is timely, accurate and complete | Trusting the newest reading | A fresh reading with half the parcels missing sends the wrong truck | p. 310 | PDF |
+| V3 | Good information is timely, accurate and complete | Trusting the newest reading | A fresh reading with half the parcels missing sends the wrong truck. **Built.** | p. 310 | Ran |
 | V4 | Avoid the "Frankenstein effect" | Buying one gadget per problem | Five dashboards that don't talk to each other give five answers | p. 310 | PDF |
 
 ## 9. The Works: automation
@@ -99,9 +99,9 @@ New in the 2026 edition.
 
 | ID | Idea | Easy mistake | What visibly goes wrong | Source | Checked |
 |---|---|---|---|---|---|
-| R1 | Understand, simplify, then automate (USA) | Automating the process as it is | A robot does a pointless step very fast, and the pile grows | p. 313–314 | PDF |
-| R2 | AGVs follow set routes, AMRs adapt | Sending AGVs into a yard that changes daily | One crate in the lane stops the whole line. An AMR drives round it | p. 315 | PDF |
-| R3 | RPA suits repetitive, rule-based digital work | Giving a bot the unusual complaints | Every odd case gets the same wrong reply | p. 315 | PDF |
+| R1 | Understand, simplify, then automate (USA) | Automating the process as it is | A robot does a pointless step very fast, and the pile grows. **Built.** | p. 313–314 | Ran |
+| R2 | AGVs follow set routes, AMRs adapt | Sending AGVs into a yard that changes daily | One crate in the lane stops the whole line. An AMR drives round it. **Built.** | p. 315 | Ran |
+| R3 | RPA suits repetitive, rule-based digital work | Giving a bot the unusual complaints | Every odd case gets the same wrong reply. **Built.** | p. 315 | Ran |
 | R4 | Automation needs good data | Automating before cleaning the records | The same mistake is now made every minute | p. 317 | PDF |
 
 **Total:** 41 missions. That is the full map, not the first release. See the [milestones](GDD.md#milestones).

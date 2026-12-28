@@ -1,160 +1,122 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
-import type { Linking } from '../campus/Place'
-import { finishChapter, finishReview } from '../campus/progress'
-import { MISSES, REVIEWING } from '../game/mode'
-import { record } from '../game/notes'
+import { Fragment, useMemo } from 'react'
+import { REVIEWING } from '../game/mode'
 import { play } from '../game/sound'
 import { WhyScreen } from '../screens/WhyScreen'
-import type { Cell } from '../sql/engine'
 import { Goals } from '../ui/Goals'
 import { Mission } from '../ui/Mission'
-import { Primary } from '../ui/Primary'
-import type { Line } from '../ui/Speech'
-import { Task } from '../ui/Task'
-import { boardFor, CITIES, judgeTidy, odd, PRODUCTS, spendDay, type Day, type List, type Renames } from './puzzles'
+import { MissionDone } from '../ui/MissionDone'
+import { boards, useMission } from '../ui/useMission'
+import { CITIES, dropFile, FIRST_TOWN, judgeTidy, LISTS, odd, openDrawer, PRODUCTS, spendDay, type Day, type List, type Renames, type Search } from './puzzles'
 import { ARCHIVE } from './room'
 import { AloneScreen, FindScreen, LookScreen, NameScreen, TidyScreen } from './screens'
-import { archiveSave, DAYS, ENTERING, REASONS, REVIEW, STEPS, TIDIED, type Screen } from './script'
+import { archiveSave, CARRY, DAYS, ENTERING, FOUND, NEITHER, REASONS, REVIEW, STEPS, TIDIED } from './script'
 import { dayView, drawerView, looseView, pileView } from './view'
 
 /** Every odd spelling with the town it really means. */
 const SOLVED: Renames = Object.fromEntries(CITIES.files.map(({ written, means }) => [written, means]))
-const BEFORE = boardFor(CITIES, {})
-const AFTER = boardFor(CITIES, SOLVED)
+const BOARD = boards('archive')
+
+type Work = { picked: readonly string[]; counted: boolean; renames: Renames; checked: boolean; search: Search; kept: readonly List[]; day: Day | null }
+const FRESH: Work = { picked: [], counted: false, renames: {}, checked: false, search: { opened: [], town: FIRST_TOWN, done: false }, kept: [], day: null }
 
 export function Archive() {
-  const [save, setSave] = useState(archiveSave.load)
-  const screen: Screen = REVIEWING ? 'Tidy' : save.screen
+  const { screen, work, change, say, goTo, answer, helped, endReview, attempt, shell } = useMission({ page: 'archive', steps: STEPS, save: archiveSave, entering: ENTERING, review: { screen: 'Tidy', lines: REVIEW }, fresh: FRESH })
+  const { picked, counted, renames, checked, search, kept, day } = work
   const tidying = REVIEWING ? PRODUCTS : CITIES
-  const [picked, setPicked] = useState<readonly string[]>([])
-  const [counted, setCounted] = useState(false)
-  const [renames, setRenames] = useState<Renames>({})
-  const [checked, setChecked] = useState(false)
-  const [misses, setMisses] = useState(0)
-  const [search, setSearch] = useState<{ opened: readonly number[]; town: string; done: boolean }>({ opened: [], town: 'Hillam', done: false })
-  const [day, setDay] = useState<Day | null>(null)
-  /** Goes up on every reset, so the step is built again from nothing. */
-  const [attempt, setAttempt] = useState(0)
-  const [lines, setLines] = useState<readonly Line[]>(REVIEWING ? REVIEW : ENTERING[screen])
-  const [linked, setLinked] = useState<Cell>(null)
-
-  useEffect(() => record('open', REVIEWING ? 'Archive review' : `Archive ${archiveSave.load().screen}`), [])
-
-  const clear = () => {
-    setPicked([])
-    setCounted(false)
-    setRenames({})
-    setChecked(false)
-    setMisses(0)
-    setSearch({ opened: [], town: 'Hillam', done: false })
-    setDay(null)
-  }
-  const goTo = (next: Screen) => {
-    const saved = archiveSave.move(save, next)
-    setSave(saved)
-    archiveSave.store(saved)
-    record('enter', `Archive ${next}`)
-    if (next === 'Done') finishChapter('archive')
-    clear()
-    setLines(ENTERING[next])
-  }
-  const resetStep = () => {
-    record('reset')
-    if (REVIEWING) {
-      clear()
-      setLines(REVIEW)
-    } else goTo(screen)
-    setAttempt(attempt + 1)
-  }
-  const say = (line: Line) => setLines([line])
-
   const verdict = checked ? judgeTidy(tidying, renames) : null
   const early = !REVIEWING && (screen === 'Look' || screen === 'Tidy')
-  const delivered = early ? BEFORE : AFTER
-  const linking: Linking = { linked, onLink: setLinked }
+
   const view = useMemo(() => {
     if (screen === 'Look') return looseView(CITIES, picked, counted)
-    if (screen === 'Tidy') return pileView(tidying, renames, checked, verdict === 'correct')
+    if (screen === 'Tidy') return pileView(tidying, renames, checked, verdict === 'correct', verdict !== 'correct')
     if (screen === 'Find') return drawerView(search.opened, search.town, search.done)
-    if (screen === 'Alone') return dayView(day)
+    if (screen === 'Alone') return dayView(day, kept)
     return pileView(CITIES, SOLVED, false, false)
-  }, [screen, picked, counted, tidying, renames, checked, verdict, search, day])
+  }, [screen, picked, counted, tidying, renames, checked, verdict, search, kept, day])
 
-  const tidy = (next: string, onNext: () => void) => (
-    <TidyScreen
-      tidying={tidying}
-      renames={renames}
-      solved={verdict === 'correct'}
-      helped={!REVIEWING || misses >= MISSES}
-      next={next}
-      onRename={(from, to) => {
-        play('put')
-        setRenames({ ...renames, [from]: to })
-        setChecked(false)
-      }}
-      onCheck={() => {
-        const result = judgeTidy(tidying, renames)
-        setChecked(true)
-        if (result !== 'correct') setMisses(misses + 1)
-        play(result === 'correct' ? 'right' : 'wrong')
-        record('run', `${odd(tidying).map((name) => `${name} as ${renames[name] ?? name}`).join(', ')} → ${result}`)
-        say(TIDIED[result])
-      }}
-      onSay={say}
-      onNext={onNext}
-    />
-  )
+  const toggleFile = (id: string) => {
+    play('pick')
+    change({ picked: picked.includes(id) ? picked.filter((one) => one !== id) : [...picked, id] })
+  }
+  const rename = (next: Renames) => {
+    play('put')
+    change({ renames: next, checked: false })
+  }
+  const open = (number: number) => {
+    const next = openDrawer(search, number)
+    if (next === 'look at the list') {
+      play('wrong')
+      return say(FOUND.look)
+    }
+    if (next === search) return
+    play(next.done ? 'right' : 'put')
+    change({ search: next })
+    if (next.done) say(FOUND.quick)
+  }
+  const keep = (lists: readonly List[]) => {
+    play('pick')
+    change({ kept: lists, day: null })
+  }
+  /** The same moves as the buttons on the desk, made with the things themselves. */
+  const touch = (id: string) => {
+    if (screen === 'Look') toggleFile(id)
+    if (screen === 'Find') open(Number(id.replace('drawer-', '')))
+    if (screen === 'Alone') {
+      const list = LISTS.find((one) => `list-${one}` === id)
+      if (list) keep(kept.includes(list) ? kept.filter((one) => one !== list) : [...kept, list])
+    }
+    if (screen === 'Tidy') say(CARRY)
+  }
+  const drop = (id: string, onto: string) => {
+    const next = dropFile(tidying, renames, id, onto)
+    if (next) return rename(next)
+    const target = tidying.files.find((file) => file.id === onto)!
+    if (!tidying.names.includes(renames[target.written] ?? target.written)) say(NEITHER)
+  }
 
   const desk = () => {
-    if (REVIEWING)
-      return tidy('Back to campus', () => {
-        finishReview('archive')
-        location.assign('?campus')
-      })
     switch (screen) {
       case 'Look':
-        return <LookScreen picked={picked} onPick={setPicked} counted={counted} onCounted={() => setCounted(true)} onSay={say} onNext={() => goTo('Tidy')} />
+        return <LookScreen picked={picked} onPick={(ids) => change({ picked: ids })} onToggle={toggleFile} counted={counted} onCounted={() => change({ counted: true })} onSay={say} onNext={() => goTo('Tidy')} />
       case 'Tidy':
-        return tidy('Update the board', () => goTo('Name'))
+        return (
+          <TidyScreen
+            tidying={tidying}
+            renames={renames}
+            solved={verdict === 'correct'}
+            helped={helped}
+            next={REVIEWING ? 'Back to campus' : 'Update the board'}
+            onRename={(from, to) => rename({ ...renames, [from]: to })}
+            onCheck={() => {
+              const result = judgeTidy(tidying, renames)
+              answer(result === 'correct', `${odd(tidying).map((name) => `${name} as ${renames[name] ?? name}`).join(', ')} → ${result}`, TIDIED[result], { checked: true })
+            }}
+            onSay={say}
+            onNext={REVIEWING ? endReview : () => goTo('Name')}
+          />
+        )
       case 'Name':
         return <NameScreen onNext={() => goTo('Why')} />
       case 'Why':
-        return <WhyScreen task="Why did the board miss two orders?" reasons={REASONS} who="Mina" onSay={(...next) => setLines(next)} onNext={() => goTo('Find')} />
+        return <WhyScreen task="Why did the board miss two orders?" reasons={REASONS} who="Mina" onSay={say} onNext={() => goTo('Find')} />
       case 'Find':
-        return <FindScreen search={search} onSearch={setSearch} onSay={say} onNext={() => goTo('Alone')} />
+        return <FindScreen search={search} onSearch={(next) => change({ search: next })} onOpen={open} onSay={say} onNext={() => goTo('Alone')} />
       case 'Alone':
         return (
           <AloneScreen
             day={day}
-            onChange={() => setDay(null)}
-            onRun={(kept: readonly List[]) => {
+            kept={kept}
+            onKeep={keep}
+            onRun={() => {
               const result = spendDay(kept)
-              setDay(result)
-              play(result.verdict === 'correct' ? 'right' : 'wrong')
-              record('run', `lists: ${kept.join(', ') || 'none'} → ${result.verdict}`)
-              say(DAYS[result.verdict])
+              answer(result.verdict === 'correct', `lists: ${kept.join(', ') || 'none'} → ${result.verdict}`, DAYS[result.verdict], { day: result })
             }}
             onSay={say}
             onNext={() => goTo('Done')}
           />
         )
       case 'Done':
-        return (
-          <>
-            <Task>Everything can be found.</Task>
-            <p>You can now spot one thing hiding under several names, and choose which indexes are worth keeping.</p>
-            <p>
-              Come back in about a week for <a href="?archive&review">one new problem</a>.
-            </p>
-            <p className="note end">
-              Playing as a tester? <a href="?notes">Copy your notes</a>. They stay in this browser until you share them.
-            </p>
-            <button className="text" onClick={() => goTo('Look')}>
-              Play it again
-            </button>
-            <Primary onClick={() => location.assign('?campus')}>See what changed on campus</Primary>
-          </>
-        )
+        return <MissionDone page="archive" heading="Everything can be found." able="You can now spot one thing hiding under several names, and choose which indexes are worth keeping." onAgain={() => goTo('Look')} />
     }
   }
 
@@ -164,21 +126,7 @@ export function Archive() {
     : null
 
   return (
-    <Mission
-      title={REVIEWING ? 'One new problem' : 'One town, three names'}
-      steps={REVIEWING ? undefined : STEPS}
-      furthest={save.furthest}
-      onStep={(step) => goTo(step as Screen)}
-      onReset={resetStep}
-      screen={screen}
-      place="The Archive"
-      delivered={delivered}
-      lines={lines}
-      site={ARCHIVE}
-      view={view}
-      goals={goals}
-      {...linking}
-    >
+    <Mission {...shell} place="The Archive" delivered={early ? BOARD.before : BOARD.after} site={ARCHIVE} view={view} goals={goals} onTouch={touch} onDrop={drop}>
       <Fragment key={attempt}>{desk()}</Fragment>
     </Mission>
   )

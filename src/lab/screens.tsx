@@ -25,7 +25,7 @@ export function GuessScreen({ guesses, done, onGuess, onCheck, onSay, onNext }: 
     <>
       <Task>{done ? 'You just found a pattern.' : 'Will these three be late?'}</Task>
       <div>
-        <p className="note">How far the last seven went:</p>
+        <p className="note">Put them on a belt, or choose below. The last seven went:</p>
         <ul className="asks">
           <li>
             <b>On time</b> {list(EXAMPLES, false)}
@@ -75,7 +75,7 @@ export function TeachScreen({ line, solved, onLine, onTry, onSay, onNext }: { li
   return (
     <>
       <Task>Where should the machine draw the line?</Task>
-      <p className="note">It will guess “late” for every parcel past the line.</p>
+      <p className="note">Carry the line along the belts, or choose here. Everything past it counts as late.</p>
       <div className="blocks two" role="group" aria-label="Late after">
         {LINES.map((km) => (
           <button key={km} className="tile" aria-pressed={line === km} disabled={solved} onClick={() => onLine(km)}>

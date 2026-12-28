@@ -9,13 +9,16 @@ const BACK = -5.4
 /** Everything stands a little to the right, which leaves Juno's corner clear. */
 const spread = (count: number, i: number, gap: number): number => (i - (count - 1) / 2) * gap + 1.8
 
-/** `met` is whether the player has already found out who is at the other end. Until then only the number or address shows. */
-export function sheetView({ sheet, kind, ends, names }: Puzzle, design: Design, outcome: Outcome | null, met = outcome !== null): PlaceView {
+/** `met` is whether the player has already found out who is at the other end. Until then only the number or address shows.
+ * `rung` limits it to the calls made so far, while the player is still ringing round. */
+export function sheetView({ sheet, kind, ends, names }: Puzzle, design: Design, outcome: Outcome | null, met = outcome !== null, rung: readonly string[] | null = null): PlaceView {
   const [main, ...others] = sheet.tables
   const { field } = sheet.change
   const owned = sheet.fields.filter(({ owner }) => owner === main.id)
 
-  const backs = ends.map(({ value, name, tint }, i): Thing => ({ id: value, kind, at: [spread(ends.length, i, 5.4), BACK], tint, label: met ? name : value }))
+  const waiting = (id: string) => rung !== null && !rung.includes(id)
+  const reached = (value: string) => sheet.rows.some((row, i) => !waiting(row[main.key]!) && outcome?.readings[i]!.cells[field]!.got === value)
+  const backs = ends.map(({ value, name, tint }, i): Thing => ({ id: value, kind, at: [spread(ends.length, i, 5.4), BACK], tint, label: (rung ? reached(value) : met) ? name : value }))
   // A card only appears once something has been written on it.
   const written = others.flatMap((table, t) =>
     sheet.fields.some(({ id }) => design[id] === table.id)
@@ -28,6 +31,7 @@ export function sheetView({ sheet, kind, ends, names }: Puzzle, design: Design, 
   const fronts = sheet.rows.map((row, i): Thing => {
     const id = row[main.key]!
     const thing: Thing = { id, kind: 'stand', at: [spread(sheet.rows.length, i, 5.4), FRONT], tint: '#E7A650', label: id }
+    if (waiting(id)) return { ...thing, touch: 'click' }
     if (!outcome) return thing
     const { cells } = outcome.readings[i]!
     const { got, want } = cells[field]!

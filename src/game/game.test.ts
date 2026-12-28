@@ -1,3 +1,5 @@
+import { BY_HAND } from './byHand'
+import { matchView, TRUCK_CARRIER } from './yardView'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import type { RunQuery } from '../sql/client'
 import { openEngine } from '../sql/engine'
@@ -194,5 +196,22 @@ describe('browser storage', () => {
     clearNotes()
     expect(loadSave()).toEqual(NEW_SAVE)
     expect(loadNotes()).toEqual([])
+  })
+})
+
+describe('loading by hand', () => {
+  test('never parks the right truck straight in front of its parcel', () => {
+    BY_HAND.forEach(({ order, carrier }, i) => {
+      const { things } = matchView(BY_HAND.slice(0, i), order)
+      const parcel = things.find(({ id }) => id === String(order))!
+      const ahead = things.find(({ kind, at }) => kind === 'flatbed' && at[0] === parcel.at[0])!
+      expect(TRUCK_CARRIER[ahead.id]).not.toBe(carrier)
+      expect(parcel.touch).toBe('drag')
+    })
+  })
+  test('gives two parcels on one truck a place each', () => {
+    const loaded = matchView(BY_HAND, undefined).things.filter(({ on }) => on === 'by-Northway')
+    expect(loaded.map(({ seat }) => seat)).toEqual([0, 1])
+    expect(matchView(BY_HAND, undefined).things.some(({ touch, pile }) => touch || pile)).toBe(false)
   })
 })
