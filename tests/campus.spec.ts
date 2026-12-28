@@ -69,8 +69,8 @@ test('finishing the mission changes the campus while you watch, once', async ({ 
   await click(page, 'Run your query')
   await click(page, 'Finish')
   await click(page, 'See what changed on campus')
-  await expect(page.locator('.tally')).toContainText('0 of 9')
-  await expect(page.locator('.tally')).toContainText('75%')
+  await expect(page.locator('.tally')).toContainText('100%')
+  await expect(page.locator('.tally')).toContainText('75%', { timeout: 8000 })
   await expect(page.locator('.tally')).toContainText('1 of 9')
   await click(page, 'Carry on')
   await expect(page.getByText('Find Juno at Intake Hall')).toBeVisible()
@@ -194,4 +194,65 @@ test('the keyboard stays on the main button from one press to the next', async (
   await page.getByRole('button', { name: 'Ask Sales' }).focus()
   await page.keyboard.press('Enter')
   await expect(page.getByText('Two came back from a shop.')).toBeFocused()
+})
+
+test('the queue is made of real customers, who leave when their parcel comes', async ({ page }) => {
+  await withSave(page, { repaired: ['yard', 'intake', 'archive', 'lab', 'ledger', 'dispatch'] })
+  await page.goto('/?campus')
+  await ready(page)
+  await click(page, 'Places')
+  await expect(page.locator('.queue button')).toHaveText(['Marta', 'Gus', 'Omar'])
+  await click(page, 'Marta')
+  await expect(page.getByRole('dialog', { name: 'Talking to Marta' })).toContainText('The board says mine has arrived.')
+  await page.keyboard.press('Escape')
+  // You're standing beside Marta now, so E starts the same conversation.
+  await expect(page.locator('.prompt')).toHaveText(/Talk to Marta/)
+  await page.keyboard.press('e')
+  await expect(page.getByRole('dialog', { name: 'Talking to Marta' })).toBeVisible()
+})
+
+test('once everyone has their parcel, nobody is left waiting', async ({ page }) => {
+  await withSave(page, { repaired: ['yard', 'intake', 'archive', 'lab', 'ledger', 'dispatch', 'procurement', 'signal', 'works'], news: 'works' })
+  await page.goto('/?campus')
+  await ready(page)
+  await expect(page.locator('.caption')).toContainText('Nobody is left in the queue')
+  await click(page, 'Carry on')
+  await click(page, 'Places')
+  await expect(page.locator('.queue')).toHaveCount(0)
+})
+
+test('clicking somebody in the queue talks to them, not to the person in front', async ({ page }) => {
+  await withSave(page, { spot: [-9, 3] })
+  await page.goto('/?campus')
+  await ready(page)
+  const { width, height } = page.viewportSize()!
+  const [yaw, pitch] = [(33 * Math.PI) / 180, (39 * Math.PI) / 180]
+  // Where a chest-high point stands on screen, from the fixed camera angle and 40 metres of height shown.
+  const onScreen = (x: number, z: number) => {
+    const [dx, dz] = [x + 9, z - 1.5]
+    const scale = height / 40
+    return { x: width / 2 + (dx * Math.cos(yaw) - dz * Math.sin(yaw)) * scale, y: height / 2 + ((dx * Math.sin(yaw) + dz * Math.cos(yaw)) * Math.sin(pitch) - 1.1 * Math.cos(pitch)) * scale }
+  }
+  for (const [i, name] of ['Felix', 'Marta', 'Gus', 'Lena', 'Omar'].entries()) {
+    await page.reload()
+    await ready(page)
+    await page.waitForTimeout(900)
+    const { x, y } = onScreen(-13.8, -3.4 + i * 2.1)
+    await page.mouse.click(x, y)
+    await expect(page.getByRole('dialog')).toHaveAccessibleName(`Talking to ${name}`)
+    // Back to where we started, because walking up to someone moves you.
+    await page.evaluate(() => addEventListener('pagehide', () => localStorage.setItem('dome-logistics:campus', JSON.stringify({ version: 1, spot: [-9, 3], repaired: [], news: null }))))
+  }
+})
+
+test('Escape skips the return, and the count of people waiting is beside the board', async ({ page }) => {
+  await withSave(page, { repaired: ['yard', 'intake', 'archive', 'lab'], news: 'lab' })
+  await page.goto('/?campus')
+  await ready(page)
+  await expect(page.locator('.tally')).toContainText('Still waiting5')
+  await expect(page.locator('.caption')).toContainText('Felix has it', { timeout: 8000 })
+  await expect(page.locator('.tally')).toContainText('Still waiting4')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.caption')).toHaveCount(0)
+  await expect(page.getByText('Find Imre at Ledger House')).toBeVisible()
 })

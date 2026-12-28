@@ -24,7 +24,7 @@ The second full mission, and the first without SQL. The player sorts a messy she
 | Phone number left on every order | One call reaches the bakery |
 | Facts moved, but no link | The order has no way to find its carrier |
 | Link written on the carrier | Northway's card has room for only one of its two orders |
-| Customer moved to the carrier | Rosa's order says "Theo" |
+| Customer moved to the carrier | Rosa's order says "Felix" |
 | Carrier's name left on every order | Every call works, and Juno asks what happens if the name changes |
 | Links in both directions | Every call works, and Juno asks what the second link is for |
 

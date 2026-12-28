@@ -2,6 +2,7 @@ import { storageKey } from '../game/mode'
 import type { PersonId } from './cast'
 import { canStand } from './walking'
 import { PLACES, type PlaceId, REPORTS, type Spot } from './layout'
+import { arrivedBy } from './customers'
 import type { Progress } from './world'
 
 export type CampusSave = {
@@ -101,6 +102,8 @@ export function showing(save: CampusSave, now = Date.now()): Progress {
   return {
     delivered: save.opened ? 100 : CHAPTERS.findLast(({ place }) => save.repaired.includes(place))?.board ?? 100,
     reports: Object.fromEntries(REPORTS.map((id) => [id, save.repaired.includes(id) ? 'repaired' : 'broken'])),
+    repaired: save.repaired,
+    arrived: arrivedBy(save.repaired),
     goal: waiting[0] ?? null,
     waiting: waiting.slice(1),
   }

@@ -48,7 +48,7 @@ export const CALLS: Puzzle = {
     ],
     rows: [
       { order_id: '101', customer: 'Rosa', due: 'Mon', carrier_id: '1', carrier_name: 'Northway', phone: BAKERY },
-      { order_id: '102', customer: 'Theo', due: 'Tue', carrier_id: '1', carrier_name: 'Northway', phone: BAKERY },
+      { order_id: '102', customer: 'Felix', due: 'Tue', carrier_id: '1', carrier_name: 'Northway', phone: BAKERY },
       { order_id: '103', customer: 'Iris', due: 'Mon', carrier_id: '2', carrier_name: 'Harbor', phone: '555-0128' },
       { order_id: '104', customer: 'You', due: 'Wed', carrier_id: '3', carrier_name: 'Ridge', phone: '555-0190' },
     ],
@@ -64,7 +64,7 @@ export const CALLS: Puzzle = {
   replies: {
     'no link': 'I’ve got the order. Whose is it? Nothing on the card says.',
     'one each': 'See? 102 was written over 101, so now 101 leads nowhere. Try it the other way round.',
-    lost: 'Rosa’s order has Theo’s details. Northway’s card only holds one customer’s.',
+    lost: 'Rosa’s order has Felix’s details. Northway’s card only holds one customer’s.',
     'wrong card': 'That fact is on somebody else’s card.',
     stale: 'The bakery again. I changed the number once. How many cards is it on?',
     repeated: 'Every call got through. But what if Northway changes its name?',
@@ -98,7 +98,7 @@ export const RETURNS: Puzzle = {
     rows: [
       { return_id: 'R1', customer_id: '1', product_id: '1', reason: 'Broken', day: 'Mon', customer: 'Rosa', address: '4 Elm', product: 'Lamp', weight: '2 kg' },
       { return_id: 'R2', customer_id: '1', product_id: '2', reason: 'Too big', day: 'Tue', customer: 'Rosa', address: '4 Elm', product: 'Kettle', weight: '1 kg' },
-      { return_id: 'R3', customer_id: '2', product_id: '1', reason: 'Late', day: 'Wed', customer: 'Theo', address: '2 Pine', product: 'Lamp', weight: '2 kg' },
+      { return_id: 'R3', customer_id: '2', product_id: '1', reason: 'Late', day: 'Wed', customer: 'Felix', address: '2 Pine', product: 'Lamp', weight: '2 kg' },
       { return_id: 'R4', customer_id: '3', product_id: '2', reason: 'Dented', day: 'Thu', customer: 'Iris', address: '7 Mill', product: 'Kettle', weight: '1 kg' },
     ],
     change: { field: 'address', card: '1', to: '9 Oak' },
@@ -106,10 +106,10 @@ export const RETURNS: Puzzle = {
   ends: [
     { value: '4 Elm', name: '4 Elm, Rosa’s old home', tint: ORANGE },
     { value: '9 Oak', name: '9 Oak, Rosa', tint: TEAL },
-    { value: '2 Pine', name: '2 Pine, Theo', tint: BLUE },
+    { value: '2 Pine', name: '2 Pine, Felix', tint: BLUE },
     { value: '7 Mill', name: '7 Mill, Iris', tint: PLUM },
   ],
-  names: { 'customer:1': 'Rosa', 'customer:2': 'Theo', 'customer:3': 'Iris', 'product:1': 'Lamp', 'product:2': 'Kettle' },
+  names: { 'customer:1': 'Rosa', 'customer:2': 'Felix', 'customer:3': 'Iris', 'product:1': 'Lamp', 'product:2': 'Kettle' },
   replies: {
     'no link': 'I’ve got a return, and no way to tell whose it is or what it was.',
     'one each': 'That card has room for one return. Rosa sent back two.',

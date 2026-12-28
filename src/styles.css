@@ -364,6 +364,8 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1.5px s
 .title-card a { color: inherit; font-weight: 700; }
 .title-card .narrow { display: none; }
 
+
+.hud:empty { display: none; }
 .hud { position: absolute; left: 20px; top: 20px; display: block; max-width: 330px; padding: 11px 16px 12px; border-radius: 3px; background: var(--sheet); }
 .hud b { display: block; font-size: 1.125rem; line-height: 1.25; }
 .hud span { color: var(--ink-soft); }
@@ -378,6 +380,8 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1.5px s
 .toolbar .tile:active { margin-top: 0; translate: 0 2px; border-bottom-width: 6px; }
 .toolbar a { margin-left: 10px; color: var(--river); font-weight: 700; white-space: nowrap; }
 .caption { bottom: 20px; display: flex; align-items: center; gap: 24px; width: max-content; max-width: min(860px, calc(100% - 40px)); padding: 14px 16px 14px 20px; border-radius: 3px; background: var(--sheet); }
+.caption.ending { gap: 28px; padding: 22px 24px; font-size: 1.125rem; }
+.caption.ending .badge { width: 168px; height: 104px; }
 .caption .primary { margin: 0; white-space: nowrap; }
 .key { display: grid; flex: none; font-size: 0.875rem; }
 
@@ -399,12 +403,14 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1.5px s
 .panel { position: absolute; right: 20px; top: 104px; bottom: 100px; width: min(430px, calc(100% - 40px)); overflow-y: auto; padding: 18px 20px 20px; border-radius: 3px; background: var(--sheet); outline: none; }
 .panel header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
 .panel h3 { margin: 14px 0 4px; font-size: 1rem; }
+.places.queue { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.places.queue button { display: block; width: auto; padding: 5px 14px; border: 1px solid var(--rule); border-radius: 999px; }
 .places button { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; width: 100%; padding: 9px 8px; border: 0; border-top: 1px solid var(--rule); background: none; color: inherit; font: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
 .places button:hover { background: var(--linked); }
 .places span { grid-row: 2; color: var(--ink-soft); font-size: 0.9375rem; }
 .places em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-size: 0.875rem; font-style: normal; font-weight: 700; color: var(--river); }
 .places em[data-state='Opens later'] { color: var(--ink-soft); font-weight: 500; }
-.places em[data-state='Someone needs help'], .places em[data-state='Mission ready'] { color: var(--alert-ink); }
+.places em[data-state='Mission ready'] { color: var(--alert-ink); }
 .ideas div { padding: 12px 0; border-top: 1px solid var(--rule); }
 .ideas dt { font-weight: 700; }
 .ideas .source a { margin-left: 14px; color: var(--river); font-weight: 700; }

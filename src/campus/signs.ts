@@ -1,5 +1,4 @@
-import { CAST } from './cast'
-import { PLACES } from './layout'
+import type { Spot } from './layout'
 
 type Project = (x: number, y: number, z: number) => { x: number; y: number }
 const HEIGHT = 27
@@ -29,12 +28,12 @@ export function untangle<T extends { x: number; y: number; width: number }>(name
 }
 
 /** Moves the signs to follow the camera, without waking React sixty times a second. */
-export function placeSigns(signs: Map<string, HTMLElement>, project: Project, stage: HTMLElement, crowded: boolean) {
+export function placeSigns(signs: Map<string, HTMLElement>, project: Project, spotOf: (id: string) => Spot | null, stage: HTMLElement, crowded: boolean) {
   const { clientWidth: width, clientHeight: height } = stage
   const names = [...signs].flatMap(([key, element]) => {
     if (key === 'near' || key === 'goal') {
-      const id = element.dataset.near ?? element.dataset.goal
-      const spot = CAST.find((one) => one.id === id)?.spot ?? PLACES.find((one) => one.id === id)!.door
+      const spot = spotOf((element.dataset.near ?? element.dataset.goal)!)
+      if (!spot) return []
       const at = project(spot[0], key === 'near' ? 3.6 : 5.6, spot[1])
       if (key === 'near') {
         element.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -100%)`

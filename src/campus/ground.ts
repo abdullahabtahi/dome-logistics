@@ -77,10 +77,9 @@ export function parcel(k: Kit, x: number, z: number, y = 0, s = 1) {
 
 function quarterDetails(k: Kit, docks: boolean) {
   const { area } = placeById('yard')
-  // Three trucks wait at the docks, and one parcel has nobody to take it.
+  // Three trucks wait at the docks.
   if (docks) {
     ;[['#4E9BB0', -5.6], ['#4E9BB0', -1.9], ['#6171A9', 1.9]].forEach(([tint, x]) => k.at(area.x + (x as number), 21.4, () => truck(k, tint as string, true), { turn: Math.PI }))
-    parcel(k, area.x + 5.6, 19.2, 0, 1.2)
   }
   ;[[43.2, -37.5], [44, -37.3], [43.6, -37.4]].forEach(([x, z], i) => parcel(k, x!, z!, i === 2 ? 0.8 : 0, 0.85))
   ;[[80.4, -6.4], [81.4, -6.6], [80.9, -5.2]].forEach(([x, z]) => parcel(k, x!, z!, 0, 0.9))

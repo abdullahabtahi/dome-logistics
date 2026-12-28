@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CAST } from './cast'
+import { arrivedBy, CUSTOMERS, saying, standing } from './customers'
 import { inside, placeById, PLACES, REPORTS, START } from './layout'
 import { treeSpots } from './ground'
 import { untangle } from './signs'
@@ -166,4 +167,48 @@ describe('conversations', () => {
 it('doesn’t keep the right answer in the same place when there are three to choose from', () => {
   const at = [WAY_IDS.findIndex((id) => shareBy(id).right), ASK_IDS.findIndex((id) => askBy(id).right), START_IDS.findIndex((id) => beginBy(id).right), HALT_IDS.findIndex((id) => haltBy(id).right)]
   expect(new Set(at).size).toBeGreaterThan(1)
+})
+
+describe('the queue at Dome Hall', () => {
+  const steps = CHAPTERS.map((_, i) => CHAPTERS.slice(0, i + 1).map(({ place }) => place))
+  it('gets shorter only when a parcel really arrives', () => {
+    expect([[], ...steps].map((done) => CUSTOMERS.length - arrivedBy(done).length)).toEqual([5, 5, 5, 5, 4, 4, 3, 2, 2, 0])
+  })
+  it('agrees with the board, except while somebody else’s word is taken for an arrival', () => {
+    // First the bakery’s word for 102, then the town gate’s for 105. Of eight orders, 101 and 103 were always fine, and 104 is yours.
+    const known = [4, 4, 6, 6, 8, 8, 8, 8, 8]
+    steps.forEach((done, i) => {
+      const really = Math.round(((2 + arrivedBy(done).length) / known[i]!) * 100)
+      const wrong = ['yard', 'dispatch', 'procurement'].includes(CHAPTERS[i]!.place)
+      expect(CHAPTERS[i]!.board > really, CHAPTERS[i]!.place).toBe(wrong)
+      if (!wrong) expect(CHAPTERS[i]!.board).toBe(really)
+    })
+  })
+  it('always gives everyone something to say, and never a thank-you too early', () => {
+    ;[[], ...steps].forEach((done) =>
+      CUSTOMERS.forEach((one) => {
+        const lines = saying(one, done)
+        expect(lines.length).toBeGreaterThan(0)
+        expect(lines === one.thanks).toBe(done.includes(one.arrives as never))
+      }),
+    )
+    CUSTOMERS.flatMap(({ waiting, thanks }) => [...waiting.map(({ lines }) => lines), thanks]).forEach((lines) => expect(lines.join(' ').split(' ').length).toBeLessThanOrEqual(26))
+  })
+  it('stands where you can walk up to it, with room between people', () => {
+    ;[[], ...steps].forEach((done) => {
+      const spots = Object.values(standing(arrivedBy(done)))
+      spots.forEach((spot, i) => {
+        expect(canStand(spot)).toBe(true)
+        expect(canStand([spot[0] - 2, spot[1] + 0.4])).toBe(true)
+        spots.slice(i + 1).forEach((other) => expect(Math.hypot(spot[0] - other[0], spot[1] - other[1])).toBeGreaterThan(1.8))
+        CAST.forEach((one) => expect(Math.hypot(spot[0] - one.spot[0], spot[1] - one.spot[1])).toBeGreaterThan(3.4))
+      })
+    })
+  })
+  it('isn’t hidden by a tree', () => {
+    const { x, y, z } = TOWARDS_CAMERA
+    ;[[], ...steps].flatMap((done) => Object.values(standing(arrivedBy(done)))).forEach((spot) => {
+      for (let far = 0.5; far < 12; far += 0.5) expect(treeSpots().some((tree) => 1.2 + y * far < 4 * tree.size && Math.hypot(tree.spot[0] - spot[0] - x * far, tree.spot[1] - spot[1] - z * far) < 1)).toBe(false)
+    })
+  })
 })

@@ -72,9 +72,9 @@ describe('what goes wrong with the order cards', () => {
     ['each fact with its owner', { ...both, carrier_id: 'order' }, 'correct'],
   ])('%s', (_, moves, expected) => expect(verdict(moves)).toBe(expected))
 
-  it('gives Rosa Theo’s details when the customer is on the carrier', () => {
+  it('gives Rosa Felix’s details when the customer is on the carrier', () => {
     const { readings } = tryOut(CALLS.sheet, design({ ...both, customer: 'carrier', carrier_id: 'order' }))
-    expect(readings[0]!.cells.customer).toEqual({ got: 'Theo', want: 'Rosa' })
+    expect(readings[0]!.cells.customer).toEqual({ got: 'Felix', want: 'Rosa' })
   })
 })
 
@@ -111,7 +111,7 @@ describe('what the hall shows', () => {
     expect(show({}).wires.map(({ right }) => right)).toEqual([true, false, true, true])
   })
   it('shows whose details went missing, and which cards lead nowhere', () => {
-    expect(alerts({ ...both, customer: 'carrier', carrier_id: 'order' })).toEqual(['101 says “Theo”'])
+    expect(alerts({ ...both, customer: 'carrier', carrier_id: 'order' })).toEqual(['101 says “Felix”'])
     expect(alerts(both)).toEqual(['101 ?', '102 ?', '103 ?', '104 ?'])
     expect(show(both).wires).toEqual([])
   })
@@ -170,7 +170,7 @@ describe('the cards you can see', () => {
     expect(carrier).toEqual([{ id: '1', title: 'Northway', facts: {} }])
   })
   it('cross out what doesn’t fit', () => {
-    expect(see({ ...both, customer: 'carrier' }).carrier![0]!.facts.customer).toEqual(['Rosa', 'Theo'])
+    expect(see({ ...both, customer: 'carrier' }).carrier![0]!.facts.customer).toEqual(['Rosa', 'Felix'])
     expect(see({ ...both, order_id: 'carrier' }).carrier![0]!.facts.order_id).toEqual(['101', '102'])
     expect(see({ ...both, carrier_id: 'order' }).order!.map(({ facts }) => facts.carrier_id)).toEqual([['1'], ['1']])
     expect(see(both).carrier![0]!.facts.phone).toEqual(['555-0142'])

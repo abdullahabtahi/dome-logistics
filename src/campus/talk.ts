@@ -1,3 +1,4 @@
+import { customer, saying } from './customers'
 import { CAST, type PersonId, type Resident } from './cast'
 import { placeById, type PlaceId } from './layout'
 import { MISSIONS, type MissionPage } from '../game/missions'
@@ -8,7 +9,7 @@ import type { Target } from './world'
 export type Action = 'reports' | 'parcel' | `?${string}`
 export type Talk = {
   /** The person speaking, or nothing for a notice board. */
-  person?: Resident
+  person?: Pick<Resident, 'name' | 'job' | 'look'>
   title: string
   lines: readonly string[]
   actions?: readonly { label: string; does: Action }[]
@@ -79,6 +80,11 @@ const HOSTS: Partial<Record<PersonId, { page: MissionPage; place: string; lines:
 
 /** What you hear depends on what you've already changed. */
 export function talkTo(id: Target['id'], save: CampusSave): Talk {
+  const buyer = customer(id)
+  if (buyer) {
+    const has = save.repaired.includes(buyer.arrives)
+    return { person: { ...buyer, job: has ? `Has order ${buyer.order}` : 'Waiting for a parcel' }, title: buyer.name, lines: saying(buyer, save.repaired) }
+  }
   const person = CAST.find((one) => one.id === id)
   if (!person) {
     const place = placeById(id as PlaceId)

@@ -1,7 +1,11 @@
 import * as THREE from 'three'
 import { play } from '../game/sound'
 import { CAST, PASSERS_BY, type PersonId, PLAYER } from './cast'
+import { Changes } from './changes'
+import { customer, type CustomerId, CUSTOMERS, standing } from './customers'
 import { Figure } from './figures'
+import { parcel } from './ground'
+import { Kit } from './kit'
 import { PLACES, type PlaceId, REPORTS, type Spot, START } from './layout'
 import { Reports, type ReportState } from './reports'
 import { buildScenery } from './scenery'
@@ -12,8 +16,8 @@ import { findPath, step } from './walking'
 
 export type View = 'title' | 'walk' | 'overview'
 /** Something you can walk up to: a person, or the notice outside a course. */
-export type Target = { id: PersonId | PlaceId; spot: Spot; height: number }
-export type Progress = { delivered: number; reports: Partial<Record<PlaceId, ReportState>>; goal: PersonId | null; waiting: readonly PersonId[] }
+export type Target = { id: PersonId | PlaceId | CustomerId; spot: Spot; height: number }
+export type Progress = { delivered: number; reports: Partial<Record<PlaceId, ReportState>>; repaired: readonly PlaceId[]; /** Customers whose parcel has really come. */ arrived: readonly CustomerId[]; goal: PersonId | null; waiting: readonly PersonId[] }
 
 type Events = {
   /** Someone or something came within reach, or nothing is. */
@@ -27,10 +31,15 @@ type Events = {
 const SPEED = 10.5
 const REACH = 3.4
 
-export const TARGETS: readonly Target[] = [
+const TARGETS: readonly Target[] = [
   ...CAST.map(({ id, spot }) => ({ id, spot, height: 3.3 })),
   ...PLACES.filter(({ kind }) => kind === 'course').map(({ id, door }) => ({ id, spot: door, height: 2.6 })),
 ]
+
+/** Where you stop to talk: in front of most people, and to the side of someone in a queue. */
+const beside = ({ id, spot }: Target): Spot => (customer(id) ? [spot[0] - 2, spot[1] + 0.4] : [spot[0] - 0.6, spot[1] + 1.9])
+
+type Buyer = { figure: Figure; gift: THREE.Mesh; path: Spot[]; home: Spot; /** Seconds before setting off. */ wait: number }
 
 export class World {
   readonly player: Figure
@@ -46,6 +55,13 @@ export class World {
   private reports = new Reports()
   private traffic: Traffic
   private residents = new Map<PersonId, Figure>()
+  private customers = new Map<CustomerId, Buyer>()
+  /** Who you're talking to. They wait for you to finish before walking on. */
+  private greeted: Target['id'] | null = null
+  /** Seconds of celebrating left. */
+  private glad = 0
+  private prize: THREE.Mesh
+  private changes: Changes
   private strollers: { figure: Figure; path: Spot[]; rest: number }[]
   private moveRiver: (time: number, dt: number) => void
   private path: Spot[] = []
@@ -55,7 +71,8 @@ export class World {
   private look = new THREE.Vector3(3, 0, 24)
   private span = 98
   private zoom = 40
-  private spotlight: { x: number; z: number; until: number } | null = null
+  /** Where the camera goes instead of following you, while there's something to show. */
+  private spotlight: { x: number; z: number; span: number } | null = null
   private flag: THREE.Mesh
   private pin: THREE.Mesh
   private goal: PersonId | null = null
@@ -92,6 +109,22 @@ export class World {
       this.residents.set(id, figure)
       this.scene.add(figure.group)
     })
+    CUSTOMERS.forEach(({ id, look }) => {
+      const figure = new Figure(look, paper)
+      const box = new Kit()
+      parcel(box, 0, 0.62, 0.86, 0.72)
+      const gift = box.mesh(paper)
+      figure.group.add(gift)
+      this.customers.set(id, { figure, gift, path: [], home: [0, 0], wait: 0 })
+      this.scene.add(figure.group)
+    })
+    const yours = new Kit()
+    parcel(yours, 0, 0, 0, 1.1)
+    this.prize = yours.mesh(paper)
+    this.prize.visible = false
+    this.scene.add(this.prize)
+    this.changes = new Changes(paper)
+    this.scene.add(this.changes.group)
     this.player = new Figure(PLAYER, paper)
     const [x, z] = start ?? START
     this.player.group.position.set(x, 0, z)
@@ -149,7 +182,20 @@ export class World {
     if (view !== 'walk') this.stop()
   }
 
-  setProgress({ delivered, reports, goal, waiting }: Progress, jump: boolean) {
+  setProgress({ delivered, reports, repaired, arrived, goal, waiting }: Progress, jump: boolean) {
+    this.changes.set(repaired, jump || this.calm)
+    const spots = standing(arrived)
+    this.customers.forEach((one, id) => {
+      const home = spots[id]
+      const { position } = one.figure.group
+      one.gift.visible = arrived.includes(id)
+      one.path = jump || this.calm ? [] : findPath([position.x, position.z], home)
+      one.home = home
+      // Whoever has a parcel goes first. The rest move up once there's room.
+      one.wait = arrived.includes(id) ? 0 : 1.4
+      if (jump || this.calm) position.set(home[0], 0, home[1])
+      if (!one.path.length) this.settle(one)
+    })
     if (jump) this.board.jump(delivered)
     else this.board.value = delivered
     REPORTS.forEach((id) => this.reports.set(id, reports[id] ?? 'broken'))
@@ -157,21 +203,65 @@ export class World {
     this.markers.children.forEach((marker) => (marker.visible = waiting.includes(marker.name as PersonId)))
   }
 
+  /** Once they stop, people in the queue face the doors, and the rest face the court. */
+  private settle({ figure, gift, home }: Buyer) {
+    if (gift.visible) figure.face(-9 - home[0], 9 - home[1])
+    else figure.face(0.25, -1)
+  }
+
+  /** Everyone and everything you can walk up to, where they are now. */
+  private get targets(): readonly Target[] {
+    return [...TARGETS, ...[...this.customers].map(([id, { figure }]) => ({ id, spot: [figure.group.position.x, figure.group.position.z] as const, height: 2.6 }))]
+  }
+  spotOf(id: string) {
+    return this.targets.find((one) => one.id === id)?.spot ?? null
+  }
+
   showReports(on: boolean) {
     this.reports.group.visible = on
   }
 
-  /** Looks at a place for a while, then comes back to you. */
-  lookAt(x: number, z: number, seconds: number) {
-    this.spotlight = { x, z, until: performance.now() + seconds * 1000 }
+  /** The building you helped, as its flag goes up. */
+  showBuilding(id: PlaceId, repaired: readonly PlaceId[]) {
+    const { x, z } = PLACES.find((place) => place.id === id)!.area
+    this.spotlight = { x: x + 1, z: z + 6, span: 36 }
+    this.changes.set(repaired, this.calm)
+  }
+  /** The board and the queue below it, close enough to see who is leaving. */
+  showCourt() {
+    this.spotlight = { x: -9, z: 1.6, span: 38 }
+  }
+  /** Back to following you. */
+  stopShowing() {
+    this.spotlight = null
+    this.glad = 0
+    this.prize.visible = false
+  }
+  /** The last parcel is yours. Halden and everyone you helped turn to you, and jump. */
+  celebrate() {
+    const [x, z] = this.spot
+    this.prize.position.set(x + 1.3, 0, z + 0.5)
+    this.prize.visible = true
+    this.player.face(0.5, 1)
+    ;[...this.customers.values()].forEach(({ figure }) => figure.face(x - figure.group.position.x, z - figure.group.position.z))
+    const halden = this.residents.get('halden')!
+    halden.face(x - halden.group.position.x, z - halden.group.position.z)
+    if (!this.calm) this.glad = 6
+  }
+  private cheer(dt: number) {
+    if (!this.glad) return
+    this.glad = Math.max(0, this.glad - dt)
+    ;[this.residents.get('halden')!, ...[...this.customers.values()].map(({ figure }) => figure)].forEach((figure, i) => {
+      figure.group.position.y = this.glad ? Math.abs(Math.sin(this.glad * 6 + i * 0.9)) * 0.6 * Math.min(1, this.glad) : 0
+    })
   }
 
   /** Goes straight there, for the list of places. */
   goTo(id: Target['id']) {
-    const target = TARGETS.find((one) => one.id === id)
+    const target = this.targets.find((one) => one.id === id)
     if (!target) return
     this.stop()
-    const [x, z] = findPath(this.spot, [target.spot[0] - 0.4, target.spot[1] + 2]).at(-1) ?? this.spot
+    const [x, z] = findPath(this.spot, beside(target)).at(-1) ?? this.spot
     this.player.group.position.set(x, 0, z)
     this.player.face(target.spot[0] - x, target.spot[1] - z)
   }
@@ -186,11 +276,13 @@ export class World {
 
   /** The person you're talking to turns to look at you. */
   greet(id: Target['id']) {
-    const target = TARGETS.find((one) => one.id === id)
+    const target = this.targets.find((one) => one.id === id)
     if (!target) return
+    this.greeted = id
     const [x, z] = this.spot
     this.player.face(target.spot[0] - x, target.spot[1] - z)
-    this.residents.get(id as PersonId)?.face(x - target.spot[0], z - target.spot[1])
+    const other = this.residents.get(id as PersonId) ?? this.customers.get(id as CustomerId)?.figure
+    other?.face(x - target.spot[0], z - target.spot[1])
   }
 
   dispose() {
@@ -243,8 +335,11 @@ export class World {
     ray.setFromCamera(pointer, this.camera)
     // A person counts as clicked anywhere near their body, not only at their feet.
     const middle = new THREE.Vector3()
-    const person = TARGETS.find(({ spot, height }) => ray.ray.distanceToPoint(middle.set(spot[0], height * 0.4, spot[1])) < 1.7)
-    if (person) return person
+    const [person] = this.targets
+      .map((target) => ({ target, far: ray.ray.distanceToPoint(middle.set(target.spot[0], target.height * 0.4, target.spot[1])) }))
+      .filter(({ far }) => far < 1.7)
+      .toSorted((a, b) => a.far - b.far)
+    if (person) return person.target
     const place = PLACES.find(({ area, top }) => ray.ray.intersectsBox(new THREE.Box3(new THREE.Vector3(area.x - area.w / 2, 0, area.z - area.d / 2), new THREE.Vector3(area.x + area.w / 2, top * 0.6, area.z + area.d / 2))))
     if (place) return TARGETS.find(({ id }) => id === place.id || id === CAST.find((one) => one.place === place.id)?.id)!
     const ground = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), middle)
@@ -266,11 +361,12 @@ export class World {
 
   /** Walks up to someone, then talks to them. */
   approach(id: Target['id']) {
-    const { spot } = TARGETS.find((one) => one.id === id)!
+    const target = this.targets.find((one) => one.id === id)!
+    const { spot } = target
     const [x, z] = this.spot
     const away = Math.hypot(x - spot[0], z - spot[1])
     if (away < REACH) return this.events.onArrive(id)
-    this.walkTo([spot[0] - 0.6, spot[1] + 1.9], id)
+    this.walkTo(beside(target), id)
   }
 
   private fit() {
@@ -287,6 +383,9 @@ export class World {
     const time = this.calm ? 0 : this.timer.getElapsed()
     this.movePlayer(dt, time)
     this.residents.forEach((figure) => figure.update(0, dt, time))
+    this.customers.forEach((one, id) => this.queue(id, one, dt, time))
+    this.cheer(dt)
+    this.changes.update(dt, time, this.calm)
     if (this.calm) this.strollers.forEach(({ figure }) => figure.update(0, dt, time))
     else this.stroll(dt, time)
     this.traffic.update(this.calm ? 0 : dt, [this.player.group.position, ...this.strollers.map(({ figure }) => figure.group.position)])
@@ -338,6 +437,26 @@ export class World {
     return next
   }
 
+  /** Someone who has just been given their parcel walks off with it, and the rest move up. */
+  private queue(id: CustomerId, one: Buyer, dt: number, time: number) {
+    const { position } = one.figure.group
+    const next = one.path[0]
+    one.wait = Math.max(0, one.wait - dt)
+    if (!next || one.wait || (this.paused && this.greeted === id)) return one.figure.update(0, dt, time)
+    const [dx, dz] = [next[0] - position.x, next[1] - position.z]
+    const distance = Math.hypot(dx, dz)
+    const pace = Math.min(distance, 4.2 * dt)
+    if (distance > 0.05) {
+      one.figure.face(dx, dz)
+      position.x += (dx / distance) * pace
+      position.z += (dz / distance) * pace
+    } else {
+      one.path = one.path.slice(1)
+      if (!one.path.length) this.settle(one)
+    }
+    one.figure.update(pace, dt, time)
+  }
+
   private stroll(dt: number, time: number) {
     this.strollers.forEach((one, i) => {
       const { position } = one.figure.group
@@ -367,8 +486,8 @@ export class World {
 
   private markGoal(time: number) {
     const target = this.view === 'title' ? undefined : TARGETS.find(({ id }) => id === this.goal)
-    this.pin.visible = Boolean(target)
-    this.markers.visible = this.view !== 'title'
+    this.pin.visible = Boolean(target) && !this.spotlight
+    this.markers.visible = this.view !== 'title' && !this.spotlight
     if (!target) return
     this.pin.position.set(target.spot[0], 4.4 + (this.calm ? 0 : Math.sin(time * 3) * 0.25), target.spot[1])
     this.pin.rotation.y = this.calm ? 0 : time * 1.6
@@ -379,7 +498,7 @@ export class World {
     let near: Target['id'] | null = null
     let closest = REACH
     if (this.view === 'walk') {
-      TARGETS.forEach(({ id, spot }) => {
+      this.targets.forEach(({ id, spot }) => {
         const distance = Math.hypot(spot[0] - x, spot[1] - z)
         if (distance < closest) [near, closest] = [id, distance]
       })
@@ -391,13 +510,12 @@ export class World {
 
   private aimCamera(ease: number, time = 0) {
     const { clientWidth: width, clientHeight: height } = this.canvas.parentElement!
-    if (this.spotlight && performance.now() > this.spotlight.until) this.spotlight = null
     const { x, z } = this.player.group.position
     const wide = width / height
     const goal =
       this.view === 'title' ? { x: -1 + Math.sin(time * 0.05) * 3, z: 26 + Math.cos(time * 0.05) * 2, span: Math.max(98, 172 / wide) }
+      : this.spotlight ? { ...this.spotlight, span: Math.max(this.spotlight.span, (this.spotlight.span * 1.5) / wide) }
       : this.view === 'overview' ? { x: -4, z: -8, span: Math.max(118, 200 / wide) }
-      : this.spotlight ? { ...this.spotlight, span: 62 }
       : { x: x + (this.paused ? 4 : 0), z: z + (this.paused ? 6 : -1.5), span: this.zoom } // Room below for the conversation.
     this.look.x += (goal.x - this.look.x) * ease
     this.look.z += (goal.z - this.look.z) * ease

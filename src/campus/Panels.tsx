@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { CAST } from './cast'
+import { CUSTOMERS } from './customers'
 import { placeById, PLACES, REPORTS, type Place } from './layout'
 import { CHAPTERS, due, isOpen, type CampusSave } from './progress'
 import type { Target } from './world'
@@ -31,6 +32,7 @@ function status({ id, kind }: Place, save: CampusSave) {
 
 /** Every place, one click away. It also works without seeing or using the map. */
 export function Places({ save, onGo, onClose }: { save: CampusSave; onGo: (id: Target['id']) => void; onClose: () => void }) {
+  const queue = CUSTOMERS.filter(({ arrives }) => !save.repaired.includes(arrives))
   const groups = [
     ['SC4x Technology and Systems', PLACES.filter(({ kind }) => kind === 'building')],
     ['Around the campus', PLACES.filter(({ kind }) => kind !== 'building')],
@@ -38,6 +40,20 @@ export function Places({ save, onGo, onClose }: { save: CampusSave; onGo: (id: T
   return (
     <Panel title="Places" onClose={onClose}>
       <p className="note">{`You’ve helped ${save.repaired.length} of ${REPORTS.length} people in the SC4x quarter.`}</p>
+      {queue.length > 0 && (
+        <div>
+          <h3>Waiting at Dome Hall</h3>
+          <ul className="places queue">
+            {queue.map(({ id, name }) => (
+              <li key={id}>
+                <button onClick={() => onGo(id)}>
+                  <b>{name}</b>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {groups.map(([name, places]) => (
         <div key={name}>
           <h3>{name}</h3>

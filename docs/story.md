@@ -31,6 +31,8 @@ Whether this story makes *our* game more fun or more effective is untested. M1 w
 | **Halden** | Director, proud of the board | Warm, busy, loves a round number | "The board says we're fine" |
 | **Juno** | Customer desk | Quick, kind, tired of apologising | Takes every complaint one at a time |
 | **Odell** | Dispatch | Precise, speaks in schedules | Thinks a plan is the same as a fact |
+| **Mina, Teo, Imre, Sol, Rafi, Nell** | Archive, lab, books, buying, signals, machines | Each runs one building | Each trusts one thing too much: a spelling, a score, a notebook, a demo, a scan, a robot |
+| **Felix, Marta, Gus, Lena, Omar** | Customers in the queue | Patient, puzzled, funny | None. They're right all along |
 
 ## The hook: parcel 104
 In the first mission, one parcel is stuck because the query that lists the orders drops any order with no carrier. Once it's found, it goes out with Ridge. Ines mentions that it's **addressed to you**. In Intake Hall it is still "on its way". It comes back in the ending.

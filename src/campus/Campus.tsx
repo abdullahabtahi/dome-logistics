@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { ARRIVING } from '../game/mode'
 import { SoundToggle } from '../ui/SoundToggle'
 import { CAST } from './cast'
+import { CUSTOMERS, customer } from './customers'
 import { Dialogue } from './Dialogue'
 import { PLACES, placeById, REPORTS } from './layout'
 import { Ideas, Places } from './Panels'
@@ -12,7 +13,7 @@ import { Title } from './Title'
 import type { Target, View, World } from './world'
 
 type Id = Target['id']
-const nameOf = (id: Id) => CAST.find((one) => one.id === id)?.name ?? 'the notice'
+const nameOf = (id: Id) => CAST.find((one) => one.id === id)?.name ?? customer(id)?.name
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** What is waiting for you where a mission is open. */
@@ -22,12 +23,12 @@ const NEWS: Partial<Record<Id, readonly [string, string]>> = {
   yard: ['Query Yard’s report now counts every order.', 'One parcel had never left.'],
   intake: ['Intake Hall’s report now has one number for each carrier.', 'A bakery had been confirming a delivery.'],
   archive: ['The Archive’s report now has one name for each town.', 'Two misspelled orders had never been counted.'],
-  lab: ['The Sorting Lab’s report now has a score you can believe.', 'A late parcel was spotted in time, and it arrived.'],
+  lab: ['The Sorting Lab’s report now has a score you can believe.', 'A late parcel was spotted in time, and Felix has it.'],
   ledger: ['Ledger House’s report now comes from one shared book.', 'Sales had two orders that nobody else had seen.'],
-  dispatch: ['Dispatch Tower’s report now counts answers, not offers.', 'Two more loads have arrived.'],
-  procurement: ['The Procurement Office’s report now lists what we need.', 'Order 106 has a label at last, and it arrived.'],
-  signal: ['Signal Point’s report now says how good each reading is.', 'Order 105 was at the town gate all along.'],
-  works: ['The Works’ report now leaves out work that was for nobody.', 'Orders 105 and 108 have arrived.'],
+  dispatch: ['Dispatch Tower’s report now counts answers, not offers.', 'Lena has her cups. Order 105 is marked as delivered too.'],
+  procurement: ['The Procurement Office’s report now lists what we need.', 'Order 106 has a label at last, and Gus has it.'],
+  signal: ['Signal Point’s report now says how good each reading is.', 'Marta wasn’t mistaken. Order 105 was at the town gate.'],
+  works: ['The Works’ report now leaves out work that was for nobody.', 'Marta and Omar have their parcels.'],
 }
 
 /** The campus before the news you brought back, so you can watch it change. */
@@ -46,6 +47,8 @@ const Badge = () => (
     <path d="M34 22h32M34 29h24M34 36h28" stroke="#9DB6BC" strokeWidth="3" />
   </svg>
 )
+
+const stillWaiting = ({ repaired }: CampusSave) => CUSTOMERS.filter(({ arrives }) => !repaired.includes(arrives)).length
 
 export function Campus() {
   const [save, setSave] = useState(loadCampus)
@@ -86,7 +89,7 @@ export function Campus() {
       .then(({ World }) => {
         if (gone) return
         const start = loadCampus()
-        world.current = new World(canvas.current!, start.spot, { onNear: setNear, onArrive: talk, onFrame: (project) => placeSigns(signs.current, project, stage.current!, world.current?.view === 'overview') }, calm)
+        world.current = new World(canvas.current!, start.spot, { onNear: setNear, onArrive: talk, onFrame: (project) => placeSigns(signs.current, project, (id) => world.current?.spotOf(id) ?? null, stage.current!, world.current?.view === 'overview') }, calm)
         world.current.setView(tells(start) ? 'walk' : 'title')
         world.current.setProgress(showing(tells(start) ? before(start) : start), true)
         setReady(true)
@@ -112,13 +115,28 @@ export function Campus() {
   useEffect(() => {
     if (!ready && !flat) return
     if (!news) return world.current?.setProgress(showing(save), false)
-    // First the campus as you left it. Then the line and the board change while you watch.
+    // First the building you helped raises its flag. Then the camera goes to Dome Hall, and only once it's there does the
+    // board change, and whoever has a parcel now leaves the queue.
     setView('overview')
-    const change = setTimeout(() => {
-      world.current?.setProgress(showing(save), false)
-      setTold(true)
-    }, calm ? 0 : 1800)
-    return () => clearTimeout(change)
+    const ending = news === 'hall'
+    if (ending) world.current?.showCourt()
+    else world.current?.showBuilding(news, save.repaired)
+    const arrive = ending || calm ? 0 : 2400
+    const steps = [
+      setTimeout(() => world.current?.showCourt(), arrive),
+      setTimeout(
+        () => {
+          world.current?.setProgress(showing(save), false)
+          if (ending) world.current?.celebrate()
+          setTold(true)
+        },
+        calm ? 0 : arrive + 1500,
+      ),
+    ]
+    return () => {
+      steps.forEach(clearTimeout)
+      world.current?.stopShowing()
+    }
   }, [save, news, ready, flat])
 
   const walk = () => {
@@ -159,7 +177,8 @@ export function Campus() {
         talk(near)
       }
       // Heard everywhere, because the keyboard can leave an open panel for the buttons around it.
-      if (event.key === 'Escape' && !news && (talking || panel || view === 'overview')) walk()
+      if (event.key === 'Escape' && news) return carryOn()
+      if (event.key === 'Escape' && (talking || panel || view === 'overview')) walk()
     }
     addEventListener('keydown', keys)
     return () => removeEventListener('keydown', keys)
@@ -173,7 +192,9 @@ export function Campus() {
   const again = goal && due(seen).some(({ who }) => who === goal.id)
   const waiting = goal && (again ? 'A week has passed. Do you still remember?' : MISSIONS[goal.id])
   const playing = view !== 'title'
-  const repaired = seen.repaired.length
+  // What you've mended shows at once. Only the board waits for its moment.
+  const repaired = save.repaired.length
+  const { reports: mended } = showing(save)
 
   return (
     <main className="campus" data-view={view} data-ready={ready || flat}>
@@ -181,7 +202,7 @@ export function Campus() {
         <canvas ref={canvas} aria-hidden="true" />
         <div className="signs" aria-hidden="true">
           {PLACES.map(({ id, kind, name, area, top }) => (
-            <span key={id} ref={sign(id)} className="sign" data-kind={kind} data-report={REPORTS.includes(id) && (reports || view === 'overview') ? progress.reports[id] : undefined} data-at={`${area.x},${top},${area.z}`}>
+            <span key={id} ref={sign(id)} className="sign" data-kind={kind} data-report={REPORTS.includes(id) && (reports || view === 'overview') ? mended[id] : undefined} data-at={`${area.x},${top},${area.z}`}>
               {name}
             </span>
           ))}
@@ -189,7 +210,7 @@ export function Campus() {
         {view === 'walk' && near && !talking && !panel && (
           <button ref={sign('near')} className="prompt" data-near={near} onClick={() => talk(near)}>
             <kbd>E</kbd>
-            {CAST.some(({ id }) => id === near) ? `Talk to ${nameOf(near)}` : 'Read the notice'}
+            {nameOf(near) ? `Talk to ${nameOf(near)}` : 'Read the notice'}
           </button>
         )}
         {view === 'walk' && goal && near !== goal.id && !talking && !panel && (
@@ -207,13 +228,13 @@ export function Campus() {
       {playing && (
         <>
           <header className="hud">
-            {goal && (
+            {goal && !news && (
               <p>
                 <b>{waiting ? `Find ${goal.name} at ${placeById(goal.place).name}` : `Help ${goal.name} at ${placeById(goal.place).name}`}</b>
                 <span>{waiting ? waiting : `${placeById(goal.place).about}.`}</span>
               </p>
             )}
-            {!goal && (
+            {!goal && !news && (
               <p>
                 <b>Every order has arrived</b>
                 <span>And you know how you know.</span>
@@ -229,6 +250,10 @@ export function Campus() {
               <dt>Reports repaired</dt>
               <dd>{repaired} of 9</dd>
             </div>
+            <div>
+              <dt>Still waiting</dt>
+              <dd>{stillWaiting(seen)}</dd>
+            </div>
           </dl>
           {flat && <p className="hint">The 3D campus can’t run in this browser. You can still visit everyone from Places.</p>}
           {!greeted && !flat && view === 'walk' && !panel && (
@@ -237,12 +262,12 @@ export function Campus() {
             </p>
           )}
           {view === 'overview' && (
-            <div className="caption" role="status">
+            <div className={news === 'hall' ? 'caption ending' : 'caption'} role="status">
               {news ? (
                 <>
                   {news === 'hall' && <Badge />}
                 <p>
-                  <b>{NEWS[news]?.[0] ?? `${placeById(news).name}’s report is repaired.`}</b> {NEWS[news]?.[1]} {told && `The board now says ${showing(save).delivered}%.`}
+                  <b>{NEWS[news]?.[0] ?? `${placeById(news).name}’s report is repaired.`}</b> {told && `${NEWS[news]?.[1] ?? ''}${news === 'works' && !stillWaiting(save) ? ' Nobody is left in the queue.' : ''} The board now says ${showing(save).delivered}%.`}
                 </p>
                 </>
               ) : (
