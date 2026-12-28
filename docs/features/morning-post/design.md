@@ -54,6 +54,22 @@ They open after the first three. More than one person looks right, and the table
 
 **Juno has a point in Inn.** One list would stop it happening again. Juno says so, and says what has to come first.
 
+## New people, and quick answers
+Six letters in two bags of three. Each bag has its own four people behind the trays, so there are still only four to choose from.
+
+| Letter | The problem | Goes to | The tempting mistake | What it does |
+|---|---|---|---|---|
+| **Washing** | Two houses have blue sheets, and the street blames the soap | Rafi: trace it back | Throwing out the soap | Still blue, and a white house has no soap |
+| **Posters** | A party is "arranged", because everybody has been asked | Odell: asking isn't booking | Booking spares, just in case | Two cakes to pay for |
+| **Jam** | One batch is salty, and jars have been sold all week | Rafi: trace it forward | Ringing whoever bought on the day it was made | Misses one salty jar, and wastes a good one |
+| **Tin** | Three people have three numbers for one tin of coins | Imre: one shared record | Opening the tin and counting | Right until the next bottle of milk |
+| **Museum** | A nephew can halve the hour it takes to close | Nell: stop it before you speed it up | Saying yes | Half an hour, most of it for nobody |
+| **Boat** | The cheapest boat costs the most to keep | Sol: needs first, and every cost | Buying the lowest price | £1,200 in a year, with £1,000 to spend |
+
+**Rafi gets two letters in one bag.** Until now, each person had at most one in each bag, so the last letter could be won by crossing people off. Washing and Jam are also the same idea in both directions.
+
+**Two pairs never share a bag, because both could be right:** Juno and Imre (one fact in one place, one record for everyone), and Rafi and Ines on what's missing. If a second person has a fair point, their reply says so.
+
 ## Borrowed ideas
 | From | Idea | Left behind |
 |---|---|---|
@@ -66,7 +82,7 @@ They open after the first three. More than one person looks right, and the table
 
 ## Stages
 1. **Three letters, at `?post`.** Done. The author said to go on.
-2. **Three harder letters.** Built, for the author to try. ← here. If they work, about 30 in all, in batches of six.
+2. **More letters.** Twelve built of about 30, in batches of six. The author said yes to the harder three, and is trying the next six. ← here
 3. What comes back, and when.
 4. Halden's desk on the campus.
 5. Reviews and polish.
@@ -83,7 +99,7 @@ They open after the first three. More than one person looks right, and the table
 ## Edge cases
 - Leaving in the middle: the same letter is there when you come back. Each bag of three keeps its own place, and the first unfinished bag opens.
 - No 3D: the desk has every move and every fact.
-- Someone who hasn't finished the four missions: only a direct link gets there for now. Stage 4 decides when the post opens.
+- Someone who hasn't finished the missions: only a direct link gets there for now. The first two bags need the first four missions, and the next two need the other five. Stage 4 decides when each bag opens.
 
 ## Non-goals
 Scores, a timer, an exam at the end of the game, and a letter written by AI.
@@ -97,9 +113,11 @@ Scores, a timer, an exam at the end of the game, and a letter written by AI.
 - Does Juno's fair point in Inn feel like being told off for a good idea?
 
 ## Code
-`src/post/`: `letters.ts` holds the first letters and what each answer does, `second.ts` the harder ones, `view.ts` the hall, `room.ts` its furniture, `Post.tsx` the desk.
+`src/post/`: `letters.ts` holds the first letters and what each answer does, `second.ts`, `third.ts` and `fourth.ts` the bags after them, `models.ts` what the newest six look like in the hall, `view.ts` the hall, `room.ts` its furniture, `Post.tsx` the desk.
 
 ## History
+- 2026-12-28: the six new letters changed after a beginner's review. What a fix needs from the letter is now in the table's name, because the letter is put away by then. Jam's answers are names, so the table has to be read. Museum no longer repeats Nell's own story.
+- 2026-12-28: six letters added for the people from the later missions, in two bags.
 - 2026-12-28: the harder letters changed after a beginner's review. The table now says that each room has one guest, so the rooms settle it. Rain's rule misses eleven days at first, because two special rules couldn't explain a fall from 30 to 17. The right people no longer give the fix away.
 - 2026-12-28: three harder letters added, in a bag of their own.
 - 2026-12-28: changed after a code review and a beginner's review. The goals gave every fix away, so they now wait for a try. Three wrong fixes that nobody would choose were replaced. Swim's table no longer says who is missing. Each wrong person now says why their idea doesn't fit.

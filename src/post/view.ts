@@ -1,14 +1,16 @@
 import type { PlaceView, Thing, Wire } from '../campus/view'
+import { CHILDREN, helpersFor, listBy, NAMES, SIGNS, TEA, teaAfter, tell, type Helper, type Letter } from './letters'
+import { LATER_MODELS } from './models'
 import { INN, morning, RAIN } from './second'
-import { CHILDREN, HELPERS, listBy, NAMES, SIGNS, TEA, teaAfter, tell, type Helper, type Letter } from './letters'
 
 export type Desk = { letter: Letter; /** Who you've chosen, and whether they have it yet. */ to: Helper | null; sent: boolean; fix: string | null; tried: boolean }
 
 const TEAL = '#4E9BB0'
 const RED = '#C2410C'
 type At = readonly [number, number]
-export const TRAY_AT: Record<Helper, At> = { ines: [-4.4, -4.4], juno: [0.4, -4.4], mina: [5.2, -4.4], teo: [10, -4.4] }
-const COATS: Record<Helper, string> = { ines: '#5FA07A', juno: '#E58A6E', mina: '#C9A24B', teo: '#4E7D8C' }
+/** Where each of the four trays stands, from left to right. */
+export const TRAY_AT: readonly At[] = [[-4.4, -4.4], [0.4, -4.4], [5.2, -4.4], [10, -4.4]]
+const COATS: Record<Helper, string> = { ines: '#5FA07A', juno: '#E58A6E', mina: '#C9A24B', teo: '#4E7D8C', imre: '#6171A9', odell: '#3F8AA0', sol: '#8D6FA8', rafi: '#E0705A', nell: '#F2B25C' }
 const WAITING: At = [-6.6, -1.4]
 
 const tea = (fix: string | null): Pick<PlaceView, 'things' | 'wires'> => {
@@ -88,21 +90,22 @@ const rain = (fix: string | null): Pick<PlaceView, 'things' | 'wires'> => {
   }
 }
 
-const MODELS = { Tea: tea, Swim: swim, Ferry: ferry, Inn: inn('Inn'), Rain: rain, Alex: inn('Alex') }
+const MODELS = { Tea: tea, Swim: swim, Ferry: ferry, Inn: inn('Inn'), Rain: rain, Alex: inn('Alex'), ...LATER_MODELS }
 
 /** Dome Hall: four trays at the back, and the letter's own problem standing on the floor like a paper model. */
 export function postView({ letter, to, sent, fix, tried }: Desk): PlaceView {
   const home = sent && to === letter.to
   const done = tried && fix ? tell(letter, fix) : null
-  const trays = HELPERS.map((id): Thing => {
+  const helpers = helpersFor(letter.id)
+  const trays = helpers.map((id, i): Thing => {
     const wrong = sent && to === id && !home
     // The tray with the letter in it can't be clicked, so a hand reaches the letter instead.
-    return { id, kind: 'tray', at: TRAY_AT[id], tint: COATS[id], label: `${wrong ? '✗ ' : home && to === id ? '✓ ' : ''}${NAMES[id]}`, alert: wrong, picked: to === id && !sent, touch: home || to === id ? undefined : 'click', pile: id, reach: [2.2, 2] }
+    return { id, kind: 'tray', at: TRAY_AT[i]!, tint: COATS[id], label: `${wrong ? '✗ ' : home && to === id ? '✓ ' : ''}${NAMES[id]}`, alert: wrong, picked: to === id && !sent, touch: home || to === id ? undefined : 'click', pile: id, reach: [2.2, 2] }
   })
   const model = MODELS[letter.id](done ? fix : null)
   const said = done ? done.reply : `${letter.table.name}. ${letter.table.rows.map((row) => row.map((cell, i) => `${letter.table.columns[i]}: ${cell}`).join(', ')).join('. ')}.`
   return {
-    things: [...trays, { id: 'letter', kind: 'letter', at: to ? TRAY_AT[to] : WAITING, tint: '#C2553B', label: to ? undefined : 'The letter', touch: home ? undefined : 'drag' }, ...model.things],
+    things: [...trays, { id: 'letter', kind: 'letter', at: to ? TRAY_AT[helpers.indexOf(to)]! : WAITING, tint: '#C2553B', label: to ? undefined : 'The letter', touch: home ? undefined : 'drag' }, ...model.things],
     wires: model.wires,
     cheer: done?.right,
     says: `${sent && to ? `${NAMES[to]} has the letter. ` : ''}${said}`,

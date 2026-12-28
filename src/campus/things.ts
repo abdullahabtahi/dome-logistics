@@ -74,6 +74,17 @@ export const BUILD: Record<Thing['kind'], (k: Kit, tint: string) => void> = {
     ;[-1, 1].forEach((side) => k.add(new THREE.BoxGeometry(1.24, 0.04, 0.09), '#CDBFA3', [side * 0.5, 0.46, -0.3], [0, side * 0.52, 0]))
     k.cylinder(0, 0.44, 0.02, 0.24, 0.08, tint, { sides: 14 })
   },
+  /** A round stone well under a little roof. */
+  well(k, tint) {
+    k.cylinder(0, 0, 0, 1.05, 0.95, '#CDBFA3', { sides: 16 })
+    k.cylinder(0, 0.95, 0, 0.8, 0.03, '#33505C', { sides: 16 })
+    ;[-0.9, 0.9].forEach((x) => k.box(x, 0.9, 0, 0.16, 1.5, 0.16, '#8F7146'))
+    k.gable(0, 2.4, 0, 2.6, 0.8, 1.9, tint)
+  },
+  /** Eight seats, two to a bench. */
+  rowboat: (k, tint) => rowing(k, tint, 4),
+  /** Half as long, with four seats. */
+  skiff: (k, tint) => rowing(k, tint, 2),
   /** Only a place to put things. */
   spot: () => {},
   tray(k, tint) {
@@ -124,6 +135,16 @@ export const BUILD: Record<Thing['kind'], (k: Kit, tint: string) => void> = {
   },
 }
 
+/** A thin wooden boat with this many benches, and an oar out on each side. */
+function rowing(k: Kit, tint: string, benches: number) {
+  const long = benches * 1.05
+  k.box(0, 0.1, 0, 1.6, 0.2, long, tint)
+  ;[-0.72, 0.72].forEach((x) => k.box(x, 0.3, 0, 0.16, 0.5, long, tint))
+  ;[1, -1].forEach((end) => k.wedge(0, 0.1, end * (long / 2 + 0.45), 1.6, 0.7, 0.9, tint, end > 0 ? 0 : Math.PI))
+  for (let i = 0; i < benches; i++) k.box(0, 0.5, (i - (benches - 1) / 2) * 1.05, 1.28, 0.12, 0.3, '#E9C48F')
+  ;[-1.5, 1.5].forEach((x) => k.box(x, 0.8, x * 0.2, 2, 0.1, 0.12, '#F7F1E3'))
+}
+
 function cabinet(k: Kit, tint: string, out: number) {
   k.box(0, 0, 0, 2.5, 2.1, 1.6, '#C9A878')
   k.box(0, 2.1, 0, 2.7, 0.14, 1.8, '#8A7443')
@@ -133,7 +154,7 @@ function cabinet(k: Kit, tint: string, out: number) {
 }
 
 /** How high each kind's label floats. */
-export const LABEL_AT: Record<Thing['kind'], number> = { stand: 2.35, parcel: 1.7, card: 2.75, booth: 4.1, house: 3.6, truck: 2.9, flatbed: 2.4, person: 2.8, door: 4.2, drawer: 2.5, drawerOpen: 2.7, crate: 1.75, sign: 2.6, gate: 0.9, chair: 2.3, station: 2.3, robot: 2.4, screen: 2.1, spot: 0.3, tray: 1.1, barge: 2.2, book: 1.9, rod: 5.3, bead: 1.35, letter: 1 }
+export const LABEL_AT: Record<Thing['kind'], number> = { stand: 2.35, parcel: 1.7, card: 2.75, booth: 4.1, house: 3.6, truck: 2.9, flatbed: 2.4, person: 2.8, door: 4.2, drawer: 2.5, drawerOpen: 2.7, crate: 1.75, sign: 2.6, gate: 0.9, chair: 2.3, station: 2.3, robot: 2.4, screen: 2.1, spot: 0.3, tray: 1.1, barge: 2.2, book: 1.9, rod: 5.3, bead: 1.35, letter: 1, well: 3.4, rowboat: 1.7, skiff: 1.7 }
 
 const DRIVERS: Record<string, Look> = {
   Ada: { coat: '#4E9BB0', legs: '#26424C', skin: '#7A4B32', hair: '#2B2422' },

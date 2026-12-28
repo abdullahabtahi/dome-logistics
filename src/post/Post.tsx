@@ -12,8 +12,8 @@ import type { Line } from '../ui/Speech'
 import { Grid } from '../ui/tables'
 import { Task } from '../ui/Task'
 import { Ways } from '../ui/Ways'
-import { ARRIVES, BAGS, CARRY, CHOSEN, EMPTY, ENDS, HELPERS, LETTERS, NAMES, postSaves, REMEMBER, tell, type Helper, type Letter, type LetterId } from './letters'
-import { HALL } from './room'
+import { ARRIVES, BAGS, CARRY, CHOSEN, EMPTY, ENDS, LETTERS, NAMES, postSaves, REMEMBER, tell, type Helper, type Letter, type LetterId } from './letters'
+import { HALLS } from './room'
 import { postView } from './view'
 
 type Work = { to: Helper | null; sent: boolean; fix: string | null; tried: boolean; /** Wrong answers since this part of the letter began. */ misses: number }
@@ -41,7 +41,7 @@ export function Post() {
 
 function Letters({ bag, onBag }: { bag: number; onBag: (bag: number) => void }) {
   const postSave = postSaves[bag]!
-  const { steps, title, lesson } = BAGS[bag]!
+  const { steps, helpers, title, lesson } = BAGS[bag]!
   const arrives = (screen: LetterId | 'Done') => (screen === 'Done' ? ENDS(bag) : ARRIVES[screen])
   const [save, setSave] = useState(postSave.load)
   const { screen } = save
@@ -78,7 +78,7 @@ function Letters({ bag, onBag }: { bag: number; onBag: (bag: number) => void }) 
     if (!id) return say(EMPTY.send)
     // The same person again isn't another try, however it's sent.
     if (sent && id === to) return
-    answer(id === letter.to, `${letter.id} to ${NAMES[id]}`, { who: NAMES[id], says: letter.sent[id] }, { to: id, sent: true })
+    answer(id === letter.to, `${letter.id} to ${NAMES[id]}`, { who: NAMES[id], says: letter.sent[id]! }, { to: id, sent: true })
   }
   const attemptFix = () => {
     const helper = NAMES[letter.to]
@@ -148,7 +148,7 @@ function Letters({ bag, onBag }: { bag: number; onBag: (bag: number) => void }) 
           <Ways label={letter.task} options={letter.fixes.map(({ id, does }) => [id, does] as const)} picked={fix} verdict={done ? (done.right ? 'right' : 'wrong') : undefined} locked={solved} onPick={(id) => id !== fix && setWork({ ...work, fix: id, tried: false })} />
         ) : (
           <div className="ways helpers" role="group" aria-label="People to ask">
-            {HELPERS.map((id) => (
+            {helpers.map((id) => (
               <button
                 key={id}
                 className="tile"
@@ -187,7 +187,7 @@ function Letters({ bag, onBag }: { bag: number; onBag: (bag: number) => void }) 
       onLink={() => {}}
       place="Dome Hall"
       delivered={TODAY}
-      site={HALL}
+      site={HALLS[bag]!}
       view={view}
       // Shown before the first try, these would cross out the wrong answers for you.
       goals={home && (done || misses > 0) ? <Goals goals={letter.goals} met={done && done.goals} /> : null}

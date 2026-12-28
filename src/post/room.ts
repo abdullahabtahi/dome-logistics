@@ -2,7 +2,7 @@ import { CAST, PLAYER, type PersonId } from '../campus/cast'
 import type { Kit } from '../campus/kit'
 import { DEEP, desk, ROOM, shell, WIDE, windows } from '../campus/rooms'
 import type { Site } from '../campus/sites'
-import { HELPERS } from './letters'
+import { BAGS } from './letters'
 import { TRAY_AT } from './view'
 
 const STONE = '#E3D9C3'
@@ -30,7 +30,8 @@ function furnish(k: Kit) {
   desk(k)
 }
 
-export const HALL: Site = {
+/** The same hall for every bag, with that bag's four people behind the trays. */
+export const HALLS = BAGS.map(({ helpers }): Site => ({
   ...ROOM,
   scale: 0.72,
   place: 'hall',
@@ -38,6 +39,6 @@ export const HALL: Site = {
   people: [
     { look: lookOf('halden'), at: [-9.8, 1.6], facing: [1, 0.6] },
     { look: PLAYER, at: [-8.7, 6.4], facing: [0.3, -1] },
-    ...HELPERS.map((id) => ({ look: lookOf(id), at: [TRAY_AT[id][0], TRAY_AT[id][1] - 2.4] as const, facing: [0, 1] as const })),
+    ...helpers.map((id, i) => ({ look: lookOf(id), at: [TRAY_AT[i]![0], TRAY_AT[i]![1] - 2.4] as const, facing: [0, 1] as const })),
   ],
-}
+}))

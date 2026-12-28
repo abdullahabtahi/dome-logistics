@@ -112,14 +112,99 @@ test('three harder letters follow, and keep their own place', async ({ page }) =
   expect(await page.evaluate(() => localStorage.getItem('dome-logistics:campus'))).toBe(CAMPUS)
   await click(page, 'Earlier letters')
   await expect(heading(page)).toHaveText('Three letters answered.')
-  // Reading the first ones again doesn't hide the harder ones.
+  // Reading the first ones again doesn't hide the ones that were never opened.
   await click(page, 'Read them again')
   await expect(page.getByText('A pot of tea has cost')).toBeVisible()
   await page.reload()
-  await expect(heading(page)).toHaveText('Three harder ones answered.')
-  await page.getByRole('link', { name: 'Copy your notes' }).click()
+  await expect(page.getByText('My sheets have turned blue')).toBeVisible()
+  await page.goto('/?notes')
   const notes = page.getByRole('textbox', { name: 'Your notes' })
   await expect(notes).toHaveValue(/Finished Halden’s morning post, harder letters: yes/)
+})
+
+/** Finishes the bags before this one, so the post opens at it. */
+const skipTo = (page: Page, bag: number) =>
+  page.addInitScript((before) => {
+    const keys = ['post', 'post-2', 'post-3', 'post-4'].slice(0, before)
+    keys.forEach((key) => localStorage.getItem(`dome-logistics:${key}`) ?? localStorage.setItem(`dome-logistics:${key}`, JSON.stringify({ version: 1, screen: 'Done', helped: false })))
+  }, bag - 1)
+
+test('the third bag brings new people, and one of them gets two letters', async ({ page }) => {
+  await played(page)
+  await skipTo(page, 3)
+  await page.goto('/?post')
+  await expect(page.getByText('My sheets have turned blue')).toBeVisible()
+  await expect(people(page).getByRole('button')).toHaveText([/^Odell/, /^Rafi/, /^Imre/, /^Nell/])
+  await send(page, 'Imre')
+  await says(page, 'Wilma has done that already')
+  await send(page, 'Rafi')
+  await fix(page, /^Throw out/)
+  await says(page, 'House 3 threw out soap')
+  await fix(page, /^Close both/)
+  await says(page, 'Nobody has any water')
+  await fix(page, /^Stop using the Church/)
+  await expect(page.locator('.idea')).toContainText('Signal Point')
+  await click(page, 'Next letter')
+
+  await send(page, 'Odell')
+  await fix(page, /^Print the posters/)
+  await says(page, 'bingo')
+  await fix(page, /^Book a second/)
+  await says(page, 'pay for two cakes')
+  await fix(page, /^Get a clear answer/)
+  await expect(page.locator('.idea')).toContainText('Dispatch Tower')
+  await click(page, 'Next letter')
+
+  await send(page, 'Rafi')
+  await fix(page, /^Jun and Tilda/)
+  await expect(page.locator('.goals .unmet')).toHaveCount(2)
+  await fix(page, /^All four/)
+  await says(page, 'two good jars')
+  await fix(page, /^Tilda and Wes/)
+  await click(page, 'Finish')
+  await expect(heading(page)).toHaveText('Three more, and four new people.')
+  expect(await page.evaluate(() => localStorage.getItem('dome-logistics:campus'))).toBe(CAMPUS)
+  await click(page, 'Open three more')
+  await expect(page.getByText('Our tin had 20 coins')).toBeVisible()
+})
+
+test('the fourth bag is about quick answers, and ends the post', async ({ page }) => {
+  await played(page)
+  await skipTo(page, 4)
+  await page.goto('/?post')
+  await send(page, 'Teo')
+  await says(page, 'These aren’t guesses')
+  await send(page, 'Imre')
+  await fix(page, /^Go with/)
+  await says(page, 'They all said 17')
+  await fix(page, /^Open the tin/)
+  await says(page, 'only Rob knew')
+  await fix(page, /^Keep one sheet/)
+  await expect(page.locator('.idea')).toContainText('Ledger House')
+  await click(page, 'Next letter')
+
+  await send(page, 'Nell')
+  await fix(page, /^Let the nephew/)
+  await says(page, '30 minutes now')
+  await fix(page, /^Lock the doors/)
+  await says(page, 'very hungry cat')
+  await fix(page, /^Stop the counting/)
+  await expect(page.locator('.idea')).toContainText('The Works')
+  await click(page, 'Next letter')
+
+  await send(page, 'Sol')
+  await fix(page, /^The Dart/)
+  await says(page, '£1,200')
+  await fix(page, /^The Flash/)
+  await says(page, 'four waved')
+  await fix(page, /^The Heron/)
+  await expect(page.locator('.idea')).toContainText('Procurement Office')
+  await click(page, 'Finish')
+  await expect(heading(page)).toHaveText('Twelve letters answered.')
+  await expect(page.getByRole('button', { name: 'Open three more' })).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('dome-logistics:campus'))).toBe(CAMPUS)
+  await page.getByRole('link', { name: 'Copy your notes' }).click()
+  await expect(page.getByRole('textbox', { name: 'Your notes' })).toHaveValue(/Finished Halden’s morning post, quick answers: yes/)
 })
 
 test('help waits for two misses, and then shows the way', async ({ page }) => {
@@ -188,17 +273,30 @@ test('comes back to the same letter, and can start one again', async ({ page }) 
   await expect(page.getByText('A pot of tea has cost')).toBeVisible()
 })
 
+/** Which bag each letter is in, who it goes to, and what puts it right. */
+const RIGHT: Record<string, readonly [bag: number, to: string, fix: RegExp]> = {
+  Tea: [1, 'Juno', /^Keep/],
+  Swim: [1, 'Ines', /^Put every/],
+  Ferry: [1, 'Teo', /^Ask about ten/],
+  Inn: [2, 'Mina', /^Use one name/],
+  Rain: [2, 'Teo', /^Test the rules/],
+  Alex: [2, 'Ines', /^Check the cook/],
+  Washing: [3, 'Rafi', /^Stop using/],
+  Posters: [3, 'Odell', /^Get a clear/],
+  Jam: [3, 'Rafi', /^Tilda and/],
+  Tin: [4, 'Imre', /^Keep one sheet/],
+  Museum: [4, 'Nell', /^Stop the counting/],
+  Boat: [4, 'Sol', /^The Heron/],
+}
 for (const [width, height] of [[1280, 640], [1024, 600]] as const) {
   test(`every move is in reach at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    for (const screen of ['Tea', 'Swim', 'Ferry', 'Inn', 'Rain', 'Alex']) {
+    for (const [screen, [bag, to, right]] of Object.entries(RIGHT)) {
       await page.goto('/?post')
-      await page.evaluate((one) => {
+      await page.evaluate(([one, last]) => {
         const put = (key: string, at: string) => localStorage.setItem(`dome-logistics:${key}`, JSON.stringify({ version: 1, screen: at, helped: false }))
-        const first = ['Tea', 'Swim', 'Ferry'].includes(one)
-        put('post', first ? one : 'Done')
-        if (!first) put('post-2', one)
-      }, screen)
+        ;['post', 'post-2', 'post-3', 'post-4'].slice(0, last).forEach((key, i) => put(key, i === last - 1 ? one : 'Done'))
+      }, [screen, bag] as const)
       await page.reload()
       const main = page.getByRole('button', { name: 'Send the letter' })
       await expect(main).toBeInViewport({ ratio: 1 })
@@ -207,9 +305,9 @@ for (const [width, height] of [[1280, 640], [1024, 600]] as const) {
       const [tile, button] = [(await last.boundingBox())!, (await main.boundingBox())!]
       expect(tile.y + tile.height, screen).toBeLessThanOrEqual(button.y + 2)
       // The second half too, right up to the idea at the end.
-      await send(page, { Tea: 'Juno', Swim: 'Ines', Ferry: 'Teo', Inn: 'Mina', Rain: 'Teo', Alex: 'Ines' }[screen]!)
+      await send(page, to)
       await expect(page.getByRole('button', { name: 'Try it' })).toBeInViewport({ ratio: 1 })
-      await fix(page, { Tea: /^Keep/, Swim: /^Put every/, Ferry: /^Ask about ten/, Inn: /^Use one name/, Rain: /^Test the rules/, Alex: /^Check the cook/ }[screen]!)
+      await fix(page, right)
       await expect(page.locator('.idea')).toBeInViewport({ ratio: 1 })
     }
   })

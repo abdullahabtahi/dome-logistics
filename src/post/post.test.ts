@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { CAST } from '../campus/cast'
+import { CUSTOMERS } from '../campus/customers'
 import { PLACES } from '../campus/layout'
-import { BAGS, CHILDREN, HELPERS, LETTERS, listBy, REMEMBER, SIGNS, TEA, teaAfter, tell, type Letter } from './letters'
+import { BAG_NOTES, MISSIONS } from '../game/missions'
+import { BAGS, CHILDREN, helpersFor, LETTERS, listBy, REMEMBER, SIGNS, TEA, teaAfter, tell, type Letter } from './letters'
+import { BOATS, closeUp, IN_TIN, ON_FRIDAY, tinAfter, yearOf } from './fourth'
+import { HALLS } from './room'
 import { INN, morning, RAIN } from './second'
+import { HOUSES, JARS, ring, washDay } from './third'
 import { postView } from './view'
 
 const all = Object.values(LETTERS)
@@ -17,12 +22,15 @@ describe.each(each)('%s', (_, letter) => {
     expect(tell(letter, right[0]!.id).right).toBe(true)
   })
   it('gets an answer from everyone, and no two the same', () => {
-    expect(new Set(HELPERS.map((id) => letter.sent[id])).size).toBe(HELPERS.length)
+    const helpers = helpersFor(letter.id)
+    expect(Object.keys(letter.sent).toSorted()).toEqual([...helpers].toSorted())
+    expect(new Set(Object.values(letter.sent)).size).toBe(4)
+    expect(helpers).toContain(letter.to)
     expect(new Set(letter.fixes.map(({ reply }) => reply)).size).toBe(3)
   })
   it('never says where the idea came from until it is solved', () => {
     const before = [letter.from, letter.body, letter.table.name, ...letter.table.columns, ...letter.table.rows.flat(), ...letter.goals, letter.task, ...Object.values(letter.sent), ...Object.values(letter.hints), ...letter.fixes.flatMap(({ does, reply }) => [does, reply])].join(' ')
-    ;[...CAST.map(({ name }) => name), ...PLACES.map(({ name }) => name), 'join', 'key', 'model', 'machine', 'data', 'overfit'].forEach((word) => expect(before).not.toMatch(new RegExp(`\\b${word}\\b`, 'i')))
+    ;[...CAST.map(({ name }) => name), ...CUSTOMERS.map(({ name }) => name), ...PLACES.map(({ name }) => name), 'join', 'key', 'model', 'machine', 'data', 'overfit'].forEach((word) => expect(before).not.toMatch(new RegExp(`\\b${word}\\b`, 'i')))
     expect(letter.idea).toContain(PLACES.find(({ id }) => id === letter.place)!.name)
   })
   it('shares no telling word with the reminder it fits', () => {
@@ -36,6 +44,27 @@ it.each(BAGS)('keeps the right answer moving about: $steps', ({ steps }) => {
   expect(new Set(steps.map((id) => LETTERS[id].fixes.findIndex(({ goals }) => goals.every(Boolean)))).size).toBe(steps.length)
 })
 it('puts every letter in one bag', () => expect(BAGS.flatMap(({ steps }) => steps).toSorted()).toEqual(Object.keys(LETTERS).toSorted()))
+it.each(BAGS.map((bag, n) => [n, bag] as const))('bag %i has its own four people, each behind their own tray', (n, { steps, helpers }) => {
+  const letter = LETTERS[steps[0]]
+  helpers.forEach((to, i) => {
+    const { things } = postView({ letter, to, sent: true, fix: null, tried: false })
+    const tray = things.filter(({ kind }) => kind === 'tray')[i]!
+    expect(tray.id).toBe(to)
+    expect(things.find(({ id }) => id === 'letter')!.at).toEqual(tray.at)
+    // Halden and you come first, then the four of them.
+    const person = HALLS[n]!.people[i + 2]!
+    expect(person.look).toBe(CAST.find(({ id }) => id === to)!.look)
+    expect(person.at[0]).toBe(tray.at[0])
+  })
+})
+it('gives every bag a name in the notes that can’t be taken for another', () => {
+  const names = [...Object.values(MISSIONS), ...BAG_NOTES].map(({ notes }) => notes)
+  expect(BAG_NOTES).toHaveLength(BAGS.length)
+  names.forEach((one, i) => names.forEach((other, j) => i !== j && expect(other.startsWith(one), `${one}, ${other}`).toBe(false)))
+})
+it('gives somebody two letters in one of the bags, so nobody can go by who is left', () => {
+  expect(BAGS.some(({ steps }) => new Set(steps.map((id) => LETTERS[id].to)).size < steps.length)).toBe(true)
+})
 it('sends the two letters from the inn to different people, and only the rooms tell them apart', () => {
   expect(LETTERS.Inn.from).toBe(LETTERS.Alex.from)
   expect(LETTERS.Inn.to).not.toBe(LETTERS.Alex.to)
@@ -73,6 +102,34 @@ describe('what each fix does', () => {
     expect(['cross', 'every', 'extra'].map((fix) => morning('Alex', fix).plates.includes(6))).toEqual([false, true, false])
     expect(['cross', 'every', 'extra'].map((fix) => morning('Alex', fix).plates.length)).toEqual([3, 4, 4])
   })
+  it('Washing: the soap is on both sides, and the well isn’t', () => {
+    const shared = (what: 'soap' | 'well') => new Set(HOUSES.filter(({ blue }) => blue).map((one) => one[what])).size
+    expect([shared('soap'), shared('well')]).toEqual([2, 1])
+    expect(washDay('church')).toEqual([null, null, null, null])
+    expect(washDay('soap')).toEqual(['blue', 'blue', 'no soap', null])
+    const { things, wires } = postView({ letter: LETTERS.Washing, to: 'rafi', sent: true, fix: 'church', tried: true })
+    const hill = things.find(({ id }) => id === 'well-Hill')!.at
+    expect(wires.map(({ path }) => path[0])).toEqual([hill, hill, hill, hill])
+  })
+  it('Jam: the day it was sold isn’t the batch it came from', () => {
+    expect(JARS.filter(({ day }) => day === 'Tuesday').map(({ batch }) => batch)).toEqual([1, 2])
+    expect(ring('batch').every(({ trouble }) => !trouble)).toBe(true)
+    const salty = JARS.filter(({ batch }) => batch === 2).map(({ who }) => who)
+    expect(LETTERS.Jam.fixes.find(({ id }) => id === 'batch')!.does).toBe(salty.join(' and '))
+    expect(ring('tuesday').map(({ trouble }) => trouble)).toEqual([null, 'wasted', null, 'salty'])
+  })
+  it('Tin: counting is right until the next change, and one sheet stays right', () => {
+    expect([IN_TIN, ON_FRIDAY]).toEqual([20, 15])
+    expect(tinAfter('count')).toEqual({ today: [20, 20, 20], friday: [20, 15, 20] })
+    expect(tinAfter('sheet').friday).toEqual([15, 15, 15])
+    expect(tinAfter('middle').today).toEqual([17, 17, 17])
+  })
+  it('Museum: an hour, half an hour, or ten minutes', () => {
+    expect(['build', 'needed', 'doors'].map((fix) => closeUp(fix).minutes)).toEqual([30, 10, 5])
+  })
+  it('Boat: the lowest price is on the dearest boat', () => {
+    expect(BOATS.map(yearOf)).toEqual([1200, 500, 800])
+  })
   it('Rain: the special rules fix exactly the days that were missed, and new days are close to a coin toss', () => {
     expect(RAIN.days - RAIN.first).toBe(RAIN.special)
     expect(LETTERS.Rain.body).toContain('eleven special rules')
@@ -83,7 +140,7 @@ describe('what each fix does', () => {
 describe('the hall', () => {
   const states = (letter: Letter) => [
     { letter, to: null, sent: false, fix: null, tried: false },
-    ...HELPERS.map((to) => ({ letter, to, sent: true, fix: null, tried: false })),
+    ...helpersFor(letter.id).map((to) => ({ letter, to, sent: true, fix: null, tried: false })),
     ...letter.fixes.map(({ id }) => ({ letter, to: letter.to, sent: true, fix: id, tried: true })),
   ]
   it.each(each)('%s fits on the floor, with nothing on top of anything else', (_, letter) =>
@@ -102,7 +159,7 @@ describe('the hall', () => {
   it.each(each)('%s doesn’t show who is right before the letter is sent', (_, letter) => {
     const { things } = postView({ letter, to: letter.to, sent: false, fix: null, tried: false })
     const trays = things.filter(({ kind }) => kind === 'tray')
-    expect(trays).toHaveLength(HELPERS.length)
+    expect(trays).toHaveLength(4)
     expect(trays.some(({ label, alert }) => alert || /[✓✗]/.test(label!))).toBe(false)
   })
   it('Swim doesn’t point at the missing child before anything is tried', () => {
@@ -121,6 +178,24 @@ describe('the hall', () => {
     ['Alex', 'cross', [false, true], ['✗ Alex, Room 6']],
     ['Alex', 'extra', [true, false], ['✗ Alex, Room 6', '✗ Left in the kitchen']],
     ['Alex', 'every', [true, true], []],
+    ['Washing', 'soap', [false, false], ['✗ House 1: still blue', '✗ House 2: still blue', '✗ House 3: no soap']],
+    ['Washing', 'wells', [true, false], ['✗ House 1: no water', '✗ House 2: no water', '✗ House 3: no water', '✗ House 4: no water']],
+    ['Washing', 'church', [true, true], []],
+    ['Posters', 'print', [false, true], ['✗ The posters', '✗ No cake', '✗ Full of bingo']],
+    ['Posters', 'more', [true, false], ['✗ A second cake']],
+    ['Posters', 'answer', [true, true], []],
+    ['Jam', 'all', [true, false], ['✗ Ned: good jam gone', '✗ Jun: good jam gone']],
+    ['Jam', 'tuesday', [false, false], ['✗ Jun: good jam gone', '✗ Wes: salty toast']],
+    ['Jam', 'batch', [true, true], []],
+    ['Tin', 'count', [true, false], ['✗ Asha: still 20', '✗ Vera: still 20']],
+    ['Tin', 'middle', [false, false], ['✗ Asha: 17', '✗ Rob: 17', '✗ Vera: 17']],
+    ['Tin', 'sheet', [true, true], []],
+    ['Museum', 'build', [true, false], ['✗ Useless counting', '✗ Useless oiling']],
+    ['Museum', 'doors', [false, true], ['✗ A hungry cat']],
+    ['Museum', 'needed', [true, true], []],
+    ['Boat', 'dart', [true, false], ['✗ Dart: £1,200 in year one']],
+    ['Boat', 'flash', [false, true], ['✗ Flash: only 4 seats']],
+    ['Boat', 'heron', [true, true], []],
   ] as const)('%s, %s: the goals and the picture agree', (id, fix, goals, wrong) => {
     const letter = LETTERS[id]
     const { things } = postView({ letter, to: letter.to, sent: true, fix, tried: true })
@@ -135,7 +210,7 @@ describe('the hall', () => {
   })
   it.each(each)('%s can be carried until the right person has it', (_, letter) => {
     const hand = (to: Letter['to'] | null, sent: boolean) => postView({ letter, to, sent, fix: null, tried: false }).things.find(({ id }) => id === 'letter')!.touch
-    const wrong = HELPERS.find((id) => id !== letter.to)!
+    const wrong = helpersFor(letter.id).find((id) => id !== letter.to)!
     expect([hand(null, false), hand(wrong, true), hand(letter.to, true)]).toEqual(['drag', 'drag', undefined])
   })
 })

@@ -2,17 +2,23 @@ import type { PlaceId } from '../campus/layout'
 import { chapterSave } from '../game/save'
 import type { Name } from '../ui/Portrait'
 import type { Line } from '../ui/Speech'
+import { FOURTH } from './fourth'
 import { SECOND } from './second'
+import { THIRD } from './third'
 
-export const HELPERS = ['ines', 'juno', 'mina', 'teo'] as const
-export type Helper = (typeof HELPERS)[number]
-export const NAMES = { ines: 'Ines', juno: 'Juno', mina: 'Mina', teo: 'Teo' } as const satisfies Record<Helper, Name>
+export const NAMES = { ines: 'Ines', juno: 'Juno', mina: 'Mina', teo: 'Teo', imre: 'Imre', odell: 'Odell', sol: 'Sol', rafi: 'Rafi', nell: 'Nell' } as const satisfies Record<string, Name>
+export type Helper = keyof typeof NAMES
 /** What each of them did once. Seeing that it has the same shape as the letter is the puzzle, so it never says which idea it was. */
 export const REMEMBER: Record<Helper, string> = {
   ines: 'found a parcel with no carrier',
   juno: 'gave each carrier one card',
   mina: 'gave a town a single spelling',
   teo: 'checked a machine fairly',
+  imre: 'put one book on the table',
+  odell: 'booked a truck, but none came',
+  sol: 'chose the dull one that worked',
+  rafi: 'stopped sour milk at the farm',
+  nell: 'put away two rubber stamps',
 }
 
 export type Fix = { id: string; does: string; goals: readonly [boolean, boolean]; reply: string }
@@ -24,8 +30,8 @@ export type Letter = {
   to: Helper
   /** The building where the idea was learned. */
   place: PlaceId
-  /** What each person says when it lands in their tray. */
-  sent: Record<Helper, string>
+  /** What each of the four people says when it lands in their tray. */
+  sent: Partial<Record<Helper, string>>
   task: string
   fixes: readonly Fix[]
   goals: readonly [string, string]
@@ -37,13 +43,17 @@ export type Letter = {
   idea: string
 }
 
-export type LetterId = 'Tea' | 'Swim' | 'Ferry' | keyof typeof SECOND
+export type LetterId = 'Tea' | 'Swim' | 'Ferry' | keyof typeof SECOND | keyof typeof THIRD | keyof typeof FOURTH
 /** The post comes three letters at a time. Each bag remembers its own place, and ends with what its letters had in common. */
-type Bag = { steps: readonly [LetterId, ...LetterId[]]; title: string; lesson: string; says: string }
+type Bag = { steps: readonly [LetterId, ...LetterId[]]; /** The four people to choose from. Not everyone gets a letter, and somebody may get two. */ helpers: readonly Helper[]; title: string; lesson: string; says: string }
+const FIRST_FOUR = ['ines', 'juno', 'mina', 'teo'] as const
 export const BAGS: readonly Bag[] = [
-  { steps: ['Tea', 'Swim', 'Ferry'], title: 'Three letters answered.', lesson: 'The letters never said which idea they needed. Real problems rarely do.', says: 'Three letters, three thank-yous. And not one of them was about a parcel!' },
-  { steps: ['Inn', 'Rain', 'Alex'], title: 'Three harder ones answered.', lesson: 'The two letters from the inn looked alike. The room numbers told them apart.', says: 'I’d have given both inn letters to the same person. I’m glad I asked you.' },
+  { steps: ['Tea', 'Swim', 'Ferry'], helpers: FIRST_FOUR, title: 'Three letters answered.', lesson: 'The letters never said which idea they needed. Real problems rarely do.', says: 'Three letters, three thank-yous. And not one of them was about a parcel!' },
+  { steps: ['Inn', 'Rain', 'Alex'], helpers: FIRST_FOUR, title: 'Three harder ones answered.', lesson: 'The two letters from the inn looked alike. The room numbers told them apart.', says: 'I’d have given both inn letters to the same person. I’m glad I asked you.' },
+  { steps: ['Washing', 'Posters', 'Jam'], helpers: ['odell', 'rafi', 'imre', 'nell'], title: 'Three more, and four new people.', lesson: 'Rafi got two. The washing had to be traced back to where it started. The jam had to be traced forward to where it went.', says: 'So the soap was fine all along! I’d already thrown mine out.' },
+  { steps: ['Tin', 'Museum', 'Boat'], helpers: ['nell', 'imre', 'sol', 'teo'], title: 'Twelve letters answered.', lesson: 'Each letter had a quick answer: count the tin, build it faster, buy the cheap one. Each one looked fine, until you asked what would happen next.', says: 'Twelve letters! I might have to buy a bigger desk.' },
 ]
+export const helpersFor = (id: LetterId) => BAGS.find(({ steps }) => steps.includes(id))!.helpers
 export const postSaves = BAGS.map(({ steps }, n) => chapterSave<LetterId>(n ? `post-${n + 1}` : 'post', steps))
 
 /** Tea: what the window, the menu and the till say. The price is 3 now, and goes up to 4 later. */
@@ -156,6 +166,8 @@ export const LETTERS: Record<LetterId, Letter> = {
     idea: 'A perfect score on things you’ve practised can’t tell you about new ones. It’s the idea from the Sorting Lab, and it’s as true of people as of machines.',
   },
   ...SECOND,
+  ...THIRD,
+  ...FOURTH,
 }
 
 export const tell = (letter: Letter, fix: string) => {
@@ -171,6 +183,12 @@ export const ARRIVES: Record<LetterId, Line[]> = {
   Inn: [halden('These three took me longer. Read the table before you pick anybody.')],
   Rain: [halden('Never wrong? I like the sound of that!')],
   Alex: [halden('The inn again! Who should have this one?')],
+  Washing: [halden('Four people you haven’t asked before. One might get two letters, and one might get none.')],
+  Posters: [halden('A party! Do you think we’re invited?')],
+  Jam: [halden('Salty jam? I had toast this morning. Now I’m worried.')],
+  Tin: [halden('More letters! I’ve put the kettle on.')],
+  Museum: [halden('Half the time! I’d say yes to that.')],
+  Boat: [halden('Only £300? I might buy it myself.')],
 }
 export const ENDS = (bag: number): Line[] => [halden(BAGS[bag]!.says)]
 export const EMPTY = { send: halden('Pick somebody first. They won’t mind if it’s not for them.'), fix: 'Pick one first. We can always change it.' }
