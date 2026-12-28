@@ -18,7 +18,10 @@ type Props = Linking & Hands & {
   screen: string
   /** What the picture shows, for anyone who can't see it. */
   place: string
-  delivered: number
+  /** Null leaves the board blank, before there's anything to say. */
+  delivered: number | null
+  /** What the board's number counts, for anyone who can't see it. */
+  counts?: string
   site: Site
   view: PlaceView
   goals: ReactNode
@@ -27,7 +30,7 @@ type Props = Linking & Hands & {
 }
 
 /** Every mission looks the same: the place it happens acts out your answer, with the rest of the campus around it, and your desk is on the right. */
-export function Mission({ title, steps, furthest, onStep, onReset, screen, place, delivered, site, view, goals, lines, linked, onLink, onTouch, onDrop, children }: Props) {
+export function Mission({ title, steps, furthest, onStep, onReset, screen, place, delivered, counts = 'delivered', site, view, goals, lines, linked, onLink, onTouch, onDrop, children }: Props) {
   const yard = useRef<HTMLElement>(null)
   const [round, setRound] = useState(0)
   // When zoomed in, the place sits above the desk. Each reply brings it back into view, so nobody misses what their answer did.
@@ -50,7 +53,13 @@ export function Mission({ title, steps, furthest, onStep, onReset, screen, place
           <Place site={site} view={view} delivered={delivered} round={round} linked={linked} onLink={onLink} onTouch={onTouch} onDrop={onDrop} />
           {goals}
           <p className="visually-hidden" aria-live="polite">
-            The board says <span data-testid="board">{delivered}%</span> delivered.
+            {delivered === null ? (
+              'The board is blank.'
+            ) : (
+              <>
+                The board says <span data-testid="board">{delivered}%</span> {counts}.
+              </>
+            )}
           </p>
           <Speech lines={lines} />
           <div id={BESIDE} />

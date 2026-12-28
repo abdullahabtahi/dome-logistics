@@ -1,4 +1,4 @@
-import { MISSIONS } from './missions'
+import { BAG_NOTES, MISSIONS } from './missions'
 import { PLAIN, storageKey } from './mode'
 
 export type Kind = 'open' | 'enter' | 'run' | 'hint' | 'help' | 'reset' | 'reason'
@@ -53,7 +53,7 @@ const clock = (ms: number) => {
 const DID: Record<Exclude<Kind, 'open' | 'enter'>, string> = { run: 'Ran', hint: 'Hint', help: 'Asked for help', reset: 'Reset the step', reason: 'Reason' }
 
 /** Which mission a screen belongs to. Query Yard's screens have no prefix, because it came first. */
-const NAMED = Object.values(MISSIONS)
+const NAMED = [...Object.values(MISSIONS), ...BAG_NOTES]
 const PLAYED = [
   { name: 'The fourth parcel', done: 'Done', has: (screen: string) => !NAMED.some(({ notes }) => screen.startsWith(notes)) && screen !== 'Review' && screen !== 'Unknown' },
   ...NAMED.map(({ title, notes }) => ({ name: title, done: `${notes} Done`, has: (screen: string) => screen.startsWith(notes) && screen !== `${notes} review` })),

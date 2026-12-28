@@ -6,7 +6,8 @@ import { customer, type CustomerId, CUSTOMERS, standing } from './customers'
 import { Figure } from './figures'
 import { parcel } from './ground'
 import { Kit } from './kit'
-import { PLACES, type PlaceId, REPORTS, type Spot, START } from './layout'
+import { DESK, inside, PLACES, type PlaceId, REPORTS, type Spot, START } from './layout'
+import { isLesson } from './progress'
 import { Reports, type ReportState } from './reports'
 import { buildScenery } from './scenery'
 import { Scoreboard } from './scoreboard'
@@ -17,7 +18,7 @@ import { findPath, step } from './walking'
 export type View = 'title' | 'walk' | 'overview'
 /** Something you can walk up to: a person, or the notice outside a course. */
 export type Target = { id: PersonId | PlaceId | CustomerId; spot: Spot; height: number }
-export type Progress = { delivered: number; reports: Partial<Record<PlaceId, ReportState>>; repaired: readonly PlaceId[]; /** Customers whose parcel has really come. */ arrived: readonly CustomerId[]; goal: PersonId | null; waiting: readonly PersonId[] }
+export type Progress = { delivered: number; reports: Partial<Record<PlaceId, ReportState>>; repaired: readonly PlaceId[]; /** Customers whose parcel has really come. */ arrived: readonly CustomerId[]; goal: PersonId | null; waiting: readonly PersonId[]; /** There are letters on Halden's desk. */ letters?: boolean }
 
 type Events = {
   /** Someone or something came within reach, or nothing is. */
@@ -35,7 +36,7 @@ const AWAY = 220
 
 const TARGETS: readonly Target[] = [
   ...CAST.map(({ id, spot }) => ({ id, spot, height: 3.3 })),
-  ...PLACES.filter(({ kind }) => kind === 'course').map(({ id, door }) => ({ id, spot: door, height: 2.6 })),
+  ...PLACES.filter(({ id, kind }) => kind === 'course' && !isLesson(id)).map(({ id, door }) => ({ id, spot: door, height: 2.6 })),
 ]
 
 /** Where you stop to talk: in front of most people, and to the side of someone in a queue. */
@@ -210,8 +211,9 @@ export class World {
     }
   }
 
-  setProgress({ delivered, reports, repaired, arrived, goal, waiting }: Progress, jump: boolean) {
+  setProgress({ delivered, reports, repaired, arrived, goal, waiting, letters = false }: Progress, jump: boolean) {
     this.changes.set(repaired, jump || this.calm)
+    this.changes.setLetters(letters)
     const spots = standing(arrived)
     this.customers.forEach((one, id) => {
       const home = spots[id]
@@ -383,7 +385,9 @@ export class World {
     const place = PLACES.find(({ area, top }) => ray.ray.intersectsBox(new THREE.Box3(new THREE.Vector3(area.x - area.w / 2, 0, area.z - area.d / 2), new THREE.Vector3(area.x + area.w / 2, top * 0.6, area.z + area.d / 2))))
     if (place) return TARGETS.find(({ id }) => id === place.id || id === CAST.find((one) => one.place === place.id)?.id)!
     const ground = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), middle)
-    return ground && [ground.x, ground.z]
+    if (!ground) return null
+    // The desk is Halden's, so using it means talking to them.
+    return inside(DESK, [ground.x, ground.z], 0.5) ? TARGETS.find(({ id }) => id === 'halden')! : [ground.x, ground.z]
   }
 
   private click = (event: PointerEvent) => {

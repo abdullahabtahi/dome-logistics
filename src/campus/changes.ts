@@ -1,7 +1,8 @@
 import * as THREE from 'three'
+import { topRow, TO_SLIDE } from './buildings'
 import { CHAPTERS } from './progress'
 import { Kit } from './kit'
-import { placeById, type PlaceId, type Spot } from './layout'
+import { DESK, placeById, type PlaceId, type Spot } from './layout'
 import { BUILD } from './things'
 
 const TOP = 8.2
@@ -12,12 +13,15 @@ const poleAt = (id: PlaceId): Spot => {
 }
 const ROUND: readonly Spot[] = [[70.5, -2.4], [65, -2.4], [65, 3], [47, 3], [47, 1], [65, 1], [66.4, -1], [70.5, -1]]
 
-/** What the campus gains as you help: a flag at each repaired building, and at the end, Nell's one small robot. */
+/** What the campus gains as you help: a flag at each repaired building, letters on Halden's desk, and at the end, Nell's one small robot. */
 export class Changes {
   readonly group = new THREE.Group()
   private flags = new Map<PlaceId, { cloth: THREE.Mesh; up: number; goal: number }>()
   private parcel: THREE.Mesh
   private robot: THREE.Mesh
+  private letters: THREE.Mesh
+  /** The top row of the abacus on SC0x. */
+  private row: { beads: THREE.Mesh; over: number; goal: number }
   private at = 0
   private leg = 0
 
@@ -47,7 +51,26 @@ export class Changes {
     this.robot = robot.mesh(paper)
     this.robot.position.set(ROUND[0]![0], 0, ROUND[0]![1])
     this.robot.visible = false
-    this.group.add(this.parcel, this.robot)
+    const table = new Kit()
+    ;[-1.1, 1.1].forEach((x) => table.box(x, 0, 0, 0.18, 1.05, 1.1, '#8F7146'))
+    table.box(0, 1.05, 0, 2.8, 0.16, 1.4, '#D6AF7C')
+    const desk = table.mesh(paper)
+    const pile = new Kit()
+    ;[[-0.55, 0, 0.1], [-0.5, 0.14, -0.06], [-0.6, 0.28, 0.02], [0.75, 0, 0.05]].forEach(([x, y, z], i) => {
+      pile.box(x!, 1.21 + y!, z!, 1.05, 0.12, 0.75, '#FCFDFD')
+      pile.cylinder(x!, 1.33 + y!, z!, 0.13, 0.05, i % 2 ? '#4E9BB0' : '#C2553B', { sides: 12 })
+    })
+    this.letters = pile.mesh(paper)
+    ;[desk, this.letters].forEach((mesh) => mesh.position.set(DESK.x, 0, DESK.z))
+    this.letters.visible = false
+    const top = new Kit()
+    topRow(top)
+    this.row = { beads: top.mesh(paper), over: 0, goal: 0 }
+    this.group.add(this.parcel, this.robot, desk, this.letters, this.row.beads)
+  }
+
+  setLetters(waiting: boolean) {
+    this.letters.visible = waiting
   }
 
   set(repaired: readonly PlaceId[], jump: boolean) {
@@ -58,6 +81,8 @@ export class Changes {
     // Parcel 104 stays by the dock until somebody notices it.
     this.parcel.visible = !repaired.includes('yard')
     this.robot.visible = repaired.includes('works')
+    this.row.goal = Number(repaired.includes('sc0'))
+    if (jump) this.row.over = this.row.goal
   }
 
   update(dt: number, time: number, calm: boolean) {
@@ -67,6 +92,8 @@ export class Changes {
       flag.cloth.position.y = 2.2 + (TOP - 2.2) * flag.up
       flag.cloth.rotation.y = calm ? 0 : Math.sin(time * 1.7 + flag.cloth.position.x) * 0.22
     })
+    this.row.over = calm ? this.row.goal : THREE.MathUtils.damp(this.row.over, this.row.goal, 1.6, dt)
+    this.row.beads.position.x = (1 - this.row.over) * TO_SLIDE
     if (!this.robot.visible || calm) return
     const [from, to] = [ROUND[this.leg]!, ROUND[(this.leg + 1) % ROUND.length]!]
     const length = Math.hypot(to[0] - from[0], to[1] - from[1])

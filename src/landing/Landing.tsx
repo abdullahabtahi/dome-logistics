@@ -184,6 +184,9 @@ export function Landing({ returning, world, stage, ready, calm, joined, onJoin, 
             </li>
           ))}
         </ul>
+        <p className="also">
+          Also open, from SC0x: a sign promises four days, because four is the average. So why are people cross? <a href="?sc0">Help Bea</a>
+        </p>
         {visiting && <Visit place={visiting} onGo={setVisiting} />}
       </section>
 

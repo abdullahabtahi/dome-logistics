@@ -73,11 +73,15 @@ export const STREETS: readonly Area[] = [
   { x: -65, z: 31, w: 40, d: 4 },
 ]
 
+/** Halden's desk, beside them at the foot of the steps. Letters are put on it when they come. */
+export const DESK: Area = { x: -2.7, z: -1.8, w: 2.8, d: 1.4 }
+
 /** Things in the way that aren't buildings. */
 export const PROPS: readonly Area[] = [
   { x: 50.4, z: 21.5, w: 2.4, d: 5.4 },
   { x: 54.1, z: 21.5, w: 2.4, d: 5.4 },
   { x: 57.9, z: 21.5, w: 2.4, d: 5.4 },
+  DESK,
 ]
 
 export const SOLID: readonly Area[] = [...PLACES.map(({ area }) => area), ...WINGS, FOUNTAIN, ...PROPS]

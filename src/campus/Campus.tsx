@@ -6,7 +6,8 @@ import { CUSTOMERS, customer } from './customers'
 import { Dialogue } from './Dialogue'
 import { PLACES, placeById, REPORTS } from './layout'
 import { Ideas, Places } from './Panels'
-import { due, loadCampus, NEW_CAMPUS, openParcel, showing, updateCampus, type CampusSave } from './progress'
+import { lettersWait, onDesk, withPost as showing } from '../post/bags'
+import { due, isLesson, loadCampus, mended as mendedIn, NEW_CAMPUS, openParcel, updateCampus, type CampusSave } from './progress'
 import { placeSigns } from './signs'
 import { talkTo, type Action } from './talk'
 import { Landing } from '../landing/Landing'
@@ -28,6 +29,7 @@ const NEWS: Partial<Record<Id, readonly [string, string]>> = {
   dispatch: ['Dispatch Tower’s report now counts answers, not offers.', 'Lena has her cups. Order 105 is marked as delivered too.'],
   procurement: ['The Procurement Office’s report now lists what we need.', 'Order 106 has a label at last, and Gus has it.'],
   signal: ['Signal Point’s report now says how good each reading is.', 'Marta wasn’t mistaken. Order 105 was at the town gate.'],
+  sc0: ['Bea’s sign now says six days, and nine in ten parcels keep it.', 'A row of beads has slid across the front of SC0x.'],
   works: ['The Works’ report now leaves out work that was for nobody.', 'Marta and Omar have their parcels.'],
 }
 
@@ -61,7 +63,7 @@ export function Campus() {
   const [talking, setTalking] = useState<Id | null>(null)
   const [panel, setPanel] = useState<'places' | 'ideas' | null>(null)
   const [reports, setReports] = useState(false)
-  const [greeted, setGreeted] = useState(save.repaired.length > 0)
+  const [greeted, setGreeted] = useState(mendedIn(save) > 0)
   const [news, setNews] = useState(tells(save) ? save.news : null)
   const [told, setTold] = useState(false)
   /** On the title page, INNER has been changed to LEFT. */
@@ -135,11 +137,13 @@ export function Campus() {
     // board change, and whoever has a parcel now leaves the queue.
     setView('overview')
     const ending = news === 'hall'
+    // Another course's building only changes itself, so the camera goes there, stays, and then you see it happen.
+    const lesson = isLesson(news)
     if (ending) world.current?.showCourt()
-    else world.current?.showBuilding(news, save.repaired)
-    const arrive = ending || calm ? 0 : 2400
+    else world.current?.showBuilding(news, (lesson ? before(save) : save).repaired)
+    const arrive = ending || lesson || calm ? 0 : 2400
     const steps = [
-      setTimeout(() => world.current?.showCourt(), arrive),
+      ...(lesson ? [] : [setTimeout(() => world.current?.showCourt(), arrive)]),
       setTimeout(
         () => {
           world.current?.setProgress(showing(save), false)
@@ -208,8 +212,10 @@ export function Campus() {
   const again = goal && due(seen).some(({ who }) => who === goal.id)
   const waiting = goal && (again ? 'A week has passed. Do you still remember?' : MISSIONS[goal.id])
   const playing = view !== 'title'
+  // Said once, on the way back from whatever brought them.
+  const letters = news !== null && news !== 'hall' && lettersWait(onDesk(save)) && !lettersWait(onDesk(before(save)))
   // What you've mended shows at once. Only the board waits for its moment.
-  const repaired = save.repaired.length
+  const repaired = mendedIn(save)
   const { reports: mended } = showing(save)
 
   return (
@@ -244,7 +250,7 @@ export function Campus() {
         )}
       </div>
 
-      {!playing && <Landing returning={save.spot !== null || repaired > 0} world={world} stage={stage} ready={ready} calm={calm} joined={joined} onJoin={setJoined} onStart={walk} />}
+      {!playing && <Landing returning={save.spot !== null || save.repaired.length > 0} world={world} stage={stage} ready={ready} calm={calm} joined={joined} onJoin={setJoined} onStart={walk} />}
 
       {playing && (
         <>
@@ -260,6 +266,7 @@ export function Campus() {
               <p>
                 <b>Every order has arrived</b>
                 <span>And you know how you know.</span>
+                {progress.letters && <span>There are letters on Halden’s desk, if you’d like more.</span>}
               </p>
             )}
           </header>
@@ -283,7 +290,7 @@ export function Campus() {
                 <>
                   {news === 'hall' && <Badge />}
                 <p>
-                  <b>{NEWS[news]?.[0] ?? `${placeById(news).name}’s report is repaired.`}</b> {told && `${NEWS[news]?.[1] ?? ''}${news === 'works' && !stillWaiting(save) ? ' Nobody is left in the queue.' : ''} The board now says ${showing(save).delivered}%.`}
+                  <b>{NEWS[news]?.[0] ?? `${placeById(news).name}’s report is repaired.`}</b> {told && `${NEWS[news]?.[1] ?? ''}${news === 'works' && !stillWaiting(save) ? ' Nobody is left in the queue.' : ''}${isLesson(news) ? '' : ` The board now says ${showing(save).delivered}%.`}${letters ? (onDesk(save) === 'first' ? ' And people outside the campus have written to Halden, at Dome Hall. You could help to answer.' : ' And more letters have come for Halden, at Dome Hall.') : ''}`}
                 </p>
                 </>
               ) : (
@@ -341,7 +348,7 @@ export function Campus() {
           {talking && (
             <Dialogue
               key={talking}
-              talk={talkTo(talking, save)}
+              talk={talkTo(talking, save, onDesk(save))}
               onAct={act}
               onClose={walk}
             />

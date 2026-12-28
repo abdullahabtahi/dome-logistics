@@ -15,7 +15,7 @@ The campus is the front door and the hub of the game. You walk it with the keys 
 ## Rules
 1. A report is either "not looked at" or repaired. Only a finished mission repairs it.
 2. The board shows only what finished missions support. The [story](../../story.md#the-orders-behind-the-number) lists the order behind every change. No invented figures.
-3. One person at a time is the goal, marked by a large orange pin, or by an arrow at the edge of the screen when out of view. Anyone whose idea is due back has a small amber one. No tree or building may hide any of them.
+3. One person at a time is the goal, marked by a large orange pin, or by an arrow at the edge of the screen when out of view. Anyone whose idea is due back has a small amber one, and so does Halden when there are [letters to answer](../morning-post/design.md). No tree or building may hide any of them.
 4. Every person can also be reached from Places, without walking and without 3D.
 5. Courses SC0x to SC3x are built and coloured, but closed. Their notice boards say what they cover.
 6. Traffic stops for the player. Nothing on campus can hurt or delay them.
@@ -66,6 +66,7 @@ Combat, random encounters, character customisation, currencies, and walking insi
 - Does walking add anything after the fifth visit? AWS Cloud Quest added teleporting, which is why Places exists.
 
 ## History
+- 2026-12-28: a desk for letters added beside Halden.
 - 2026-12-28: the queue, the flags and the return from a mission added, after the author chose to let the campus show their progress.
 - 2026-12-28: walk-in problems removed, because every building now has a mission. The ending was added.
 - 2026-12-27: rebuilt as a full 3D campus with free walking, after the author asked for the whole campus and a character who can interact.

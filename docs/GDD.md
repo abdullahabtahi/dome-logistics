@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.28 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
+**Version:** 0.34 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [SC4x map](sc4x-concept-map.md) · [SC0x map](sc0x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -13,7 +13,7 @@ You are the new systems analyst on a riverside campus that runs on data. The big
 | Session | One mission in 5–10 minutes [ASSUMPTION] |
 | Engine | React. The campus and every mission are real-time 3D with `three.js`, and `sql.js` is the database for SQL missions |
 | Scope | Unofficial, non-commercial portfolio project. v1 covers SC4x; other courses are visible but closed |
-| References | Brilliant (small steps, act first), AWS Cloud Quest (a person with a problem, then a solo task) |
+| References | Brilliant (small steps, act first), AWS Cloud Quest (a person with a problem, then a solo task), Duolingo (mistakes come back), Pokémon (one place, one leader, something to show for it) |
 
 ## Pillars
 1. **The answer moves the world.** Every mission needs a wrong answer worth watching. If a mistake can't be shown, the idea becomes a quick review card, not a mission.
@@ -57,6 +57,8 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | Procurement Office | implemented | v1 | Buy software by needs and total cost, and start small | [design](features/procurement-office/design.md) |
 | Signal Point | implemented | v1 | Find a parcel that "has arrived", judge readings, and trace bad milk both ways | [design](features/signal-point/design.md) |
 | The Works | implemented | v1 | Cut a pointless process, then choose what robots should do | [design](features/the-works/design.md) |
+| Bead Room | implemented | v2 | SC0x's first mission. Stack last week's parcels, and find a promise the sign can keep | [design](features/bead-room/design.md) |
+| Morning post | in progress | v2 | Letters from outside the campus. Decide whose idea each one needs, then use it | [design](features/morning-post/design.md) |
 | Ending | implemented | v1 | Order 104 arrives, and the board says 100% honestly | [story](story.md) |
 | Sound | implemented | v1 | Small sounds made in the browser, with a mute button | — |
 | Course stubs | implemented | v1 | Four closed course buildings with notice boards | [design](features/campus-character/design.md) |
@@ -66,6 +68,7 @@ someone has a problem → try → watch what happens → fix it → learn its na
 2. **M2, Query Yard (Q1–Q7):** plus progress and review · done when: players solve a new, unaided join or NULL problem one week later
 3. **M3, data chapters:** chapters for Intake Hall and The Archive, on the campus that is already built · done when: a player can go from first visit to a finished chapter without outside help
 4. **M4, v1:** a mission in all nine buildings, which are now built · done when: 3 to 5 beginners have played them, all v1 facts have a second source, and every puzzle passes its automatic check
+5. **M5, a second course:** one SC0x mission · done when: beginners finish it, and we know whether the format works for numbers. No second one before then
 
 ## Decisions
 
@@ -123,6 +126,10 @@ someone has a problem → try → watch what happens → fix it → learn its na
 | D-050 | 2026-12-28 | The title page is about one customer, Marta, and scrolls like a normal page | a map with cards on it; a story told by a camera that follows the scrollbar | A person waiting for a parcel is easier to care about than a list of features. The scroll-driven version put 17 windows between a visitor and the game | [title page](features/title-page/design.md) |
 | D-051 | 2026-12-28 | Use GSAP for two camera moves on the title page, and nothing else | GSAP on everything; no motion | The author asked for it, then found it overused. Two moves that each show something are enough | [title page](features/title-page/design.md) |
 | D-052 | 2026-12-28 | Keep the story order as the main path, but let anyone go into a later mission with a quiet "Go in anyway" | locked doors; no order at all | The game is for people learning the whole course, who may only want this week's topic. The story still leads back to whatever comes first | [title page](features/title-page/design.md), [campus](features/campus-character/design.md) |
+| D-053 | 2026-12-28 | Open SC0x with one mission, on averages and spread | all five at once; more SC4x | Most of SC0x and SC1x rests on it, and the format hasn't been tried on numbers | [SC0x map](sc0x-concept-map.md) |
+| D-054 | 2026-12-28 | A course building shows progress on itself, and never touches the nine reports or the ending | a tenth report; a new board | The SC4x story is finished and true. Another number on its board would break both | [Bead Room](features/bead-room/design.md) |
+| D-055 | 2026-12-28 | Mix the finished ideas in letters to Halden, before any second SC0x mission. Three letters first, for the author to try | a second SC0x mission now; more SC4x missions | Every mission gives its idea away by where it happens. This reuses what is built, needs no testers to start, and keeps D-053 | [Morning post](features/morning-post/design.md) |
+| D-056 | 2026-12-28 | Letters come to Halden's desk once everyone they need has been helped, and never become the goal | a new button in the toolbar; all twelve letters at once; making them part of the story's order | A letter is only fair if you've met its ideas. The nine missions stay the main path | [Morning post](features/morning-post/design.md) |
 
 Evidence for these choices is in the [literature review](literature-review.md).
 
@@ -139,6 +146,12 @@ Accounts, leaderboards, multiplayer, AI characters, certificates, and any graded
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.34 (2026-12-28):** the morning post is on the campus, at a desk beside Halden; D-056 logged.
+**0.33 (2026-12-28):** six more letters in the morning post, for the people from the five later missions.
+**0.32 (2026-12-28):** three harder letters in the morning post, two of them a pair that look alike and need different ideas.
+**0.31 (2026-12-28):** Halden's morning post designed, with three letters to try at `?post`; D-055 logged.
+**0.30 (2026-12-28):** dragging in the Bead Room fixed after an outside review; its board starts blank, its building shows progress clearly, and the title page mentions it.
+**0.29 (2026-12-28):** SC0x mapped, and its first mission designed and built; D-053 and D-054 logged.
 **0.28 (2026-12-28):** online at [dome-logistics.pages.dev](https://dome-logistics.pages.dev), with the author's name and links at the foot of the title page.
 **0.27 (2026-12-28):** a third outside review checked in the game. On phones, the campus controls and Query Yard's desk now fit; the keyboard shows on the title page's word; Places follows the story; Reset asks before it clears a query.
 **0.26 (2026-12-28):** later missions can be played first, and there is a way to start over; a second outside review checked and its real findings fixed; D-052 logged.
