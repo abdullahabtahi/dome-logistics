@@ -32,6 +32,7 @@ The first thing anyone sees, and the page the author shows as a portfolio piece.
 ## How it's built
 - There's one live campus. It moves to whichever part needs it, and rests when neither is in sight.
 - Marta and the buildings are pictures of the game's own models. Run `node scripts/cutouts.mjs` after changing how any of them looks.
+- The picture for shared links is the opening without its button. Run `node scripts/share.mjs` after changing the opening.
 - **With reduced motion**, the camera is simply in its new place. **Without 3D**, a still picture stands in, and everything else works.
 
 ## Non-goals

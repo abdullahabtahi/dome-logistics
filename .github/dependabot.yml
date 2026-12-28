@@ -1,0 +1,11 @@
+# One pull request a month for packages and one for the pinned actions. Security fixes come as soon as they exist, once they're turned on in the repository's settings.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups: { packages: { patterns: ['*'] } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ['*'] } }

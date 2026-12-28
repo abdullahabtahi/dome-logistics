@@ -1,0 +1,6 @@
+/* The colours of the game, on their own because this page loads none of it. */
+body { display: grid; min-height: 100dvh; margin: 0; place-items: center; background: #b3d3db; color: #15303b; font: 1.0625rem/1.45 system-ui, sans-serif; }
+main { max-width: 34em; margin: 20px; padding: 32px 36px 36px; border-radius: 3px; background: #fcfdfd; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+a { color: #20596b; font-weight: 700; }
+a:focus-visible { outline: 3px solid #123c48; outline-offset: 3px; }

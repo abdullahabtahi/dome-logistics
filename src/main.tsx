@@ -29,7 +29,7 @@ function Page() {
   if (PAGE === 'campus') return <Campus />
   const Chapter = PAGE === 'mission' ? Yard : PAGES[PAGE]
   return (
-    <Suspense>
+    <Suspense fallback={<p className="loading" role="status">Opening the mission…</p>}>
       <Chapter />
     </Suspense>
   )

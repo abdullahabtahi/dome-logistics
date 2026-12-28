@@ -14,7 +14,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run --coverage",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "release": "pnpm build && pnpm dlx --allow-build=workerd --allow-build=esbuild --allow-build=sharp wrangler@4.177.0 pages deploy dist --project-name dome-logistics --branch main"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-mono": "^6.0.0",

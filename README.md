@@ -44,6 +44,7 @@ Then open the address it prints. It's made for a laptop. Your progress stays in 
 | `pnpm test` | Logic tests: every puzzle can be solved, and wrong answers get the right reply |
 | `pnpm e2e` | Plays the game in Google Chrome. Needs a graphics card |
 | `pnpm build` | Checks the types and builds the site into `dist/` |
+| `pnpm run release` | Builds the site and puts it online with Cloudflare Pages |
 
 ## How it's built
 
