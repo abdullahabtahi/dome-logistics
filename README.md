@@ -1,5 +1,7 @@
 # Dome Logistics
 
+**[Play it in your browser](https://dome-logistics.pages.dev)**
+
 The big board says **100% delivered**. So why is there a queue of people outside, asking where their parcels are?
 
 A free browser game about supply chain technology. You walk a small campus where nine reports are each wrong in their own way, and learn the ideas by putting them right. It assumes you know nothing about databases, software or logistics.
@@ -58,7 +60,7 @@ src/
   dispatch/ procurement/ signal/ works/     one folder for each mission
   game/      shared rules: saving, sound, playtest notes
   ui/        shared pieces of the interface
-  pages/     About, playtest notes and plain-text views
+  pages/     About, starting over, and playtest notes
   sql/       the practice database
 scripts/     helpers to render title-page cut-outs and the share image
 tests/       browser tests

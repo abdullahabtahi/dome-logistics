@@ -1,5 +1,6 @@
-/** Shown at the foot of the title page once they're filled in. */
-export const LINKS: readonly { label: string; href: string | null }[] = [
+/** Shown at the foot of the title page. */
+export const LINKS: readonly { label: string; href: string }[] = [
   { label: 'Read the code', href: 'https://github.com/abdullahabtahi/dome-logistics' },
-  { label: 'Say hello', href: null },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/abdullahabtahi/' },
+  { label: 'Say hello', href: 'mailto:abdullah.abtahi@globalsors.com' },
 ]

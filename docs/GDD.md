@@ -1,6 +1,6 @@
 # Dome Logistics — Game Design Document
 
-**Version:** 0.27 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
+**Version:** 0.28 · **Updated:** 2026-12-28 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Story](story.md) · [Concept map](sc4x-concept-map.md) · [Style and credits](style-and-credits.md) · [Mission 1 plan](history/mission-1-build-plan.md)
 
 ## Summary
 You are the new systems analyst on a riverside campus that runs on data. The big board says 100% delivered, but parcels keep going missing. Someone arrives with a problem, you fix it with a real query or decision, and the campus acts out your answer. A wrong answer isn't marked with a red cross: the wrong thing visibly happens, so you can see why and try again. Each fix makes the board a little more honest.
@@ -139,6 +139,7 @@ Accounts, leaderboards, multiplayer, AI characters, certificates, and any graded
   - *Does the story distract?* The M1 comparison checks this. If it does, cut it further.
 
 ## Change log
+**0.28 (2026-12-28):** online at [dome-logistics.pages.dev](https://dome-logistics.pages.dev), with the author's name and links at the foot of the title page.
 **0.27 (2026-12-28):** a third outside review checked in the game. On phones, the campus controls and Query Yard's desk now fit; the keyboard shows on the title page's word; Places follows the story; Reset asks before it clears a query.
 **0.26 (2026-12-28):** later missions can be played first, and there is a way to start over; a second outside review checked and its real findings fixed; D-052 logged.
 **0.25 (2026-12-28):** ready to host on Cloudflare Pages: security headers, caching, a page for wrong addresses, the sql.js licence in the build, a message while a mission loads, and a share picture that matches the title page.

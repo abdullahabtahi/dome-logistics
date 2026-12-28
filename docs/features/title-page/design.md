@@ -39,9 +39,6 @@ The first thing anyone sees, and the page the author shows as a portfolio piece.
 ## Non-goals
 Testimonials, statistics, sign-ups, links to every mission, and a separate website.
 
-## Open questions
-- What name, contact link and code link should the page show? They stay hidden until they're filled in, in `src/landing/links.ts`.
-
 ## History
 - 2026-12-28, third version: normal scrolling, a ground for each part, paper cut-outs. The author liked the big type of the second version, but called its scroll-driven camera overused, a cliché, and not a good experience. It took 17 windows of scrolling to reach the button.
 - 2026-12-28, second version: Marta's story, told by a camera that followed the scrollbar.

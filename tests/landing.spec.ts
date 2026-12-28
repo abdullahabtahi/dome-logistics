@@ -228,3 +228,10 @@ test('you can start over, after being asked, and keep your notes', async ({ page
   await expect(page.locator('.opening').getByRole('link')).toHaveCount(0)
   expect(await kept()).toEqual(['dome-logistics:notes', 'dome-logistics:notes:plain', 'dome-logistics:sound', 'someone-else'])
 })
+
+test('the foot of the page says who made it, and how to reach them', async ({ page }) => {
+  await page.goto('/')
+  const foot = page.locator('.landing footer')
+  await expect(foot).toContainText('Made by Abdullah Abtahi')
+  for (const [name, address] of [['Read the code', /github\.com/], ['LinkedIn', /linkedin\.com/], ['Say hello', /^mailto:/]] as const) await expect(foot.getByRole('link', { name })).toHaveAttribute('href', address)
+})

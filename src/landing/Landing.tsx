@@ -204,9 +204,9 @@ export function Landing({ returning, world, stage, ready, calm, joined, onJoin, 
         <p>Free, with no account. Your progress stays in this browser. It’s made for a laptop, and I’ve only checked it in Chrome. No beginner has tested it yet, so you could be the first.</p>
         <nav aria-label="More about the game">
           <a href="?about">About and credits</a>
-          {LINKS.map(({ label, href }) => href && <a key={label} href={href}>{label}</a>)}
+          {LINKS.map(({ label, href }) => <a key={label} href={href}>{label}</a>)}
         </nav>
-        <p>An unofficial study game for CTL.SC4x, made with help from AI tools. Not affiliated with MIT, MITx or edX.</p>
+        <p>Made by Abdullah Abtahi, with help from AI tools. An unofficial study game for CTL.SC4x. Not affiliated with MIT, MITx or edX.</p>
       </footer>
     </div>
   )
